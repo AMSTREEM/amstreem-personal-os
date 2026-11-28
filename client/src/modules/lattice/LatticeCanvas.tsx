@@ -207,7 +207,9 @@ export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
   },[entities,loadGraph]);
   const intrinsic=useCallback(async(entityId:string,area:string)=>{
     const {data:{user}}=await supabase.auth.getUser();if(!user)return;
-    const {error}=await (supabase as any).from('entities').update({body:{intrinsic:true,life_area:area}}).eq('id',entityId).eq('user_id',user.id);
+    const entity=useGraphStore.getState().entities.find(item=>item.id===entityId);
+    if(!entity){setLinkError('This item is no longer available. Refresh the Lattice and try again.');return;}
+    const {error}=await (supabase as any).from('entities').update({body:{...entity.body,intrinsic:true,life_area:area}}).eq('id',entityId).eq('user_id',user.id);
     if(error){setLinkError(error.message);return;}
     await loadGraph(supabase);
   },[loadGraph]);
