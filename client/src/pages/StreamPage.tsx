@@ -33,7 +33,7 @@ export function StreamPage(){
   const tasks=useQuery({queryKey:['tasks'],queryFn:()=>api<Task[]>('/tasks')});
   const calendar=useQuery({queryKey:['calendar',month],queryFn:()=>api<CalendarData>('/calendar?month='+month)});
   const dayEvents=(calendar.data?.events||[]).filter(event=>event.start_at.slice(0,10)===date);
-  const baseItems:PlanItem[]=useMemo(()=>dayEvents.map(event=>({id:'event-'+event.id,title:event.title,start:event.start_at.slice(0,16),minutes:event.end_at?Math.max(15,minutesOf(event.end_at)-minutesOf(event.start_at)):60,kind:'commitment',projectId:event.project_id,taskId:Number(event.description?.match(/\\[plan-task:(\\d+)\\]/)?.[1])||undefined})),[dayEvents]);
+  const baseItems:PlanItem[]=useMemo(()=>dayEvents.map(event=>({id:'event-'+event.id,title:event.title,start:event.start_at.slice(0,16),minutes:event.end_at?Math.max(15,minutesOf(event.end_at)-minutesOf(event.start_at)):60,kind:'commitment',projectId:event.project_id,taskId:Number(event.description?.split('[plan-task:')[1]?.split(']')[0])||undefined})),[dayEvents]);
   const placedEventIds=new Set(placements.filter(item=>item.id.startsWith('event-')).map(item=>item.id));
   const items=useMemo(()=>[...baseItems.filter(item=>!placedEventIds.has(item.id)),...placements].sort((a,b)=>a.start.localeCompare(b.start)),[baseItems,placements]);
   const scheduledTaskIds=new Set(items.map(item=>item.taskId).filter((id):id is number=>typeof id==='number'));
