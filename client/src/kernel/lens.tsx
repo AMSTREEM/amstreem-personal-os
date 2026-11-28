@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useGraphStore, type GraphEdge } from './graph.store';
+import { supabase } from '../lib/supabase';
 type Connection={id:string;relation:string;direction:'up'|'side';from:string;to:string};
 type LensContextValue={register:(id:string,element:HTMLElement|null)=>void;activeId:string|null};
 const LensContext=createContext<LensContextValue|null>(null);
@@ -16,6 +17,7 @@ export function deriveLensConnections(edges:GraphEdge[],rootId:string):Connectio
 }
 export function LensProvider({children}:{children:ReactNode}){
  const edges=useGraphStore(s=>s.edges),entities=useGraphStore(s=>s.entities);
+ useEffect(()=>{void useGraphStore.getState().loadGraph(supabase);},[]);
  const [targets,setTargets]=useState<Map<string,HTMLElement>>(new Map());const [activeId,setActiveId]=useState<string|null>(null);const [paths,setPaths]=useState<Array<{key:string;d:string;direction:'up'|'side';relation:string}>>([]);
  const timerRef=useRef<number|undefined>(undefined),rafRef=useRef<number|undefined>(undefined),targetsRef=useRef(targets);targetsRef.current=targets;
  const register=useCallback((id:string,element:HTMLElement|null)=>setTargets(current=>{const next=new Map(current);if(element)next.set(id,element);else next.delete(id);return next;}),[]);
