@@ -86,9 +86,15 @@ export function V2Shell() {
       setContextOpen(true);
       setSnap(50);
     };
+    const onLatticeFocus = () => { setContextOpen(true); setSnap(50); };
     window.addEventListener('amstreem:orb-state', onOrbState);
     window.addEventListener('amstreem:airlock-proposal', onProposal);
-    return () => { window.removeEventListener('amstreem:orb-state', onOrbState); window.removeEventListener('amstreem:airlock-proposal', onProposal); };
+    window.addEventListener('amstreem:lattice-focus', onLatticeFocus);
+    return () => {
+      window.removeEventListener('amstreem:orb-state', onOrbState);
+      window.removeEventListener('amstreem:airlock-proposal', onProposal);
+      window.removeEventListener('amstreem:lattice-focus', onLatticeFocus);
+    };
   }, []);
   const sheetStart = useRef<number|null>(null);
   const reduced = useReducedMotion();
