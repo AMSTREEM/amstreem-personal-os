@@ -194,8 +194,10 @@ function Workspace({ user }: { user: User }) {
   };
 
   const changeSection = (next: Section) => {
-    setSection(next);
-    setMenuOpen(false);
+    const update = () => { setSection(next); setMenuOpen(false); };
+    const viewDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+    if (viewDocument.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) viewDocument.startViewTransition(update);
+    else update();
   };
 
   const pageCopy: Record<Section, { eyebrow: string; title: string; description: string }> = {
