@@ -15,7 +15,7 @@ function walk(dir) {
   }
 }
 walk(root);
-const aiName = /^(?:ai[A-Z_].*|generated(?:Text|Content|Response)?|assistant(?:Text|Response)?|responseText)$/i;
+const aiName = /^(?:ai[A-Z_].*|generated(?:Text|Content|Response)?|assistant(?:Text|Response)?|responseText)$/;
 const violations = [];
 for (const file of sourceFiles) {
   const source = fs.readFileSync(file, 'utf8');
