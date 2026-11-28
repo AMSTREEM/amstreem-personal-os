@@ -384,3 +384,15 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
   assert.doesNotMatch(reader, /autoOpenHandled/);
   assert.match(read('client/src/pages/QuranPage.tsx'), /autoOpen/);
 });
+
+
+test('V2 Today routes to the Gravity Well and keeps the legacy Today page intact', () => {
+  const app = read('client/src/App.tsx');
+  const gravity = read('client/src/pages/GravityWellPage.tsx');
+  const legacy = read('client/src/pages/TodayPage.tsx');
+  assert.match(app, /path="today" element={<GravityWellPage \/>}/);
+  assert.match(gravity, /priorityScore/);
+  assert.match(gravity, /<Ink state="observed"/);
+  assert.match(gravity, /slice\(0, 7\)/);
+  assert.match(legacy, /export function TodayPage/);
+});
