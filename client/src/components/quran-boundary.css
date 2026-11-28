@@ -1,0 +1,25 @@
+/* Qur’an route isolation boundary. Reader-owned legacy styles and variables remain intact. */
+@layer quran {
+  .quran-route-boundary {
+    isolation: isolate;
+    contain: style;
+    min-width: 0;
+    min-height: 100%;
+    color-scheme: light dark;
+    --am-bg-0: initial;
+    --am-bg-1: initial;
+    --am-bg-2: initial;
+    --am-bg-3: initial;
+    --am-tx-0: initial;
+    --am-tx-1: initial;
+    --am-tx-2: initial;
+    --am-accent-500: initial;
+    --am-accent-300: initial;
+    --am-accent-700: initial;
+    --am-accent-glow: initial;
+    --am-observed: initial;
+    --am-suspected: initial;
+    --am-recommended: initial;
+    --am-danger: initial;
+  }
+}
