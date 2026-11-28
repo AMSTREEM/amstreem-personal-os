@@ -4,6 +4,8 @@ import { OmniCommand } from './OmniCommand';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, Target, X } from 'lucide-react';
 import './v2-shell.css';
+import { LensProvider } from '../kernel/lens';
+import '../kernel/lens.css';
 
 type SpineItem = { id: string; label: string; to: string; icon: React.ComponentType<{size?:number;strokeWidth?:number}>; hint?: string };
 const primary: SpineItem[] = [
@@ -102,7 +104,7 @@ export function V2Shell() {
     else snapTo(snap === 92 ? 50 : 18);
   };
   const navigateMore = () => setMoreOpen(false);
-  return <div className="v2-shell" data-motion={reduced ? 'reduced' : 'full'}>
+  return <LensProvider><div className="v2-shell" data-motion={reduced ? 'reduced' : 'full'}>
     <aside className={`v2-spine${pinned ? " is-pinned" : ""}`} aria-label="Primary navigation">
       <Link to="/v2/today" className="v2-brand" aria-label="Amstreem home"><span className="v2-brand__mark">a</span><span className="v2-brand__word">AMSTREEM<small>PERSONAL OS</small></span></Link>
       <button type="button" className="v2-spine__pin" aria-label={pinned ? "Unpin navigation" : "Pin navigation open"} aria-pressed={pinned} onClick={() => setPinned(value => !value)}><Pin size={14}/></button>
@@ -147,7 +149,7 @@ export function V2Shell() {
       <div className="v2-context-sheet__snap" aria-label="Context sheet size">{([18,50,92] as const).map(value=><button type="button" key={value} aria-pressed={snap===value} onClick={()=>snapTo(value)}>{value}%</button>)}</div>
       <ContextContents label={current.label}/>
     </section>
-  </div>;
+  </div></LensProvider>;
 }
 
 function ContextContents({label,preview,proposal}:{label:string;preview?:{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null;proposal?:{verb:string;scope:string|null}|null}) {
