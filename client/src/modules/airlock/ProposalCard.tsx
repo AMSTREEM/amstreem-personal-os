@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ShieldCheck, X } from 'lucide-react';
 import { HoldButton } from './HoldButton';
+import { Ink } from '../../design/Ink';
 
 export type AirlockProposal = {
   id: string;
@@ -32,7 +33,7 @@ export function ProposalCard({ proposal, onApprove, onReject }: {
   const state = proposal.payload.reason_state === 'suspected' ? 'suspected' : 'observed';
   return <motion.article className="airlock-proposal-card" layout initial={reduced?false:{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={reduced?{opacity:0}:exitMode==='ledger'?{opacity:0,x:220,y:260,scale:.2}:{opacity:0,x:180,rotate:12,scale:.9}} transition={{duration:reduced?0:.22}}>
     <header className="airlock-proposal-card__head"><div><span className="airlock-eyebrow">PROPOSED ACTION</span><h3>{verb(proposal.kind)}</h3></div><span className={'airlock-risk airlock-risk--'+proposal.risk}>{riskLabel(proposal.risk)} risk</span></header>
-    <p className={'airlock-reason ink ink--'+state}><span aria-hidden="true">{state==='observed'?'◍':'◌'}</span> {reason}</p>
+    <Ink state={state} source={String(proposal.payload.reason_source||'task data')} recordedAt={proposal.created_at} confidence={typeof proposal.payload.confidence==='number'?proposal.payload.confidence:undefined} className="airlock-reason">{reason}</Ink>
     <div className="airlock-diff" aria-label="Live before and after difference">
       <div><span>BEFORE</span><pre>{pretty(before)}</pre></div>
       <ArrowRight size={16} aria-hidden="true"/>
