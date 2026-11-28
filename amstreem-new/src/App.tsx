@@ -18,6 +18,7 @@ const ActionCenter = lazy(() => import('./components/ActionCenter'));
 const IntelligenceActionBridge = lazy(() => import('./components/IntelligenceActionBridge'));
 import { isSupabaseConfigured, supabase, type MemoryRow } from './lib/supabase';
 import { Orb } from './design/primitives';
+import { ContextLensProvider } from './design/ContextLens';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Bookmark, CalendarDays,
   Check, CheckCircle2, ChevronDown, CircleHelp, Command, Compass, Feather, Folder,
@@ -410,5 +411,5 @@ export default function App() {
   if (!isSupabaseConfigured || !supabase) return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><span className="wordmark-symbol">a<span>.</span></span><span className="wordmark-name">amstreem</span></div><h1>Connection <em>needed.</em></h1><p className="auth-copy">The secure account connection is not configured yet. Add the Supabase URL and publishable key to the Render environment to continue.</p></section></main>;
   if (!ready) return <main className="auth-screen"><section className="auth-card"><div className="auth-orb"><Sparkles size={25}/></div><p className="auth-copy">Preparing your private space…</p></section></main>;
   if (!session) return <AuthScreen client={supabase} />;
-  return <Workspace user={session.user} />;
+  return <ContextLensProvider><Workspace user={session.user} /></ContextLensProvider>;
 }
