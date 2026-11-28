@@ -23,13 +23,16 @@ test('XP preferences are saved by Settings and enforced by the database projecti
  assert.doesNotMatch(server,/awardXp\('goal:/);
 });
 
-test('habit streaks are computed from the event ledger and can be disabled in Settings', () => {
+test('Habits use a rhythm waveform and expose no streak controls or counters', () => {
  const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
  const settings=fs.readFileSync(path.join(root,'client/src/pages/SettingsPage.tsx'),'utf8');
- assert.match(server,/calculateHabitStreak/);
- assert.match(server,/activity_events\?select=type,entity_id,local_date,payload,occurred_at/);
- assert.match(server,/streaks_enabled_modules/);
- assert.match(settings,/streaks_enabled_modules: streaksEnabledModules/);
  const rituals=fs.readFileSync(path.join(root,'client/src/pages/RitualsPage.tsx'),'utf8');
- assert.match(rituals,/habit\.streaksEnabled === false \? 'streaks off'/);
+ const page=fs.readFileSync(path.join(root,'client/src/modules/habits/HabitsInsightsPage.tsx'),'utf8');
+ const habitsApi=server.slice(server.indexOf("app.get('/api/habits'"),server.indexOf("app.post('/api/habits/:id/toggle'"));
+ assert.doesNotMatch(habitsApi,/streak/i);
+ assert.doesNotMatch(settings,/streak/i);
+ assert.doesNotMatch(rituals,/streak/i);
+ assert.doesNotMatch(page,/streak/i);
+ assert.match(page,/a\*\.94/);
+ assert.match(server,/app\.get\('\/api\/insights\/rhythm'/);
 });
