@@ -398,13 +398,26 @@ test('V2 Today routes to the Gravity Well and keeps the legacy Today page intact
 });
 
 
-test('V2 Plan routes to Stream with synchronized Stream/Grid data and Airlock resolution', () => {
+test('V2 Plan routes to Stream with shared River/Grid state, capacity brush, keyboard movement and persisted Airlock proposals', () => {
   const app = read('client/src/App.tsx');
   const stream = read('client/src/pages/StreamPage.tsx');
+  const model = read('client/src/modules/stream/stream-model.mjs');
+  const css = read('client/src/pages/stream.css');
   assert.match(app, /path="plan" element={<StreamPage \/>}/);
   assert.match(stream, /view==='stream'/);
   assert.match(stream, /view==='grid'/);
-  assert.match(stream, /amstreem:airlock-proposal/);
+  assert.match(stream, /const items=useMemo\(\(\)=>\[\.\.\.baseItems/);
+  assert.match(stream, /buildCapacityProfile/);
+  assert.match(stream, /application\/x-amstreem-plan-item/);
   assert.match(stream, /ArrowLeft/);
-  assert.match(stream, /STEP=15/);
+  assert.match(stream, /SLOT_MINUTES/);
+  assert.match(stream, /prefers-reduced-motion/);
+  assert.match(stream, /supabase\.from\('proposals'\)\.insert/);
+  assert.match(stream, /amstreem:airlock-proposal/);
+  assert.match(stream, /CAPACITY_KEY/);
+  assert.match(model, /buildCapacityProfile/);
+  assert.match(model, /findPlanConflicts/);
+  assert.match(model, /isOverCapacity/);
+  assert.match(css, /stream-capacity-profile/);
+  assert.match(css, /is-blocked/);
 });
