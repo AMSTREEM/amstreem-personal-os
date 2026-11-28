@@ -173,7 +173,7 @@ declare
 begin
   if new.status = old.status then return new; end if;
   if new.status not in ('approved','rejected') then return new; end if;
-  v_key := 'airlock:' || new.status || ':' || new.id::text;
+  v_key := case new.status when 'approved' then 'airlock:approve:' else 'airlock:reject:' end || new.id::text;
   if not exists (
     select 1 from public.ledger l
     where l.user_id = new.user_id and l.proposal_id = new.id and l.source_key = v_key
