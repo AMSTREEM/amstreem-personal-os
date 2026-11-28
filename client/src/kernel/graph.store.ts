@@ -7,7 +7,7 @@ export type GraphClaim={id:string;user_id:string;entity_id:string|null;text:stri
 type GraphState={entities:GraphEntity[];edges:GraphEdge[];claims:GraphClaim[];selectedEntityId:string|null;asOf:string|null;loading:boolean;error:string|null;
  setGraph:(data:{entities?:GraphEntity[];edges?:GraphEdge[];claims?:GraphClaim[]})=>void;
  setSelectedEntity:(id:string|null)=>void;setAsOf:(value:string|null)=>void;setLoading:(value:boolean)=>void;setError:(value:string|null)=>void;
- loadGraph:(client:SupabaseClient)=>Promise<void>;reset:()=>void};
+ loadGraph:(client:SupabaseClient)=>Promise<void>;importLegacyConfirmedMemories:(client:SupabaseClient)=>Promise<number>;reset:()=>void};
 const initial={entities:[],edges:[],claims:[],selectedEntityId:null,asOf:null,loading:false,error:null};
 export const useGraphStore=create<GraphState>()((set,get)=>({
  ...initial,
@@ -24,6 +24,12 @@ export const useGraphStore=create<GraphState>()((set,get)=>({
   const error=entityResult.error??edgeResult.error??claimResult.error;
   if(error){set({loading:false,error:error.message});return;}
   set({entities:(entityResult.data??[]) as GraphEntity[],edges:(edgeResult.data??[]) as GraphEdge[],claims:(claimResult.data??[]) as GraphClaim[],loading:false,error:null});
+ },
+ importLegacyConfirmedMemories:async(client)=>{
+  const {data,error}=await client.rpc('import_legacy_confirmed_memory_claims');
+  if(error){set({error:error.message});return 0;}
+  await get().loadGraph(client);
+  return Number(data??0);
  },
  reset:()=>set(initial)
 }));
