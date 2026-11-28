@@ -1,77 +1,34 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import { ArrowUpRight, Bot, LoaderCircle, Send, Sparkles, UserRound } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-
-type Message = { role: 'user' | 'assistant'; content: string };
-
-export default function IntelligenceChat({ initialPrompt = '' }: { initialPrompt?: string }) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  useEffect(() => { if (initialPrompt) setDraft(initialPrompt); }, [initialPrompt]);
-
-  const send = async (event: FormEvent) => {
-    event.preventDefault();
-    const content = draft.trim();
-    if (!content || busy || !supabase) return;
-    const next = [...messages, { role: 'user' as const, content }];
-    setMessages(next);
-    setDraft('');
-    setError('');
-    setBusy(true);
-    const { data, error: invokeError } = await supabase.functions.invoke('amstreem-intelligence', {
-      body: { messages: next },
-    });
-    setBusy(false);
-    if (invokeError || data?.error) {
-      setError(data?.error || 'I could not reach Intelligence just now. Please try again.');
-      return;
-    }
-    if (typeof data?.answer !== 'string') {
-      setError('I received an unexpected response. Please try again.');
-      return;
-    }
-    setMessages(current => [...current, { role: 'assistant', content: data.answer }]);
-  };
-
-  return (
-    <section className="intelligence-chat">
-      <div className="intelligence-chat-heading">
-        <div>
-          <span className="kicker"><Sparkles size={12} /> A THINKING SPACE THAT KNOWS YOUR CONTEXT</span>
-          <h2>Let's think it through.</h2>
-          <p>Ask a question, untangle a decision, or work out what to do next. Relevant context you've saved can inform the conversation.</p>
-        </div>
-        <span className="chat-private"><i /> PRIVATE SESSION</span>
-      </div>
-      <div className="chat-transcript" aria-live="polite">
-        {messages.length === 0 ? (
-          <div className="chat-welcome">
-            <div className="chat-welcome-icon"><Bot size={20} /></div>
-            <strong>What would be useful to think through?</strong>
-            <p>Start with whatever is on your mind. You don't need to phrase it perfectly.</p>
-            <div className="chat-suggestions">
-              {['Help me clarify my priorities.', 'I have a decision to make.', 'Help me turn an idea into a plan.'].map(prompt => (
-                <button key={prompt} onClick={() => setDraft(prompt)}>{prompt}<ArrowUpRight size={13} /></button>
-              ))}
-            </div>
-          </div>
-        ) : messages.map((message, index) => (
-          <article className={message.role === 'user' ? 'chat-message from-user' : 'chat-message from-amstreem'} key={index}>
-            <div className="chat-message-icon">{message.role === 'user' ? <UserRound size={15} /> : <Sparkles size={15} />}</div>
-            <div><span>{message.role === 'user' ? 'YOU' : 'AMSTREEM'}</span><p>{message.content}</p></div>
-          </article>
-        ))}
-        {busy && <div className="chat-thinking"><LoaderCircle size={15} /> Thinking with your context…</div>}
-      </div>
-      {error && <div className="chat-error" role="alert">{error}</div>}
-      <form className="chat-composer" onSubmit={send}>
-        <textarea value={draft} onChange={event => setDraft(event.target.value)} rows={2} maxLength={5000} placeholder="What's on your mind?" aria-label="Message Amstreem" disabled={busy} />
-        <button type="submit" disabled={!draft.trim() || busy}><Send size={16} /><span>Send</span></button>
-      </form>
-      <div className="chat-footnote">Your saved context is used only to make relevant replies more helpful. You can edit or delete it in My world.</div>
-    </section>
-  );
+import {useEffect,useMemo,useState} from 'react';
+import type {FormEvent} from 'react';
+import {ArrowUpRight,Bot,GitBranch,LoaderCircle,Send,Sparkles,UserRound,Layers3,GitFork} from 'lucide-react';
+import {supabase} from '../lib/supabase';
+type Role='user'|'assistant';
+type Claim={state:'known'|'observed'|'suspected'|'recommended';text:string};
+type Message={id:string;branchId:string;role:Role;content:string;source?:'live'|'mock';claims?:Claim[]};
+type Branch={id:string;label:string;parentMessageId?:string};
+const makeId=()=>typeof crypto!=='undefined'&&'randomUUID'in crypto?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+function mockReply(prompt:string){return{answer:'This is a local Intelligence preview, not a live AI response.\n\nA useful way to approach “'+prompt.slice(0,180)+'” is to separate what you have directly observed from what you are interpreting, then decide what small next step would reduce uncertainty.\n\nBefore acting, check whether this fits your priorities and whether any important context is missing.',claims:[{state:'known' as const,text:'You asked to explore: '+prompt.slice(0,150)},{state:'observed' as const,text:'The question is present in this thread.'},{state:'suspected' as const,text:'There may be an underlying decision or trade-off to clarify.'},{state:'recommended' as const,text:'Write down one option and one thing you still need to learn.'}]};}
+export default function IntelligenceChat({initialPrompt=''}:{initialPrompt?:string}){
+ const [messages,setMessages]=useState<Message[]>([]),[branches,setBranches]=useState<Branch[]>([{id:'main',label:'Main thread'}]),[activeBranch,setActiveBranch]=useState('main'),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(initialPrompt)setDraft(initialPrompt);},[initialPrompt]);
+ const thread=useMemo(()=>messages.filter(m=>m.branchId===activeBranch),[messages,activeBranch]);
+ const fork=(message:Message)=>{const id=makeId();const source=messages.filter(m=>m.branchId===activeBranch);const index=source.findIndex(m=>m.id===message.id);const copied=source.slice(0,index+1).map(m=>({...m,id:makeId(),branchId:id}));setMessages(current=>[...current,...copied]);setBranches(current=>[...current,{id,label:'Fork '+(current.length)}]);setActiveBranch(id);setError('');};
+ const send=async(event:FormEvent)=>{event.preventDefault();const content=draft.trim();if(!content||busy)return;const userMessage:Message={id:makeId(),branchId:activeBranch,role:'user',content};const next=[...thread,userMessage];setMessages(current=>[...current,userMessage]);setDraft('');setBusy(true);setError('');
+  let reply:Message;
+  if(supabase){const {data, error:invokeError}=await supabase.functions.invoke('amstreem-intelligence',{body:{messages:next.map(m=>({role:m.role,content:m.content}))}});if(!invokeError&&typeof data?.answer==='string'){reply={id:makeId(),branchId:activeBranch,role:'assistant',content:data.answer,source:'live',claims:Array.isArray(data.claims)?data.claims.filter((c:Claim)=>c.state!=='confirmed'):[]};}else{const mock=mockReply(content);reply={id:makeId(),branchId:activeBranch,role:'assistant',content:mock.answer,source:'mock',claims:mock.claims};setError('Live Intelligence is unavailable. Showing a clearly labelled local preview instead.');}}
+  else{const mock=mockReply(content);reply={id:makeId(),branchId:activeBranch,role:'assistant',content:mock.answer,source:'mock',claims:mock.claims};setError('Supabase is not configured. Showing a local preview instead.');}
+  setMessages(current=>[...current,reply]);setBusy(false);
+ };
+ return <section className="intelligence-chat">
+  <div className="intelligence-chat-heading"><div><span className="kicker"><Sparkles size={12}/> A THINKING SPACE THAT KNOWS YOUR CONTEXT</span><h2>Let's think it through.</h2><p>Explore a question, fork a line of thought, and separate evidence from possibilities before deciding.</p></div><span className="chat-private"><i/> PRIVATE SESSION</span></div>
+  <div className="intelligence-branches" role="tablist" aria-label="Conversation branches">{branches.map(b=><button key={b.id} role="tab" aria-selected={activeBranch===b.id} className={activeBranch===b.id?'active':''} onClick={()=>setActiveBranch(b.id)}><GitBranch size={12}/>{b.label}</button>)}</div>
+  <div className="chat-transcript" aria-live="polite">
+   {thread.length===0?<div className="chat-welcome"><div className="chat-welcome-icon"><Bot size={20}/></div><strong>What would be useful to think through?</strong><p>Start with whatever is on your mind. You don't need to phrase it perfectly.</p><div className="chat-suggestions">{['Help me clarify my priorities.','I have a decision to make.','Help me turn an idea into a plan.'].map(prompt=><button key={prompt} onClick={()=>setDraft(prompt)}>{prompt}<ArrowUpRight size={13}/></button>)}</div></div>:thread.map(message=><article className={message.role==='user'?'chat-message from-user':'chat-message from-amstreem'} key={message.id}><div className="chat-message-icon">{message.role==='user'?<UserRound size={15}/>:<Sparkles size={15}/>}</div><div className="chat-message-body"><span>{message.role==='user'?'YOU':'AMSTREEM'}{message.source==='mock'?' · LOCAL PREVIEW':message.source==='live'?' · LIVE':''}</span><p>{message.content}</p>{message.claims?.length? <div className="intelligence-claims">{message.claims.map((claim,i)=><div key={i} className={'intelligence-claim claim-'+claim.state}><b>{claim.state.toUpperCase()}</b><span>{claim.text}</span></div>)}</div>:null}{message.role==='assistant'&&<button className="chat-fork" onClick={()=>fork(message)}><GitFork size={12}/> Fork from here</button>}</div></article>)}
+   {busy&&<div className="chat-thinking"><LoaderCircle size={15}/> Thinking with your context…</div>}
+  </div>
+  {error&&<div className="chat-error" role="status">{error}</div>}
+  {thread.some(m=>m.role==='assistant')&&<section className="decision-frame"><div><span className="kicker"><Layers3 size={12}/> DECISION FRAME · DRAFT</span><h3>{thread.filter(m=>m.role==='user').at(-1)?.content.slice(0,90)||'A question to explore'}</h3></div><div className="decision-frame-grid"><div><b>IN THIS THREAD</b><p>{thread.length} messages in the current branch.</p></div><div><b>CONTEXT USED</b><p>Conversation only. Saved memories are not attached to this local preview.</p></div><div><b>BEFORE YOU ACT</b><p>Check assumptions, missing information and whether the next step is reversible.</p></div></div></section>}
+  <form className="chat-composer" onSubmit={send}><textarea value={draft} onChange={event=>setDraft(event.target.value)} rows={2} maxLength={5000} placeholder="What's on your mind?" aria-label="Message Amstreem" disabled={busy}/><button type="submit" disabled={!draft.trim()||busy}><Send size={16}/><span>Send</span></button></form>
+  <div className="chat-footnote">AI-generated claims can be known, observed, suspected or recommended—but never confirmed. Only you can confirm a claim. Until a provider is connected, this screen uses a local preview.</div>
+ </section>;
 }
