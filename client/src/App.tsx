@@ -43,6 +43,8 @@ export function App() {
   const hashType = new URLSearchParams(window.location.hash.slice(1)).get('type');
   const queryType = new URLSearchParams(window.location.search).get('type');
   if (hashType === 'recovery' || queryType === 'recovery') return <Suspense fallback={<RouteLoading />}><PasswordRecoveryPage /></Suspense>;
+  // The design gallery is intentionally public only on the local Vite dev server.
+  if (import.meta.env.DEV && window.location.pathname === '/dev/gallery') return <Suspense fallback={<RouteLoading />}><DesignGallery /></Suspense>;
   if (!session) return <Suspense fallback={<RouteLoading />}><AuthPage /></Suspense>;
   if (signupConfirmationPending) return <Suspense fallback={<RouteLoading />}><SignupThankYouPage onContinue={continueAfterSignup} /></Suspense>;
   return <Suspense fallback={<RouteLoading />}>

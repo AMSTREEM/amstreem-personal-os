@@ -60,3 +60,11 @@ jobs:
         run: npm run build
       - name: Dependency audit
         run: npm audit --audit-level=high
+      - name: Enforce centralized design colours
+        run: node scripts/check-design-tokens.mjs
+      - name: Install Chromium audit runner
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run gallery axe and reduced-motion browser checks
+        run: node scripts/audit-design-gallery.mjs
