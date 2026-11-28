@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Background, BackgroundVariant, Controls, Handle, MiniMap, Position, ReactFlow,
   ReactFlowProvider, addEdge, useEdgesState, useNodesState, useReactFlow,
@@ -184,13 +184,13 @@ export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
     if(!known.has(source)||!known.has(target)){setLinkError('This legacy item is read-only until it is migrated into the graph kernel.');return;}
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){setLinkError('Sign in again to connect these items.');return;}
-    const {error}=await supabase.from('edges').insert({user_id:user.id,src:source,dst:target,type:'serves',weight:1});
+    const {error}=await (supabase as any).from('edges').insert({user_id:user.id,src:source,dst:target,type:'serves',weight:1});
     if(error){setLinkError(error.message);return;}
     await loadGraph(supabase);setLinkError(null);
   },[entities,loadGraph]);
   const intrinsic=useCallback(async(entityId:string,area:string)=>{
     const {data:{user}}=await supabase.auth.getUser();if(!user)return;
-    const {error}=await supabase.from('entities').update({body:{intrinsic:true,life_area:area}}).eq('id',entityId).eq('user_id',user.id);
+    const {error}=await (supabase as any).from('entities').update({body:{intrinsic:true,life_area:area}}).eq('id',entityId).eq('user_id',user.id);
     if(error){setLinkError(error.message);return;}
     await loadGraph(supabase);
   },[loadGraph]);
