@@ -31,7 +31,13 @@ try {
   if (await page.locator('html').getAttribute('data-motion') !== 'full') throw new Error('Full-motion preference did not update the document');
   await preference.selectOption('system');
   if (await page.locator('html').getAttribute('data-motion') !== 'system') throw new Error('System-motion preference did not update the document');
-  console.log('Design gallery browser audit passed: axe 0 violations; reduced/full/system motion toggle and persistence passed.');
+
+  const perfPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await perfPage.goto('http://127.0.0.1:4173/dev/lattice-perf', { waitUntil: 'networkidle' });
+  await perfPage.waitForFunction(() => document.querySelector('[data-testid="lattice-perf-result"]')?.getAttribute('data-complete') === 'true', { timeout: 45000 });
+  const fps = Number(await perfPage.locator('[data-testid="lattice-perf-result"]').getAttribute('data-fps'));
+  if (!Number.isFinite(fps) || fps < 50) throw new Error(`Lattice 1,500-node pan/zoom benchmark failed: ${fps} FPS (required >50)`);
+  console.log(`Design gallery browser audit passed: axe 0 violations; motion controls passed; Lattice 1,500-node pan/zoom measured ${fps.toFixed(1)} FPS.`);
 } finally {
   if (browser) await browser.close();
   server.kill('SIGTERM');
