@@ -43,13 +43,13 @@ export function App() {
   const { session, role, loading, signupConfirmationPending, continueAfterSignup } = useAuth();
   const queryClient = useQueryClient();
   useEffect(() => { queryClient.clear(); }, [session?.user.id, queryClient]);
+  // The design gallery is intentionally public only on the local Vite dev server.
+  if (import.meta.env.DEV && window.location.pathname === '/dev/gallery') return <Suspense fallback={<RouteLoading />}><DesignGallery /></Suspense>;
+  if (import.meta.env.DEV && window.location.pathname === '/dev/lattice-perf') return <Suspense fallback={<RouteLoading />}><LatticePerformanceHarness /></Suspense>;
   if (loading) return <RouteLoading />;
   const hashType = new URLSearchParams(window.location.hash.slice(1)).get('type');
   const queryType = new URLSearchParams(window.location.search).get('type');
   if (hashType === 'recovery' || queryType === 'recovery') return <Suspense fallback={<RouteLoading />}><PasswordRecoveryPage /></Suspense>;
-  // The design gallery is intentionally public only on the local Vite dev server.
-  if (import.meta.env.DEV && window.location.pathname === '/dev/gallery') return <Suspense fallback={<RouteLoading />}><DesignGallery /></Suspense>;
-  if (import.meta.env.DEV && window.location.pathname === '/dev/lattice-perf') return <Suspense fallback={<RouteLoading />}><LatticePerformanceHarness /></Suspense>;
   if (!session) return <Suspense fallback={<RouteLoading />}><AuthPage /></Suspense>;
   if (signupConfirmationPending) return <Suspense fallback={<RouteLoading />}><SignupThankYouPage onContinue={continueAfterSignup} /></Suspense>;
   const queryRequestsV2 = new URLSearchParams(window.location.search).get('ui_v2') === '1';
