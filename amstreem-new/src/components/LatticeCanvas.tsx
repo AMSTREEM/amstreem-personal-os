@@ -2,13 +2,14 @@ import {useEffect,useMemo} from 'react';
 import {addEdge,Background,BackgroundVariant,Controls,Handle,MiniMap,Panel,Position,ReactFlow,useEdgesState,useNodesState,useViewport} from '@xyflow/react';
 import type {Connection,Edge,Node,NodeProps} from '@xyflow/react';
 import {levelForZoom} from '../kernel/graph.store';
+import {buildLatticeGraph,type LatticeItem,type LatticeNodeData} from '../modules/lattice/graph';
 import {supabase} from '../lib/supabase';
-type Item={id:string;user_id:string;parent_id:string|null;kind:'goal'|'project'|'task';title:string;description:string;status:string;priority:string;due_date:string|null;created_at:string};
-type NodeData={item:Item;[key:string]:unknown};
+type Item=LatticeItem;
+type NodeData=LatticeNodeData;
 function SemanticNode({data}:NodeProps<Node<NodeData>>){const {zoom}=useViewport();const level=levelForZoom(zoom);const item=data.item;return <div className={'lattice-node lattice-'+item.kind+' lattice-level-'+level+(item.status==='completed'?' complete':'')}><Handle type="target" position={Position.Top}/><span className="lattice-kind">{level===0?'AMBITION':level===1?'GOAL':level===2?item.kind.toUpperCase():'TASK'}</span><strong>{item.title}</strong>{level>=2&&item.description&&<small>{item.description}</small>}{level===3&&<small>{item.status} · {item.due_date||'No date'}</small>}<Handle type="source" position={Position.Bottom}/></div>}
 const nodeTypes={semantic:SemanticNode};
 export default function LatticeCanvas({items,onLink}:{items:Item[];onLink:(childId:string,parentId:string)=>Promise<void>}){
- const initial=useMemo(()=>{const visible=items.filter(i=>i.status!=='archived');const nodes:Node<NodeData>[]=visible.map((item,index)=>{const kindX=item.kind==='goal'?80:item.kind==='project'?390:720;const siblings=visible.filter(x=>x.kind===item.kind);const row=siblings.findIndex(x=>x.id===item.id);return{id:item.id,type:'semantic',position:{x:kindX+(item.parent_id?row%2*45:0),y:80+row*150},data:{item}};});const edges:Edge[]=visible.filter(i=>i.parent_id&&visible.some(p=>p.id===i.parent_id)).map(i=>({id:'e-'+i.parent_id+'-'+i.id,source:i.parent_id!,target:i.id,type:'smoothstep',animated:false,style:{stroke:'var(--accent-700)',strokeWidth:1.5}}));return{nodes,edges};},[items]);
+ const initial=useMemo(()=>buildLatticeGraph(items),[items]);
  const [nodes,setNodes,onNodesChange]=useNodesState(initial.nodes);const [edges,setEdges,onEdgesChange]=useEdgesState(initial.edges);
  useEffect(()=>{setNodes(initial.nodes);setEdges(initial.edges);},[initial,setNodes,setEdges]);
  const connect=async(connection:Connection)=>{if(!connection.source||!connection.target)return;const parent=items.find(i=>i.id===connection.source),child=items.find(i=>i.id===connection.target);if(!parent||!child||!((parent.kind==='goal'&&(child.kind==='project'||child.kind==='task'))||(parent.kind==='project'&&child.kind==='task')))return;await onLink(child.id,parent.id);setEdges(current=>addEdge({...connection,type:'smoothstep',style:{stroke:'var(--accent-500)',strokeWidth:1.5}},current));};
