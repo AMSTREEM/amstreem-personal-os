@@ -29,6 +29,7 @@ export function Ink({
 }: InkProps) {
   const [animation, setAnimation] = React.useState<'confirming' | 'rejecting' | null>(null);
   const [open, setOpen] = React.useState(false);
+  const hoverTimer = React.useRef<number | undefined>(undefined);
   const reduced = useReducedMotion();
   const busy = animation !== null;
   const dateLabel = recordedAt
@@ -38,6 +39,9 @@ export function Ink({
     ? `${Math.round(Math.max(0, Math.min(1, confidence)) * 100)}%`
     : '—';
 
+  const clearHoverTimer = () => { if (hoverTimer.current !== undefined) window.clearTimeout(hoverTimer.current); };
+  const openFromHover = () => { clearHoverTimer(); setOpen(true); };
+  const closeAfterHover = () => { clearHoverTimer(); hoverTimer.current = window.setTimeout(() => setOpen(false), 140); };
   const confirm = () => {
     if (busy || state !== 'suspected' || !onConfirm) return;
     setOpen(false);
@@ -60,6 +64,9 @@ export function Ink({
         tabIndex={0}
         role="group"
         aria-label={`${state} statement`}
+        onPointerEnter={openFromHover}
+        onPointerLeave={closeAfterHover}
+        onFocus={openFromHover}
         whileHover={reduced ? undefined : { y: -0.5 }}
         transition={{ duration: 0.12 }}
       >
@@ -75,7 +82,7 @@ export function Ink({
       </motion.span>
     </Popover.Trigger>
     <Popover.Portal>
-      <Popover.Content className="am-ink-provenance" sideOffset={8} align="start" onOpenAutoFocus={event => event.preventDefault()}>
+      <Popover.Content className="am-ink-provenance" sideOffset={8} align="start" onPointerEnter={clearHoverTimer} onPointerLeave={closeAfterHover} onOpenAutoFocus={event => event.preventDefault()}>
         <div className="am-ink-provenance__heading">PROVENANCE <span>{state.toUpperCase()}</span></div>
         <dl>
           <div><dt>Source</dt><dd>{source}</dd></div>
