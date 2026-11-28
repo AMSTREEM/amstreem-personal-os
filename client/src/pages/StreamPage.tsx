@@ -4,6 +4,7 @@ import { Clock3, Grid3X3, Waves, ArrowLeft, ArrowRight, Sparkles } from 'lucide-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, json } from '../lib/api';
 import { supabase } from '../lib/supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { PageHeader } from '../components/ui';
 import { buildCapacityProfile, DAY_END, DAY_START, findPlanConflicts, isOverCapacity, minuteOf, SLOT_MINUTES, slotForCoordinate, toLocalStamp } from '../modules/stream/stream-model.mjs';
 import './stream.css';
@@ -164,7 +165,8 @@ export function StreamPage(){
         effort_minutes:pendingConflict.minutes,conflicts:pendingConflict.conflicts.map(item=>({id:item.id,title:item.title,start:item.start,minutes:item.minutes})),
         reason:'The proposed placement overlaps a fixed commitment or exceeds the stated daily capacity.'
       };
-      const {data,error}=await supabase.from('proposals').insert({
+      const graphClient=supabase as unknown as SupabaseClient<any>;
+      const {data,error}=await graphClient.from('proposals').insert({
         user_id:user.id,kind:'plan.overload_resolution',payload,
         diff:{operation:'reschedule',date,proposed_start:payload.proposed_start,effort_minutes:payload.effort_minutes},
         risk:'medium'
