@@ -52,6 +52,7 @@ create table if not exists public.claims (
   recorded_at timestamptz not null default now(),
   review_after timestamptz,
   superseded_by uuid,
+  deleted_at timestamptz,
   source_table text,
   source_id text,
   migration_batch_id uuid,
