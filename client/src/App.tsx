@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
+const V2Shell = lazy(() => import('./components/V2Shell').then(module => ({ default: module.V2Shell })));
 const DesignGallery = lazy(() => import('./design/DesignGallery').then(module => ({ default: module.DesignGallery })));
 const AuthPage = lazy(() => import('./components/AuthPage').then(module => ({ default: module.AuthPage })));
 const SignupThankYouPage = lazy(() => import('./components/SignupThankYouPage').then(module => ({ default: module.SignupThankYouPage })));
@@ -47,8 +48,23 @@ export function App() {
   if (import.meta.env.DEV && window.location.pathname === '/dev/gallery') return <Suspense fallback={<RouteLoading />}><DesignGallery /></Suspense>;
   if (!session) return <Suspense fallback={<RouteLoading />}><AuthPage /></Suspense>;
   if (signupConfirmationPending) return <Suspense fallback={<RouteLoading />}><SignupThankYouPage onContinue={continueAfterSignup} /></Suspense>;
+  const queryRequestsV2 = new URLSearchParams(window.location.search).get('ui_v2') === '1';
+  if (queryRequestsV2) { try { sessionStorage.setItem('ui_v2', '1'); } catch {} }
+  let v2Enabled = import.meta.env.VITE_UI_V2 === 'true' || queryRequestsV2;
+  try { v2Enabled = v2Enabled || sessionStorage.getItem('ui_v2') === '1' || localStorage.getItem('ui_v2') === 'true'; } catch {}
   return <Suspense fallback={<RouteLoading />}>
     <Routes>
+      {v2Enabled && <Route path="/v2" element={<V2Shell />}>
+        <Route index element={<Navigate to="today" replace />} />
+        <Route path="today" element={<TodayPage />} />
+        <Route path="lattice" element={<GoalsPage />} />
+        <Route path="intelligence" element={<ReviewsInsightsView />} />
+        <Route path="plan" element={<FocusWorkspace />} />
+        <Route path="habits" element={<HabitsSelfControlView />} />
+        <Route path="learning" element={<LearningLibraryView />} />
+        <Route path="growth" element={<ReviewsInsightsView />} />
+        <Route path="values" element={<ValuesPage />} />
+      </Route>}
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/residence" replace />} />
         {/* Canonical module destinations */}
