@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, Upload } from 'lucide-react';
 import { primeAtlasAudio } from '../lib/microFeedback';
+import { supabase } from '../lib/supabase';
 import { api, json } from '../lib/api';
 import { applyAtlasContrast, applyAtlasMotionPreference, applyAtlasTheme, normalizeAtlasThemePreference, transitionAtlasTheme, type AtlasMotionPreference } from '../design/theme';
 import { Button, Card, Field, PageHeader, TextInput } from '../components/ui';
@@ -99,7 +100,15 @@ export function SettingsPage() {
     }
   }, [settings.data]);
   const save = useMutation({
-    mutationFn: () => { applyAtlasTheme(theme); return api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), timezone, theme, features, life_areas: selectedLifeAreas, communication_style: communicationStyle, xp_enabled_modules: xpEnabledModules, streaks_enabled_modules: streaksEnabledModules, notifications_enabled: notificationsEnabled, notification_categories: notificationCategories, notification_quiet_hours: notificationQuietHours })); },
+    mutationFn: async () => {
+      applyAtlasTheme(theme);
+      const saved = await api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), timezone, theme, features, life_areas: selectedLifeAreas, communication_style: communicationStyle, xp_enabled_modules: xpEnabledModules, streaks_enabled_modules: streaksEnabledModules, notifications_enabled: notificationsEnabled, notification_categories: notificationCategories, notification_quiet_hours: notificationQuietHours }));
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) throw new Error('Sign in again to save your theme preference.');
+      const { error: themeError } = await (supabase as any).from('user_settings').upsert({ user_id: user.id, theme, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (themeError) throw new Error('Workspace settings saved, but the account theme could not be synced: ' + themeError.message);
+      return saved;
+    },
     onSuccess: () => { setMessage('Your preferences have been saved.'); void client.invalidateQueries({ queryKey: ['settings'] }); }
   });
   async function exportData() {
