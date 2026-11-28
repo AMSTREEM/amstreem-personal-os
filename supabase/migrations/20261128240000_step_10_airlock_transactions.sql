@@ -13,6 +13,7 @@ declare
   v_workspace jsonb;
   v_tables jsonb;
   v_rows jsonb;
+  v_expected_before jsonb;
   v_before jsonb;
   v_after jsonb;
   v_table text;
@@ -31,8 +32,8 @@ begin
 
   v_table := v_proposal.payload ->> 'table';
   v_id := v_proposal.payload ->> 'entity_id';
-  v_before := v_proposal.payload -> 'before';
-  v_after := v_proposal.payload -> 'after';
+  v_expected_before := coalesce(v_proposal.payload -> 'before','null'::jsonb);
+  v_after := coalesce(v_proposal.payload -> 'after','null'::jsonb);
   v_undo := jsonb_build_object('table',v_table,'entity_id',v_id,'before',v_before,'after',v_after);
 
   if v_table is not null then
@@ -49,15 +50,15 @@ begin
     select value into v_before from jsonb_array_elements(v_rows)
       where value ->> 'id' = v_id limit 1;
     v_found := found;
-    if v_found and v_proposal.payload ? 'before' and v_proposal.payload -> 'before' <> v_before then
+    if v_found and (v_expected_before = 'null'::jsonb or v_expected_before <> v_before) then
       raise exception 'The item changed after this proposal was created';
     end if;
-    if not v_found and v_proposal.payload -> 'before' is not null and v_proposal.payload -> 'before' <> 'null'::jsonb then
+    if not v_found and v_expected_before <> 'null'::jsonb then
       raise exception 'The item no longer exists';
     end if;
 
     select coalesce(jsonb_agg(
-      case when value ->> 'id' = v_id then coalesce(v_after,'null'::jsonb) else value end
+      case when value ->> 'id' = v_id then v_after else value end
       order by ord
     ) filter (where value ->> 'id' <> v_id or v_after is not null),'[]'::jsonb)
     into v_next
@@ -137,7 +138,7 @@ begin
     if v_restore is null or v_restore = 'null'::jsonb then
       select coalesce(jsonb_agg(value order by ord),'[]'::jsonb) into v_next
       from jsonb_array_elements(v_rows) with ordinality as rows(value,ord)
-      where value ->> 'id' <> v_id;
+      where value ->> 'id' is distinct from v_id;
     elsif v_found then
       select coalesce(jsonb_agg(case when value ->> 'id'=v_id then v_restore else value end order by ord),'[]'::jsonb)
       into v_next from jsonb_array_elements(v_rows) with ordinality as rows(value,ord);
