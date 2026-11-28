@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { OmniCommand } from './OmniCommand';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, History, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, ShieldCheck, Target, X } from 'lucide-react';
 import './v2-shell.css';
@@ -71,6 +72,8 @@ export function V2Shell() {
   const [orbCount, setOrbCount] = useState(0);
   const [omniPreview, setOmniPreview] = useState<{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null>(null);
   const [airlockProposal, setAirlockProposal] = useState<{verb:string;scope:string|null}|null>(null);
+  const insightAvailability = useQuery({queryKey:['step13','rhythm'],queryFn:()=>api<{dataDays:number}>('/insights/rhythm'),staleTime:60000});
+  const availableSecondary = useMemo(()=>[...secondary,...(insightAvailability.data?.dataDays>=7?[{id:'insights',label:'Insights',to:'/v2/insights',icon:Activity}]:[])],[insightAvailability.data?.dataDays]);
   const pendingProposalCount = useQuery({queryKey:['airlock','pending-count'],queryFn:async()=>{
     const {count,error}=await (supabase as any).from('proposals').select('id',{count:'exact',head:true}).eq('status','pending');
     if(error)throw error;return count||0;
@@ -108,7 +111,7 @@ export function V2Shell() {
   }, []);
   const sheetStart = useRef<number|null>(null);
   const reduced = useReducedMotion();
-  const current = useMemo(() => [...primary,...secondary].find(item => item.to === location.pathname) || primary[0], [location.pathname]);
+  const current = useMemo(() => [...primary,...availableSecondary].find(item => item.to === location.pathname) || primary[0], [location.pathname]);
   const snapTo = (value: 18|50|92) => { setSnap(value); setContextOpen(value !== 18); };
   const onSheetStart = (event: React.PointerEvent<HTMLDivElement>) => { sheetStart.current = event.clientY; };
   const onSheetEnd = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -127,7 +130,7 @@ export function V2Shell() {
       <div className="v2-spine__section-label">WORKSPACE</div>
       <nav className="v2-spine__nav">{primary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
       <div className="v2-spine__section-label v2-spine__section-label--secondary">YOUR WORLD</div>
-      <nav className="v2-spine__nav">{secondary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
+      <nav className="v2-spine__nav">{availableSecondary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
       <div className="v2-spine__bottom">
         <SpineLink item={{id:'settings',label:'Settings',to:'/settings',icon:Settings2}} active={false} expanded={false}/>
         <Orb state={orbState} count={orbCount} onClick={() => navigate("/v2/airlock")}/>
