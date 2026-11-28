@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowUpRight, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import LatticeCanvas from './LatticeCanvas';
 
 type Kind = 'goal' | 'project' | 'task';
 type Status = 'active' | 'completed' | 'archived';
@@ -76,6 +77,8 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     await load();
   };
 
+  const linkItem = async (childId: string, parentId: string) => { if (!supabase) return; const { error: linkError } = await supabase.from('life_items').update({ parent_id: parentId }).eq('id', childId).eq('user_id', userId); if (linkError) { setError('Could not connect these items. ' + linkError.message); return; } setItems(current => current.map(item => item.id === childId ? { ...item, parent_id: parentId } : item)); };
+
   const changeStatus = async (item: LifeItem) => {
     if (!supabase) return;
     const status: Status = item.status === 'completed' ? 'active' : 'completed';
@@ -138,7 +141,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <div className="life-error" role="alert">{error}</div>}
       {loading ? <div className="life-empty"><LoaderCircle size={18} /> Bringing your plans together…</div> : visibleItems.length ? (
-        <div className="life-list">{visibleItems.sort((a,b) => {
+        <LatticeCanvas items={visibleItems} onLink={linkItem}/><div className="life-list">{visibleItems.sort((a,b) => {
           const order: Record<Kind, number> = { goal: 0, project: 1, task: 2 };
           return order[a.kind] - order[b.kind] || (a.status === 'completed' ? 1 : -1);
         }).map(renderItem)}</div>
