@@ -12,7 +12,7 @@ import './stream.css';
 type Task = { id:number; title:string; detail?:string; done:number; focus_minutes?:number; due_date:string|null; project_id:number|null; project_title?:string|null; priority?:number };
 type CalendarEvent = { id:number; title:string; description?:string; start_at:string; end_at:string|null; project_id:number|null };
 type CalendarData = { month:string; days:unknown[]; events:CalendarEvent[] };
-type PlanItem = { id:string; title:string; start:string; minutes:number; kind:'task'|'commitment'; taskId?:number; projectId?:number|null };
+type PlanItem = { id:string; title:string; start:string; minutes:number; kind:'task'|'commitment'; taskId?:number; projectId?:number|null; description?:string };
 type DragPayload = { kind:'task'; id:number } | { kind:'item'; id:string };
 type Conflict = { title:string; start:number; minutes:number; conflicts:PlanItem[]; itemId?:string; taskId?:number };
 const CAPACITY_KEY='amstreem-stream-capacity-v1';
@@ -60,7 +60,7 @@ export function StreamPage(){
   const baseItems:PlanItem[]=useMemo(()=>dayEvents.map(event=>({
     id:'event-'+event.id,title:event.title,start:event.start_at.slice(0,16),
     minutes:event.end_at?Math.max(SLOT_MINUTES,minutesOf(event.end_at)-minutesOf(event.start_at)):60,
-    kind:'commitment',projectId:event.project_id,
+    kind:'commitment',projectId:event.project_id,description:event.description,
     taskId:Number(event.description?.split('[plan-task:')[1]?.split(']')[0])||undefined
   })),[dayEvents]);
   const placedEventIds=new Set(placements.filter(item=>item.id.startsWith('event-')).map(item=>item.id));
@@ -92,7 +92,7 @@ export function StreamPage(){
     mutationFn:async({item,start}:{item:PlanItem;start:number})=>{
       const id=eventId(item.id);
       const created=await api<CalendarEvent>('/calendar/events',json('POST',{
-        title:item.title,description:item.taskId?'[plan-task:'+item.taskId+'] Planned task · '+item.minutes+' min':'Rescheduled from Stream',
+        title:item.title,description:item.description||(item.taskId?'[plan-task:'+item.taskId+'] Planned task · '+item.minutes+' min':'Rescheduled from Stream'),
         start_at:toLocalStamp(date,start),end_at:toLocalStamp(date,start+item.minutes),project_id:item.projectId||null
       }));
       try { await api('/calendar/events/'+id,{method:'DELETE'}); }
@@ -100,7 +100,7 @@ export function StreamPage(){
       return created;
     },
     onSuccess:(created,variables)=>{
-      setPlacements(rows=>rows.map(row=>row.id===variables.item.id?{...row,id:'event-'+created.id,start:created.start_at.slice(0,16)}:row));
+      setPlacements(rows=>rows.map(row=>row.id===variables.item.id?{...row,id:'event-'+created.id,start:created.start_at.slice(0,16),description:created.description}:row));
       void client.invalidateQueries({queryKey:['calendar',month]});void client.invalidateQueries({queryKey:['tasks']});
     }
   });
@@ -148,6 +148,7 @@ export function StreamPage(){
 
   const nudge=(item:PlanItem,delta:number)=>{
     const start=clamp(Math.round((minutesOf(item.start)+delta)/SLOT_MINUTES)*SLOT_MINUTES,DAY_START,DAY_END-item.minutes);
+    if(start===minutesOf(item.start))return;
     const result=assess(item.title,start,item.minutes,item.id,item.taskId);
     if(result.overload){setPendingConflict(result);return;}
     moveEvent.mutate({item,start});
