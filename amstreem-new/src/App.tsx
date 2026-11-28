@@ -347,7 +347,7 @@ function Workspace({ user }: { user: User }) {
           {section === 'Projects' && <LifeWorkspace userId={user.id} />}
           {section === 'Plan' && <PlanningWorkspace userId={user.id} onOpenPlans={() => setSection('Projects')} />}
           {section === 'Habits' && <HabitTracker userId={user.id} />}
-          {section === 'Insights' && <><InsightsDashboard userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} onOpenIntelligence={(prompt) => { setIntelligencePrompt(prompt); setSection('Intelligence'); }} /><CrossFeatureUnderstanding userId={user.id} /></>}
+          {section === 'Insights' && <><InsightsDashboard userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} onOpenIntelligence={(prompt) => { setIntelligencePrompt(prompt); setSection('Intelligence'); }} /></>}
 
           {section === 'Actions' && <ActionCenter userId={user.id} />}
           {section === 'Settings' && <PrivacySettings userId={user.id} email={user.email} />}
