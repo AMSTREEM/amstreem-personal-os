@@ -17,7 +17,8 @@ test('Step 13 keeps habits as an eight-week rhythm and removes streak counters',
  assert.match(page,/Why\?/);
  assert.match(page,/\/v2\/intelligence\?why=/);
  assert.match(page,/SEISMOGRAPH/);assert.match(page,/CONTRADICTION MAP/);assert.match(page,/NEGLECT RADAR/);
- assert.doesNotMatch(rituals,/streak/i);\n assert.doesNotMatch(page,/streak/i);
+ assert.doesNotMatch(rituals,/streak/i);
+ assert.doesNotMatch(page,/streak/i);
  assert.match(app,/path="insights" element={<ObservedInsightsPage \/>/);
  assert.match(shell,/dataDays>=7/);
  assert.match(server,/app\.get\('\/api\/insights\/rhythm'/);
