@@ -10,7 +10,6 @@ const TodayBrief = lazy(() => import('./components/TodayBrief'));
 const PlanningWorkspace = lazy(() => import('./components/PlanningWorkspace'));
 const HabitTracker = lazy(() => import('./components/HabitTracker'));
 const InsightsDashboard = lazy(() => import('./components/InsightsDashboard'));
-const CrossFeatureUnderstanding = lazy(() => import('./components/CrossFeatureUnderstanding'));
 const MemoryHistory = lazy(() => import('./components/MemoryHistory'));
 const PersonalTimeline = lazy(() => import('./components/PersonalTimeline'));
 const PrivacySettings = lazy(() => import('./components/PrivacySettings'));
