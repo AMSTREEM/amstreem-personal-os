@@ -10,6 +10,7 @@ const SignupThankYouPage = lazy(() => import('./components/SignupThankYouPage').
 
 const AppShell = lazy(() => import('./components/AppShell').then(module => ({ default: module.AppShell })));
 const TodayPage = lazy(() => import('./pages/TodayPage').then(module => ({ default: module.TodayPage })));
+const GravityWellPage = lazy(() => import('./pages/GravityWellPage').then(module => ({ default: module.GravityWellPage })));
 const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ default: module.GoalsPage })));
 const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
@@ -60,7 +61,7 @@ export function App() {
     <Routes>
       {v2Enabled && <Route path="/v2" element={<V2Shell />}>
         <Route index element={<Navigate to="today" replace />} />
-        <Route path="today" element={<TodayPage />} />
+        <Route path="today" element={<GravityWellPage />} />
         <Route path="lattice" element={<LatticeCanvas />} />
         <Route path="intelligence" element={<ReviewsInsightsView />} />
         <Route path="plan" element={<FocusWorkspace />} />
