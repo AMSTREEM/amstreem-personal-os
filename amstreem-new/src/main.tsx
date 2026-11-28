@@ -5,5 +5,6 @@ import DevGallery from './design/DevGallery';
 import './design/tokens.css';
 import './styles.css';
 import './design/primitives.css';
+import '@xyflow/react/dist/style.css';
 const root=createRoot(document.getElementById('root')!);
 root.render(<React.StrictMode>{window.location.pathname==='/dev/gallery'?<DevGallery/>:<App/>}</React.StrictMode>);
