@@ -17,6 +17,7 @@ const PrivacySettings = lazy(() => import('./components/PrivacySettings'));
 const ActionCenter = lazy(() => import('./components/ActionCenter'));
 const IntelligenceActionBridge = lazy(() => import('./components/IntelligenceActionBridge'));
 import { isSupabaseConfigured, supabase, type MemoryRow } from './lib/supabase';
+import { Orb } from './design/primitives';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Bookmark, CalendarDays,
   Check, CheckCircle2, ChevronDown, CircleHelp, Command, Compass, Feather, Folder,
@@ -47,6 +48,7 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 
 function Workspace({ user }: { user: User }) {
   const [section, setSection] = useState<Section>('Today');
+  const [contextOpen, setContextOpen] = useState(false);
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
@@ -198,6 +200,7 @@ function Workspace({ user }: { user: User }) {
         </button>
         <div className="rail-caption">NAVIGATION</div>
         <nav className="rail-nav" aria-label="Main navigation">
+          <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (navigation.findIndex(item => item.label === section) * 49) + "px)" }} />
           {navigation.map(({ label, icon: Icon }, index) => (
             <button key={label} title={label} aria-label={label} className={section === label ? 'rail-link selected' : 'rail-link'} onClick={() => changeSection(label)}>
               <Icon size={17} strokeWidth={1.7} />
@@ -212,6 +215,7 @@ function Workspace({ user }: { user: User }) {
             <div className="rail-note-icon"><Sparkles size={15} /></div>
             <p>Built around your life.<br /><strong>Not the other way around.</strong></p>
           </div>
+          <div className="rail-orb-row"><Orb onClick={() => setSection("Actions")} state="idle"/><span>AMSTREEM SYSTEM</span></div>
           <div className="profile-row">
             <div className="profile-avatar">{(user.email || 'A').slice(0,1).toUpperCase()}</div>
             <div><strong>{user.email || 'Your space'}</strong><span>Private account</span></div>
@@ -221,6 +225,10 @@ function Workspace({ user }: { user: User }) {
       </aside>
 
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <nav className="mobile-dock" aria-label="Quick navigation">
+        {([{label:"Today" as Section,icon:Compass},{label:"Projects" as Section,icon:Folder},{label:"Intelligence" as Section,icon:Atom},{label:"Plan" as Section,icon:CalendarDays}] as const).map(({label,icon:Icon})=><button key={label} className={section===label?"active":""} onClick={()=>changeSection(label)}><Icon size={18}/><span>{label}</span></button>)}
+        <button onClick={()=>setMenuOpen(true)}><Menu size={18}/><span>More</span></button>
+      </nav>
 
       <main className="main-stage">
         <header className="topline">
@@ -231,6 +239,7 @@ function Workspace({ user }: { user: User }) {
           <div className="topline-right">
             <div className="environment-status"><i /> EARLY EXPERIENCE</div>
             <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
+            <button className="context-toggle" onClick={()=>setContextOpen(v=>!v)} aria-expanded={contextOpen} aria-label="Toggle context panel"><Layers3 size={15}/></button>
             <div className="top-avatar">A</div>
           </div>
         </header>
@@ -334,6 +343,14 @@ function Workspace({ user }: { user: User }) {
           <footer className="page-footer"><span>AMSTREEM <i>✳</i> A MORE HUMAN WAY TO MOVE FORWARD</span><span>BUILT TO GROW WITH YOU <i>·</i> 1.0</span></footer>
         </div>
       </main>
+      <aside className={contextOpen?"context-panel context-panel-open":"context-panel"} aria-hidden={!contextOpen}>
+        <div className="context-panel-head"><div><span className="kicker">CONTEXT LENS</span><h2>Your current space</h2></div><button onClick={()=>setContextOpen(false)} aria-label="Close context panel"><X size={17}/></button></div>
+        <p className="context-panel-copy">A quick view of the context you have chosen to keep.</p>
+        <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>
+        {notes.slice(0,5).map(note=><article className="context-panel-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
+        {!notes.length&&<p className="context-panel-copy">Your context panel will fill as you save thoughts and details in My world.</p>}
+        <button className="context-panel-action" onClick={()=>{setSection("My world");setContextOpen(false);}}>Open My world <ArrowUpRight size={13}/></button>
+      </aside>
 
       {editingId !== null && <div className="modal-layer" onMouseDown={e => { if (e.target === e.currentTarget) setEditingId(null); }}><section className="capture-modal"><button className="modal-x" onClick={() => setEditingId(null)} aria-label="Close"><X size={18} /></button><div className="modal-symbol"><Pencil size={18} /></div><span className="kicker">EDIT YOUR CAPTURE</span><h2>Keep it <em>accurate.</em></h2><textarea autoFocus rows={5} value={editDraft} onChange={e => setEditDraft(e.target.value)} /><label className="memory-type-select-label">MEMORY CATEGORY<select value={editType} onChange={e => setEditType(e.target.value as MemoryType)}>{memoryTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label><div className="modal-bottom"><span>Changes sync to your Amstreem account.</span><button onClick={saveEdit} disabled={!editDraft.trim()}>Save changes <Check size={15} /></button></div></section></div>}
       {captureOpen && <div className="modal-layer" onMouseDown={e => { if (e.target === e.currentTarget) setCaptureOpen(false); }}>
