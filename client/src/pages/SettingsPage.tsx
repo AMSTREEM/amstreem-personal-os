@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, Upload } from 'lucide-react';
 import { primeAtlasAudio } from '../lib/microFeedback';
 import { api, json } from '../lib/api';
-import { applyAtlasContrast, applyAtlasMotionPreference, applyAtlasTheme, type AtlasMotionPreference } from '../design/theme';
+import { applyAtlasContrast, applyAtlasMotionPreference, applyAtlasTheme, normalizeAtlasThemePreference, transitionAtlasTheme, type AtlasMotionPreference } from '../design/theme';
 import { Button, Card, Field, PageHeader, TextInput } from '../components/ui';
 
 type Settings = Record<string, string>;
@@ -63,7 +63,9 @@ export function SettingsPage() {
   const [northStar, setNorthStar] = useState('');
   const [target, setTarget] = useState('80');
   const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Lagos');
-  const [theme, setTheme] = useState('shadowed-alchemist');
+  const [theme, setTheme] = useState('aurum');
+  const [themeRevert, setThemeRevert] = useState('');
+  const previewTimer = useRef<number | undefined>(undefined);
   const [communicationStyle, setCommunicationStyle] = useState('adaptive');
   const [features, setFeatures] = useState<string[]>(['calendar','focus','rituals','selfcontrol','learning','library','deen']);
   const [selectedLifeAreas, setSelectedLifeAreas] = useState<string[]>(defaultLifeAreas);
@@ -84,7 +86,7 @@ export function SettingsPage() {
       setNorthStar(settings.data.north_star || '');
       setTarget(settings.data.daily_target || '80');
       setTimezone(settings.data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Lagos');
-      setTheme(settings.data.theme || 'shadowed-alchemist');
+      setTheme(normalizeAtlasThemePreference(settings.data.theme || 'aurum'));
       setCommunicationStyle(settings.data.communication_style || 'adaptive');
       applyAtlasTheme(settings.data.theme || 'shadowed-alchemist');
       try { setFeatures(settings.data.features ? JSON.parse(settings.data.features).map((feature: string) => feature === 'values' ? 'deen' : feature) : ['calendar','focus','rituals','selfcontrol','learning','library','deen']); } catch { setFeatures(['calendar','focus','rituals','selfcontrol','learning','library','deen']); }
@@ -200,7 +202,7 @@ export function SettingsPage() {
             {themes.map(group => <section className="theme-picker-group" key={group.group}>
               <div className="theme-picker-group__heading">{group.group} palettes <small>{group.items.length} styles</small></div>
               <div className="theme-picker-grid">
-                {group.items.map(item => <button key={item.id} type="button" className="theme-preset" aria-pressed={theme === item.id} onClick={() => { setTheme(item.id); applyAtlasTheme(item.id); }}>
+                {group.items.map(item => <button key={item.id} type="button" className="theme-preset" aria-pressed={theme === item.id} onMouseEnter={() => { window.clearTimeout(previewTimer.current); previewTimer.current = window.setTimeout(() => applyAtlasTheme(item.id), 200); }} onMouseLeave={() => { window.clearTimeout(previewTimer.current); applyAtlasTheme(theme); }} onClick={event => { window.clearTimeout(previewTimer.current); const previous = theme; setTheme(item.id); transitionAtlasTheme(item.id, event.clientX, event.clientY); setThemeRevert(previous); window.setTimeout(() => setThemeRevert(''), 6000); }}>
                   <span className="theme-preset__swatches" aria-hidden="true">{item.colors.map((color, index) => <i key={index} style={{ background: color }} />)}</span>
                   <span className="theme-preset__copy"><b>{item.name}</b><small>{item.note}</small></span>
                   <span className="theme-preset__check">{theme === item.id ? <Check size={14} strokeWidth={2.4}/> : null}</span>
