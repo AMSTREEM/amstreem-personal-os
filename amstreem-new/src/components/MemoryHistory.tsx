@@ -1,50 +1,13 @@
-import { useState } from 'react';
-import { Clock3, ChevronDown, ChevronUp } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-
-type Revision = { id: string; content: string; memory_type: string; changed_at: string };
-
-export default function MemoryHistory({ memoryId }: { memoryId: string }) {
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [revisions, setRevisions] = useState<Revision[]>([]);
-  const [error, setError] = useState('');
-
-  const toggle = async () => {
-    if (open) { setOpen(false); return; }
-    setOpen(true);
-    if (loaded || !supabase) return;
-    setLoading(true);
-    setError('');
-    const { data, error: queryError } = await supabase
-      .from('memory_revisions')
-      .select('id, content, memory_type, changed_at')
-      .eq('memory_id', memoryId)
-      .order('changed_at', { ascending: false });
-    if (queryError) setError('History could not be loaded. Please try again.');
-    else { setRevisions((data || []) as Revision[]); setLoaded(true); }
-    setLoading(false);
-  };
-
-  return (
-    <div className="memory-history">
-      <button className="memory-history-toggle" onClick={() => void toggle()} aria-expanded={open}>
-        <Clock3 size={13} /> Previous versions {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-      </button>
-      {open && (
-        <div className="memory-history-list">
-          {loading ? <p>Loading previous versions…</p>
-            : error ? <p>{error}</p>
-            : revisions.length ? revisions.map(revision => (
-              <article className="memory-revision" key={revision.id}>
-                <span>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(revision.changed_at))} · BEFORE EDIT</span>
-                <p>{revision.content}</p>
-                <small>Category: {revision.memory_type}</small>
-              </article>
-            )) : <p>This memory has no earlier versions yet. Future edits will appear here.</p>}
-        </div>
-      )}
-    </div>
-  );
+import {useMemo,useState} from 'react';
+import {Clock3,ChevronDown,ChevronUp,Diff,History} from 'lucide-react';
+import {supabase} from '../lib/supabase';
+type Revision={id:string;content:string;memory_type:string;changed_at:string};
+export default function MemoryHistory({memoryId}:{memoryId:string}){
+ const [open,setOpen]=useState(false),[loading,setLoading]=useState(false),[loaded,setLoaded]=useState(false),[revisions,setRevisions]=useState<Revision[]>([]),[error,setError]=useState(''),[index,setIndex]=useState(0),[diffMode,setDiffMode]=useState(false);
+ const load=async()=>{if(loaded||!supabase)return;setLoading(true);setError('');const [history,current]=await Promise.all([supabase.from('memory_revisions').select('id,content,memory_type,changed_at').eq('memory_id',memoryId).order('changed_at',{ascending:true}),supabase.from('memories').select('content,memory_type,updated_at').eq('id',memoryId).single()]);if(history.error||current.error){setError('History could not be loaded. Please try again.');}else{const all=[...(history.data||[]) as Revision[],{id:'current',content:current.data.content,memory_type:current.data.memory_type,changed_at:current.data.updated_at}];setRevisions(all);setIndex(all.length-1);setLoaded(true);}setLoading(false);};
+ const toggle=()=>{if(open){setOpen(false);return;}setOpen(true);void load();};
+ const selected=revisions[index],next=revisions[index+1];
+ const diff=useMemo(()=>{if(!selected||!next)return {removed:[],added:[]};const before=selected.content.split('\n'),after=next.content.split('\n');return{removed:before.filter(line=>line.trim()&&!after.includes(line)),added:after.filter(line=>line.trim()&&!before.includes(line))};},[selected,next]);
+ const date=(v:string)=>new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(v));
+ return <div className="memory-history"><button className="memory-history-toggle" onClick={toggle} aria-expanded={open}><History size={13}/> Memory rewind {open?<ChevronUp size={13}/>:<ChevronDown size={13}/>}</button>{open&&<div className="memory-rewind">{loading?<p>Loading your memory timeline…</p>:error?<p role="alert">{error}</p>:revisions.length?<><div className="memory-rewind-top"><span>{index===revisions.length-1?'CURRENT VERSION':'PAST VERSION'}</span><strong>{date(selected.changed_at)}</strong></div><input aria-label="Scrub memory history" type="range" min={0} max={revisions.length-1} step={1} value={index} onChange={e=>setIndex(Number(e.target.value))}/><div className="memory-rewind-ticks"><span>OLDEST</span><span>{revisions.length} VERSIONS</span><span>NOW</span></div><div className="memory-rewind-toolbar"><span><Clock3 size={12}/> {selected.memory_type}</span><button onClick={()=>setDiffMode(v=>!v)}><Diff size={12}/>{diffMode?'Hide diff':'Compare next version'}</button></div>{diffMode&&next?<div className="memory-diff"><span>CHANGES TO THE NEXT VERSION</span>{diff.removed.map((line,i)=><p className="diff-removed" key={'r'+i}>− {line}</p>)}{diff.added.map((line,i)=><p className="diff-added" key={'a'+i}>+ {line}</p>)}{!diff.removed.length&&!diff.added.length&&<p>No text changes between these versions.</p>}</div>:<article className="memory-rewind-content"><p>{selected.content}</p></article>}</>:<p>This memory has no earlier versions yet. Future edits will appear here.</p>}</div>}</div>;
 }

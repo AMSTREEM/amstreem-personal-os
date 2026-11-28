@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowUpRight, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import LatticeCanvas from './LatticeCanvas';
 
 type Kind = 'goal' | 'project' | 'task';
 type Status = 'active' | 'completed' | 'archived';
@@ -76,6 +77,8 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     await load();
   };
 
+  const linkItem = async (childId: string, parentId: string) => { if (!supabase) return; const { error: linkError } = await supabase.from('life_items').update({ parent_id: parentId }).eq('id', childId).eq('user_id', userId); if (linkError) { setError('Could not connect these items. ' + linkError.message); return; } setItems(current => current.map(item => item.id === childId ? { ...item, parent_id: parentId } : item)); };
+
   const changeStatus = async (item: LifeItem) => {
     if (!supabase) return;
     const status: Status = item.status === 'completed' ? 'active' : 'completed';
@@ -105,7 +108,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     const children = items.filter(row => row.parent_id === item.id && row.status !== 'archived');
     const doneChildren = children.filter(row => row.status === 'completed').length;
     return (
-      <article className={`life-item life-${item.kind} ${item.status === 'completed' ? 'is-complete' : ''}`} key={item.id}>
+      <article className={`life-item life-${item.kind} ${item.status === 'completed' ? 'is-complete' : ''}`} key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ''}>
         <button className="life-complete" onClick={() => void changeStatus(item)} aria-label={item.status === 'completed' ? 'Reopen item' : 'Mark complete'}>
           {item.status === 'completed' ? <Check size={15} /> : <Circle size={16} />}
         </button>
@@ -138,10 +141,13 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <div className="life-error" role="alert">{error}</div>}
       {loading ? <div className="life-empty"><LoaderCircle size={18} /> Bringing your plans together…</div> : visibleItems.length ? (
+        <>
+        <LatticeCanvas items={visibleItems} onLink={linkItem}/>
         <div className="life-list">{visibleItems.sort((a,b) => {
           const order: Record<Kind, number> = { goal: 0, project: 1, task: 2 };
           return order[a.kind] - order[b.kind] || (a.status === 'completed' ? 1 : -1);
         }).map(renderItem)}</div>
+        </>
       ) : (
         <div className="life-empty"><div className="life-empty-icon"><Flag size={20} /></div><h3>{filter === 'all' ? 'Start with something that matters.' : `No ${filter}s yet.`}</h3><p>A goal gives you direction. A project gives it shape. A task gives you a next step. They can connect as your plans become clearer.</p><button onClick={() => openForm(filter === 'all' ? 'goal' : filter)}><Plus size={15} /> Create your first {filter === 'all' ? 'goal' : filter}</button></div>
       )}

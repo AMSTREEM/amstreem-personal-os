@@ -1,0 +1,17 @@
+import {useEffect,useMemo} from 'react';
+import {addEdge,Background,BackgroundVariant,Controls,Handle,MiniMap,Panel,Position,ReactFlow,useEdgesState,useNodesState,useViewport} from '@xyflow/react';
+import type {Connection,Edge,Node,NodeProps} from '@xyflow/react';
+import {levelForZoom} from '../kernel/graph.store';
+import {buildLatticeGraph,type LatticeItem,type LatticeNodeData} from '../modules/lattice/graph';
+import {supabase} from '../lib/supabase';
+type Item=LatticeItem;
+type NodeData=LatticeNodeData;
+function SemanticNode({data}:NodeProps<Node<NodeData>>){const {zoom}=useViewport();const level=levelForZoom(zoom);const item=data.item;return <div className={'lattice-node lattice-'+item.kind+' lattice-level-'+level+(item.status==='completed'?' complete':'')}><Handle type="target" position={Position.Top}/><span className="lattice-kind">{level===0?'AMBITION':level===1?'GOAL':level===2?item.kind.toUpperCase():'TASK'}</span><strong>{item.title}</strong>{level>=2&&item.description&&<small>{item.description}</small>}{level===3&&<small>{item.status} · {item.due_date||'No date'}</small>}<Handle type="source" position={Position.Bottom}/></div>}
+const nodeTypes={semantic:SemanticNode};
+export default function LatticeCanvas({items,onLink}:{items:Item[];onLink:(childId:string,parentId:string)=>Promise<void>}){
+ const initial=useMemo(()=>buildLatticeGraph(items),[items]);
+ const [nodes,setNodes,onNodesChange]=useNodesState(initial.nodes);const [edges,setEdges,onEdgesChange]=useEdgesState(initial.edges);
+ useEffect(()=>{setNodes(initial.nodes);setEdges(initial.edges);},[initial,setNodes,setEdges]);
+ const connect=async(connection:Connection)=>{if(!connection.source||!connection.target)return;const parent=items.find(i=>i.id===connection.source),child=items.find(i=>i.id===connection.target);if(!parent||!child||!((parent.kind==='goal'&&(child.kind==='project'||child.kind==='task'))||(parent.kind==='project'&&child.kind==='task')))return;await onLink(child.id,parent.id);setEdges(current=>addEdge({...connection,type:'smoothstep',style:{stroke:'var(--accent-500)',strokeWidth:1.5}},current));};
+ return <section className="lattice-shell"><div className="lattice-topline"><div><span className="kicker">PROJECTS · SEMANTIC MAP</span><h3>Your life, connected.</h3><p>Zoom from direction to the next action. Drag an unlinked item onto a goal or project to connect it.</p></div><div className="lattice-legend"><span>AMBITION / GOAL</span><span>PROJECT</span><span>TASK</span></div></div><div className="lattice-canvas"><ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect} fitView minZoom={0.15} maxZoom={4} onlyRenderVisibleElements fitViewOptions={{padding:.2}} proOptions={{hideAttribution:true}}><Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#647080"/><Controls/><MiniMap pannable zoomable nodeColor={node=>node.type==='semantic'?'var(--accent-700)':'#6d8292'}/><Panel position="top-right"><div className="life-ring-label"><span>LIFE RING</span><i>Rest</i><i>Relationships</i><i>Recreation</i><i>Health</i></div></Panel></ReactFlow>{!items.length&&<div className="lattice-empty">Add a goal to begin your map.</div>}</div><div className="lattice-footnote">Semantic zoom levels: Ambitions → Goals → Projects → Tasks. Orphans remain visible at the edge until you connect them.</div></section>;
+}

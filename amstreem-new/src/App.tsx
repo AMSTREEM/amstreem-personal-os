@@ -9,14 +9,15 @@ const LifeWorkspace = lazy(() => import('./components/LifeWorkspace'));
 const TodayBrief = lazy(() => import('./components/TodayBrief'));
 const PlanningWorkspace = lazy(() => import('./components/PlanningWorkspace'));
 const HabitTracker = lazy(() => import('./components/HabitTracker'));
-const PersonalInsights = lazy(() => import('./components/PersonalInsights'));
-const CrossFeatureUnderstanding = lazy(() => import('./components/CrossFeatureUnderstanding'));
+const InsightsDashboard = lazy(() => import('./components/InsightsDashboard'));
 const MemoryHistory = lazy(() => import('./components/MemoryHistory'));
 const PersonalTimeline = lazy(() => import('./components/PersonalTimeline'));
 const PrivacySettings = lazy(() => import('./components/PrivacySettings'));
 const ActionCenter = lazy(() => import('./components/ActionCenter'));
 const IntelligenceActionBridge = lazy(() => import('./components/IntelligenceActionBridge'));
 import { isSupabaseConfigured, supabase, type MemoryRow } from './lib/supabase';
+import { Orb } from './design/primitives';
+import { ContextLensProvider } from './design/ContextLens';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Bookmark, CalendarDays,
   Check, CheckCircle2, ChevronDown, CircleHelp, Command, Compass, Feather, Folder,
@@ -47,6 +48,8 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 
 function Workspace({ user }: { user: User }) {
   const [section, setSection] = useState<Section>('Today');
+  const [contextOpen, setContextOpen] = useState(false);
+  const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
   const [localNotes, setLocalNotes] = useState<Note[]>(() => { 
@@ -70,8 +73,10 @@ function Workspace({ user }: { user: User }) {
   const [captureType, setCaptureType] = useState<MemoryType>('other');
   const [memoryFilter, setMemoryFilter] = useState<MemoryType | 'all'>('all');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<'peek'|'half'|'full'>('half');
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
+  const [commandMode, setCommandMode] = useState<'Go'|'Do'|'Ask'>('Go');
   const [notice, setNotice] = useState('');
   const refreshNotes = async () => {
     if (!supabase) return;
@@ -170,9 +175,28 @@ function Workspace({ user }: { user: User }) {
     window.setTimeout(() => setNotice(''), 3200);
   };
 
+  const runOmni = () => {
+    const query = commandQuery.trim();
+    if (!query) return;
+    if (commandMode === 'Ask') { setIntelligencePrompt(query); setSection('Intelligence'); setCommandOpen(false); return; }
+    if (commandMode === 'Do') {
+      const q = query.toLowerCase();
+      if (q.includes('habit')) { setSection('Habits'); setCommandOpen(false); return; }
+      if (q.includes('memory') || q.includes('note') || q.includes('capture')) { setSection('My world'); setCommandOpen(false); setCaptureOpen(true); return; }
+      if (q.includes('task') || q.includes('goal') || q.includes('project')) { setSection('Projects'); setCommandOpen(false); return; }
+      if (/^(delete|remove|move|reschedule|complete|archive)\b/.test(q)) { setNotice('No data was changed. This action needs a reviewed proposal in Actions.'); setSection('Actions'); setCommandOpen(false); return; }
+      setNotice('Choose a clear action such as new task, new habit or capture a memory.');
+      return;
+    }
+    const match = navigation.find(item => item.label.toLowerCase() === query.toLowerCase()) || navigation.find(item => item.label.toLowerCase().includes(query.toLowerCase()));
+    if (match) { setSection(match.label); setCommandOpen(false); }
+  };
+
   const changeSection = (next: Section) => {
-    setSection(next);
-    setMenuOpen(false);
+    const update = () => { setSection(next); setMenuOpen(false); };
+    const viewDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+    if (viewDocument.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) viewDocument.startViewTransition(update);
+    else update();
   };
 
   const pageCopy: Record<Section, { eyebrow: string; title: string; description: string }> = {
@@ -190,13 +214,14 @@ function Workspace({ user }: { user: User }) {
 
   return (
     <div className="app-shell">
-      <aside className={menuOpen ? 'rail rail-open' : 'rail'}>
+      <aside className={menuOpen ? 'rail rail-open' : 'rail'} data-sheet={sheetSnap}>
         <button className="wordmark" onClick={() => changeSection('Today')} aria-label="Amstreem home">
           <span className="wordmark-symbol">a<span>.</span></span>
           <span className="wordmark-name">amstreem</span>
         </button>
-        <div className="rail-caption">NAVIGATION</div>
+        <div className="mobile-sheet-snaps"><span>YOUR SPACE</span><div><button onClick={()=>setSheetSnap("peek")}>18%</button><button onClick={()=>setSheetSnap("half")}>50%</button><button onClick={()=>setSheetSnap("full")}>92%</button></div></div>\n        <div className="rail-caption">NAVIGATION</div>
         <nav className="rail-nav" aria-label="Main navigation">
+          <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (navigation.findIndex(item => item.label === section) * 49) + "px)" }} />
           {navigation.map(({ label, icon: Icon }, index) => (
             <button key={label} title={label} aria-label={label} className={section === label ? 'rail-link selected' : 'rail-link'} onClick={() => changeSection(label)}>
               <Icon size={17} strokeWidth={1.7} />
@@ -211,6 +236,7 @@ function Workspace({ user }: { user: User }) {
             <div className="rail-note-icon"><Sparkles size={15} /></div>
             <p>Built around your life.<br /><strong>Not the other way around.</strong></p>
           </div>
+          <div className="rail-orb-row"><Orb onClick={() => setSection("Actions")} state="idle"/><span>AMSTREEM SYSTEM</span></div>
           <div className="profile-row">
             <div className="profile-avatar">{(user.email || 'A').slice(0,1).toUpperCase()}</div>
             <div><strong>{user.email || 'Your space'}</strong><span>Private account</span></div>
@@ -220,6 +246,10 @@ function Workspace({ user }: { user: User }) {
       </aside>
 
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <nav className="mobile-dock" aria-label="Quick navigation">
+        {([{label:"Today" as Section,icon:Compass},{label:"Projects" as Section,icon:Folder},{label:"Intelligence" as Section,icon:Atom},{label:"Plan" as Section,icon:CalendarDays}] as const).map(({label,icon:Icon})=><button key={label} className={section===label?"active":""} onClick={()=>changeSection(label)}><Icon size={18}/><span>{label}</span></button>)}
+        <button onClick={()=>setMenuOpen(true)}><Menu size={18}/><span>More</span></button>
+      </nav>
 
       <main className="main-stage">
         <header className="topline">
@@ -230,6 +260,7 @@ function Workspace({ user }: { user: User }) {
           <div className="topline-right">
             <div className="environment-status"><i /> EARLY EXPERIENCE</div>
             <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
+            <button className="context-toggle" onClick={()=>setContextOpen(v=>!v)} aria-expanded={contextOpen} aria-label="Toggle context panel"><Layers3 size={15}/></button>
             <div className="top-avatar">A</div>
           </div>
         </header>
@@ -296,7 +327,7 @@ function Workspace({ user }: { user: User }) {
 
           {section === 'Intelligence' && (
             <>
-              <IntelligenceChat />
+              <IntelligenceChat initialPrompt={intelligencePrompt} />
               <IntelligenceActionBridge userId={user.id} />
               <IntelligenceScreen userId={user.id} onSaved={refreshNotes} />
             </>
@@ -306,7 +337,7 @@ function Workspace({ user }: { user: User }) {
             <section className="collection-area">
               <div className="collection-header"><div><span className="kicker">YOUR CHOSEN CONTEXT</span><h2>{notes.length ? 'Things you chose to keep.' : 'An open space, ready when you are.'}</h2></div><div className="memory-actions">{localNotes.length > 0 && <button className="outline-button" onClick={importLocal}><Download size={15} /> Import {localNotes.length} local captures</button>}{notes.length > 0 && <button className="outline-button" onClick={exportNotes}><Download size={15} /> Export</button>}<button className="outline-button" onClick={() => { setDraft(''); setCaptureOpen(true); }}><Plus size={16} /> Capture a thought</button></div></div>
               {notes.length > 0 && <><div className="memory-search"><Search size={16} /><input aria-label="Search memories" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search your memories…" /><span>{visibleNotes.length} / {notes.length}</span></div><div className="memory-filters"><button className={memoryFilter === 'all' ? 'active' : ''} onClick={() => setMemoryFilter('all')}>All</button>{memoryTypes.map(type => <button key={type.value} className={memoryFilter === type.value ? 'active' : ''} onClick={() => setMemoryFilter(type.value)}>{type.label}</button>)}</div></>}
-              {notes.length ? visibleNotes.length ? <div className="thought-list">{visibleNotes.map(note => <article className="thought-item" key={note.id}><div className="thought-glyph"><Feather size={17} /></div><div className="thought-body"><div className="thought-meta"><span className="memory-type-tag">{memoryTypes.find(type => type.value === note.memoryType)?.label || 'Other'}</span><span>{note.source === 'user_confirmed' ? 'SHARED WITH AMSTREEM' : note.source === 'imported' ? 'IMPORTED BY YOU' : 'CAPTURED BY YOU'}</span></div><p>{note.text}</p><span>UPDATED · {timeLabel(note.createdAt)}</span><div className="memory-review-row">{note.reviewedAt ? <span className="memory-reviewed-label"><CheckCircle2 size={12} /> CONFIRMED · {timeLabel(note.reviewedAt)}</span> : <span className="memory-unreviewed-label">NOT YET REVIEWED</span>}<button className="memory-confirm-button" onClick={() => void confirmMemory(note.id)}><CheckCircle2 size={13} /> Still accurate</button></div></div><MemoryHistory memoryId={note.id} /><button className="delete-capture" onClick={() => startEditing(note)} aria-label="Edit capture"><Pencil size={15} /></button><button className="delete-capture" onClick={() => removeNote(note.id)} aria-label="Delete capture"><Trash2 size={15} /></button></article>)}</div> : <div className="empty-world compact-empty"><h3>No matching captures.</h3><p>Try another word or clear your search.</p><button className="outline-button" onClick={() => setSearchQuery('')}>Clear search</button></div> : <div className="empty-world"><div className="empty-glyph"><Layers3 size={23} /></div><h3>Your world begins with what matters to you.</h3><p>Save a thought, an idea, a question or a detail you want to keep in view.</p><button className="begin-button" onClick={() => { setDraft(''); setCaptureOpen(true); }}>Capture your first thought <ArrowRight size={15} /></button></div>}
+              {notes.length ? visibleNotes.length ? <div className="thought-list">{visibleNotes.map(note => <article className="thought-item" key={note.id} data-lens-target={note.id}><div className="thought-glyph"><Feather size={17} /></div><div className="thought-body"><div className="thought-meta"><span className="memory-type-tag">{memoryTypes.find(type => type.value === note.memoryType)?.label || 'Other'}</span><span>{note.source === 'user_confirmed' ? 'SHARED WITH AMSTREEM' : note.source === 'imported' ? 'IMPORTED BY YOU' : 'CAPTURED BY YOU'}</span></div><p>{note.text}</p><span>UPDATED · {timeLabel(note.createdAt)}</span><div className="memory-review-row">{note.reviewedAt ? <span className="memory-reviewed-label"><CheckCircle2 size={12} /> CONFIRMED · {timeLabel(note.reviewedAt)}</span> : <span className="memory-unreviewed-label">NOT YET REVIEWED</span>}<button className="memory-confirm-button" onClick={() => void confirmMemory(note.id)}><CheckCircle2 size={13} /> Still accurate</button></div></div><MemoryHistory memoryId={note.id} /><button className="delete-capture" onClick={() => startEditing(note)} aria-label="Edit capture"><Pencil size={15} /></button><button className="delete-capture" onClick={() => removeNote(note.id)} aria-label="Delete capture"><Trash2 size={15} /></button></article>)}</div> : <div className="empty-world compact-empty"><h3>No matching captures.</h3><p>Try another word or clear your search.</p><button className="outline-button" onClick={() => setSearchQuery('')}>Clear search</button></div> : <div className="empty-world"><div className="empty-glyph"><Layers3 size={23} /></div><h3>Your world begins with what matters to you.</h3><p>Save a thought, an idea, a question or a detail you want to keep in view.</p><button className="begin-button" onClick={() => { setDraft(''); setCaptureOpen(true); }}>Capture your first thought <ArrowRight size={15} /></button></div>}
               <ContextConnections userId={user.id} />
               <p className="local-note">Your memories are stored in your Amstreem account. Only you can access your rows. Local captures are kept separate until you explicitly import them.</p>
             </section>
@@ -315,7 +346,7 @@ function Workspace({ user }: { user: User }) {
           {section === 'Projects' && <LifeWorkspace userId={user.id} />}
           {section === 'Plan' && <PlanningWorkspace userId={user.id} onOpenPlans={() => setSection('Projects')} />}
           {section === 'Habits' && <HabitTracker userId={user.id} />}
-          {section === 'Insights' && <><PersonalInsights userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} /><CrossFeatureUnderstanding userId={user.id} /></>}
+          {section === 'Insights' && <><InsightsDashboard userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} onOpenIntelligence={(prompt) => { setIntelligencePrompt(prompt); setSection('Intelligence'); }} /></>}
 
           {section === 'Actions' && <ActionCenter userId={user.id} />}
           {section === 'Settings' && <PrivacySettings userId={user.id} email={user.email} />}
@@ -333,6 +364,14 @@ function Workspace({ user }: { user: User }) {
           <footer className="page-footer"><span>AMSTREEM <i>✳</i> A MORE HUMAN WAY TO MOVE FORWARD</span><span>BUILT TO GROW WITH YOU <i>·</i> 1.0</span></footer>
         </div>
       </main>
+      <aside className={contextOpen?"context-panel context-panel-open":"context-panel"} aria-hidden={!contextOpen}>
+        <div className="context-panel-head"><div><span className="kicker">CONTEXT LENS</span><h2>Your current space</h2></div><button onClick={()=>setContextOpen(false)} aria-label="Close context panel"><X size={17}/></button></div>
+        <p className="context-panel-copy">A quick view of the context you have chosen to keep.</p>
+        <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>
+        {notes.slice(0,5).map(note=><article className="context-panel-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
+        {!notes.length&&<p className="context-panel-copy">Your context panel will fill as you save thoughts and details in My world.</p>}
+        <button className="context-panel-action" onClick={()=>{setSection("My world");setContextOpen(false);}}>Open My world <ArrowUpRight size={13}/></button>
+      </aside>
 
       {editingId !== null && <div className="modal-layer" onMouseDown={e => { if (e.target === e.currentTarget) setEditingId(null); }}><section className="capture-modal"><button className="modal-x" onClick={() => setEditingId(null)} aria-label="Close"><X size={18} /></button><div className="modal-symbol"><Pencil size={18} /></div><span className="kicker">EDIT YOUR CAPTURE</span><h2>Keep it <em>accurate.</em></h2><textarea autoFocus rows={5} value={editDraft} onChange={e => setEditDraft(e.target.value)} /><label className="memory-type-select-label">MEMORY CATEGORY<select value={editType} onChange={e => setEditType(e.target.value as MemoryType)}>{memoryTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label><div className="modal-bottom"><span>Changes sync to your Amstreem account.</span><button onClick={saveEdit} disabled={!editDraft.trim()}>Save changes <Check size={15} /></button></div></section></div>}
       {captureOpen && <div className="modal-layer" onMouseDown={e => { if (e.target === e.currentTarget) setCaptureOpen(false); }}>
@@ -347,12 +386,13 @@ function Workspace({ user }: { user: User }) {
         </section>
       </div>}
       {commandOpen && <div className="command-layer" onMouseDown={event => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
-        <section className="command-panel" role="dialog" aria-modal="true" aria-label="Command menu">
-          <div className="command-search"><Search size={17}/><input autoFocus value={commandQuery} onChange={event => setCommandQuery(event.target.value)} placeholder="Search workspace or jump to a section…" /><kbd>ESC</kbd></div>
-          <div className="command-section-label">NAVIGATION</div>
-          <div className="command-results">{navigation.filter(item => item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>)}
-          {navigation.filter(item => item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).length===0&&<p>No matching sections. Try another search.</p>}</div>
-          <div className="command-foot"><span>Navigate your workspace</span><span><kbd>CTRL</kbd> + <kbd>K</kbd> to open</span></div>
+        <section className="command-panel" role="dialog" aria-modal="true" aria-label="Omni command menu">
+          <div className="omni-modes">{(['Go','Do','Ask'] as const).map(mode=><button key={mode} className={commandMode===mode?'active':''} onClick={()=>setCommandMode(mode)}>{mode}</button>)}<span>SCOPED TO · {section.toUpperCase()}</span></div>
+          <div className="command-search"><Search size={17}/><input autoFocus value={commandQuery} onChange={event=>{const value=event.target.value;setCommandQuery(value);if(/^(ask|why|help|think)\b/i.test(value))setCommandMode('Ask');else if(/^(new|create|move|delete|remove|complete|reschedule)\b/i.test(value))setCommandMode('Do');}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();runOmni();}}} placeholder={commandMode==='Go'?'Go to a module or saved item…':commandMode==='Do'?'Try “new task” or “new habit”…':'Ask Amstreem anything…'} /><kbd>ESC</kbd></div>
+          <div className="omni-preview"><span className="kicker">LIVE PREVIEW</span><p>{commandMode==='Go'?'Jump to the closest matching part of your space.':commandMode==='Ask'?'Open an Intelligence thread with this question and your current workspace context.':/^(delete|remove|move|reschedule|complete|archive)\b/i.test(commandQuery)?'This changes existing data. It must become a proposal for review; nothing is changed from Omni.':'Prepare a workspace action. Nothing is saved until you choose a destination.'}</p></div>
+          <div className="command-section-label">{commandMode==='Go'?'GO TO':commandMode==='Do'?'SUGGESTED ACTIONS':'ASK INTELLIGENCE'}</div>
+          <div className="command-results">{commandMode==='Go'?navigation.filter(item=>item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>):<button onClick={runOmni} disabled={!commandQuery.trim()}><Sparkles size={16}/><span>{commandMode==='Ask'?'Start an Intelligence thread': 'Continue with this action'}</span><ArrowUpRight size={13}/></button>}</div>
+          <div className="command-foot"><span>Go · Do · Ask</span><span><kbd>ENTER</kbd> to continue</span></div>
         </section>
       </div>}
       {notice && <div className="toast"><Check size={15} />{notice}</div>}
@@ -373,5 +413,5 @@ export default function App() {
   if (!isSupabaseConfigured || !supabase) return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><span className="wordmark-symbol">a<span>.</span></span><span className="wordmark-name">amstreem</span></div><h1>Connection <em>needed.</em></h1><p className="auth-copy">The secure account connection is not configured yet. Add the Supabase URL and publishable key to the Render environment to continue.</p></section></main>;
   if (!ready) return <main className="auth-screen"><section className="auth-card"><div className="auth-orb"><Sparkles size={25}/></div><p className="auth-copy">Preparing your private space…</p></section></main>;
   if (!session) return <AuthScreen client={supabase} />;
-  return <Workspace user={session.user} />;
+  return <ContextLensProvider><Workspace user={session.user} /></ContextLensProvider>;
 }

@@ -1,0 +1,50 @@
+name: Clean Start build and frozen-module guard
+on:
+  pull_request:
+    branches: [amstreem-clean-start]
+    paths:
+      - 'amstreem-new/**'
+      - 'client/src/components/QuranMushafReader.tsx'
+      - 'src/modules/quran/**'
+      - '.github/workflows/clean-start-build.yml'
+  push:
+    branches: [clean-start-blueprint-0-13]
+    paths:
+      - 'amstreem-new/**'
+      - 'client/src/components/QuranMushafReader.tsx'
+      - 'src/modules/quran/**'
+      - '.github/workflows/clean-start-build.yml'
+permissions:
+  contents: read
+jobs:
+  protect-quran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject changes to frozen Qur'an source
+        shell: bash
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          HEAD="${{ github.event.pull_request.head.sha || github.sha }}"
+          CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
+          if echo "$CHANGED" | grep -E '^(client/src/components/QuranMushafReader\.tsx|src/modules/quran/)'; then
+            echo "The Qur'an module is frozen. This workflow does not permit changes to it."
+            exit 1
+          fi
+  build-clean-start:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: amstreem-new
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: amstreem-new/package.json
+      - run: npm install
+      - run: npm run build
+      - run: npm test

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { priorityScore } from '../modules/today/priority';
+import GravityWell from './GravityWell';
 
 type Item = {
   id: string; kind: 'goal' | 'project' | 'task'; title: string;
   status: 'active' | 'completed' | 'archived'; priority: 'low' | 'normal' | 'high';
-  due_date: string | null; parent_id: string | null;
+  due_date: string | null; parent_id: string | null; created_at:string;
 };
 type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; recurring:boolean };
 type Habit = { id:string; title:string; weekdays:number[] };
@@ -33,7 +35,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
     const [lifeResult, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
-      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id').neq('status', 'archived'),
+      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id,created_at').neq('status', 'archived'),
       supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
       supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
       supabase.from('habits').select('id,title,weekdays').eq('active', true),
@@ -62,7 +64,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const dueToday = activeTasks.filter(item => item.due_date === today);
   const comingUp = activeTasks.filter(item => item.due_date && item.due_date > today && item.due_date <= weekEnd).sort((a,b) => a.due_date!.localeCompare(b.due_date!));
   const undated = activeTasks.filter(item => !item.due_date);
-  const focusTasks = [...overdue, ...dueToday, ...comingUp, ...undated].slice(0, 5);
+  const focusTasks = [...overdue, ...dueToday, ...comingUp, ...undated].sort((a,b)=>priorityScore({dueDate:b.due_date,priority:b.priority,goalWeight:b.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(b.created_at).getTime())/86400000))})-priorityScore({dueDate:a.due_date,priority:a.priority,goalWeight:a.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(a.created_at).getTime())/86400000))})).slice(0,5);
   const goals = items.filter(item => item.kind === 'goal' && item.status === 'active');
   const projects = items.filter(item => item.kind === 'project' && item.status === 'active');
   const completedTasks = items.filter(item => item.kind === 'task' && item.status === 'completed').length;
@@ -70,6 +72,8 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const completedHabitIds = new Set(habitEntries.map(entry=>entry.habit_id));
   const nextBlock = schedule.find(block=>block.end_time.slice(0,5)>new Date().toTimeString().slice(0,5));
   const toMinutes = (value:string) => { const [h,m]=value.slice(0,5).split(':').map(Number); return h*60+m; };
+  const nowMinutes=new Date().getHours()*60+new Date().getMinutes();
+  const nextThreeHours=schedule.filter(block=>toMinutes(block.start_time)<nowMinutes+180&&toMinutes(block.end_time)>nowMinutes);
   const overlaps = schedule.flatMap((block,index) => schedule.slice(index+1).flatMap(other =>
     toMinutes(other.start_time)<toMinutes(block.end_time) && toMinutes(other.end_time)>toMinutes(block.start_time)
       ? [{first:block.title,second:other.title}]
@@ -106,6 +110,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
             <div><ListTodo size={16}/><strong>{activeTasks.length}</strong><span>OPEN TASKS</span></div>
             <div><Check size={16}/><strong>{completedTasks}</strong><span>DONE SO FAR</span></div>
           </div>
+          <GravityWell tasks={focusTasks} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0]?.title || "No schedule collisions are currently visible in your saved plans."} />
           <div className="today-rhythm">
             <div className="today-rhythm-head"><div><span className="kicker">YOUR DAY, IN CONTEXT</span><h3>Today's rhythm</h3></div><span>{schedule.length} planned blocks</span></div>
             <div className="today-rhythm-grid">
