@@ -8,6 +8,7 @@ import '@xyflow/react/dist/style.css';
 import { CircleDot, Crosshair, Link2, Maximize2, Sparkles } from 'lucide-react';
 import { useGraphStore, type GraphEntity, type GraphEdge } from '../../kernel/graph.store';
 import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { attentionMass, LATTICE_CROSSFADE_MS, LATTICE_RENDER_MARGIN, LATTICE_ZOOM, levelForZoom, type SemanticZoomLevel } from './zoom';
 import './lattice.css';
 
@@ -183,7 +184,18 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   </div>;
 }
 
-export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
+export function LatticeCanvas({faithEnabled:faithEnabledOverride}:{faithEnabled?:boolean}={}) {
+  const [faithEnabled,setFaithEnabled]=useState(faithEnabledOverride??false);
+  useEffect(()=>{
+    if(faithEnabledOverride!==undefined){setFaithEnabled(faithEnabledOverride);return;}
+    let active=true;
+    void api<Record<string,string>>('/settings').then(settings=>{
+      let areas:string[]=[];
+      try{const parsed=JSON.parse(settings.life_areas||'[]');if(Array.isArray(parsed))areas=parsed.filter((item):item is string=>typeof item==='string');}catch{}
+      if(active)setFaithEnabled(areas.includes('faith'));
+    }).catch(()=>{if(active)setFaithEnabled(false);});
+    return()=>{active=false;};
+  },[faithEnabledOverride]);
   const entities=useGraphStore(state=>state.entities);
   const edges=useGraphStore(state=>state.edges);
   const selectedEntityId=useGraphStore(state=>state.selectedEntityId);
