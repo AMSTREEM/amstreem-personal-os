@@ -102,14 +102,15 @@ test('Self-Control consistency uses dated records and positive habit check-ins, 
   assert.match(selfControl, /ROLLING CONSISTENCY/);
   assert.match(selfControl, /LAST 30 DAYS/);
   assert.doesNotMatch(selfControl, /habits\.data\?\.length/);
-  assert.match(rituals, /habit\.streak/);
   assert.match(rituals, /Pencil/);
   const consolidated = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ConsolidatedViews.tsx'), 'utf8');
   assert.match(consolidated, /<SelfControlPage embedded afterHeatmap=\{switcher\}/);
   assert.match(consolidated, /workspace==='habits'/);
   assert.match(consolidated, /workspace==='self-control'/);
   assert.match(consolidated, /<RitualsPage embedded \/>/);
-  assert.match(server, /streak:calculateHabitStreak/);
+  const habitsApi = server.slice(server.indexOf("app.get('/api/habits'"), server.indexOf("app.post('/api/habits/:id/toggle'"));
+  assert.doesNotMatch(habitsApi, /streak/i);
+  assert.doesNotMatch(rituals, /streak/i);
   assert.match(selfControl, /verified clean check-ins/);
   assert.match(rituals, /invalidateQueries\(\{ queryKey: \['self-control'\] \}\)/);
   assert.match(moduleRegistry, /label: 'Values'/);
