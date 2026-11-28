@@ -15,16 +15,26 @@ function walk(dir) {
   }
 }
 walk(root);
-const aiName = /^(?:ai(?:Generated|Response|Text|Content)?|generated(?:Text|Content|Response)?|assistant(?:Text|Response)?|responseText)$/i;
+const aiName = /^(?:ai[A-Z_].*|generated(?:Text|Content|Response)?|assistant(?:Text|Response)?|responseText)$/i;
 const violations = [];
 for (const file of sourceFiles) {
   const source = fs.readFileSync(file, 'utf8');
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const aiImports = new Set();
+  function collectImports(node) {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /(^|\\/)ai(\\/|$)/i.test(node.moduleSpecifier.text)) {
+      const bindings = node.importClause?.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) for (const item of bindings.elements) aiImports.add(item.name.text);
+      if (node.importClause?.name) aiImports.add(node.importClause.name.text);
+    }
+    ts.forEachChild(node, collectImports);
+  }
+  collectImports(ast);
   function visit(node) {
     if (ts.isJsxExpression(node) && node.expression) {
       const names = [];
       function inspect(expr) {
-        if (ts.isIdentifier(expr) && aiName.test(expr.text)) names.push(expr.text);
+        if (ts.isIdentifier(expr) && (aiName.test(expr.text) || aiImports.has(expr.text))) names.push(expr.text);
         if (ts.isPropertyAccessExpression(expr)) {
           if (aiName.test(expr.name.text)) names.push(expr.name.text);
           inspect(expr.expression);
