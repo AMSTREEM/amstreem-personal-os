@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import PersonalInsights from './PersonalInsights';
 type Habit={id:string;title:string;intention:string;weekdays:number[];active:boolean;created_at:string};
 type Entry={habit_id:string;entry_date:string};
-type Item={id:string;kind:string;title:string;description?:string;status:string;parent_id:string|null;created_at:string};
+type Item={id:string;kind:string;title:string;description?:string;status:string;parent_id:string|null;due_date:string|null;created_at:string};
 const key=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const age=(a:Date,b:Date)=>Math.floor((new Date(b.getFullYear(),b.getMonth(),b.getDate()).getTime()-new Date(a.getFullYear(),a.getMonth(),a.getDate()).getTime())/86400000);
 const terms=(s:string)=>new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>3));
