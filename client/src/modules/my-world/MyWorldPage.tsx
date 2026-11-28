@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CalendarClock, Clock3, GitCompareArrows, History
 import { supabase } from '../../lib/supabase';
 import { PageHeader } from '../../components/ui';
 import { Ink } from '../../design/Ink';
-import { buildDensityTicks, claimsAt, diffClaims, getMemoryChanges, type MemoryClaim } from './history';
+import { buildDensityTicks, claimsAt, diffClaims, getMemoryChanges, type MemoryClaim } from './history.mjs';
 import './my-world.css';
 
 const DAY=24*60*60*1000;
