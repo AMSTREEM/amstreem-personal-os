@@ -142,8 +142,11 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   const connect=useCallback((connection:Connection)=>{if(connection.source&&connection.target)onLink(connection.source,connection.target);},[onLink]);
   const onNodeDragStart=useCallback((_event:MouseEvent|TouchEvent,_node:LatticeNode)=>{},[]);
   const onNodeDragStop=useCallback((event:MouseEvent|TouchEvent,node:LatticeNode)=>{
+    const touch='touches' in event ? event.changedTouches[0] : null;
+    const clientX=touch?.clientX ?? ('clientX' in event ? event.clientX : 0);
+    const clientY=touch?.clientY ?? ('clientY' in event ? event.clientY : 0);
     const target=document.querySelector('.lattice-life-ring')?.getBoundingClientRect();
-    if(target&&event.clientX>=target.left&&event.clientX<=target.right&&event.clientY>=target.top&&event.clientY<=target.bottom&&entityKind(node.data.entity)==='task') {
+    if(target&&clientX>=target.left&&clientX<=target.right&&clientY>=target.top&&clientY<=target.bottom&&entityKind(node.data.entity)==='task') {
       const area=prompt('Mark this as intrinsic to which Life Ring area? Rest, Relationships, Recreation, Faith or Health');
       if(area)onIntrinsic(node.id,area);
     }
