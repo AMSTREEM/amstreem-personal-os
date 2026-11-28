@@ -18,7 +18,7 @@ test('Epistemic Ink defines all five materials and provenance metadata', () => {
 test('suspected Ink confirms with a 240ms wipe and rejection dissolves', () => {
   const source = fs.readFileSync(path.join(root, 'client/src/design/Ink.tsx'), 'utf8');
   const styles = fs.readFileSync(path.join(root, 'client/src/design/ink.css'), 'utf8');
-  assert.match(source, /duration: reduced \\? 0 : 0\.24/);
+  assert.match(source, /duration: reduced \? 0 : 0\.24/);
   assert.match(source, /animation === 'confirming'/);
   assert.match(source, /animation === 'rejecting'/);
   assert.match(source, /onReject \|\| onForget/);
