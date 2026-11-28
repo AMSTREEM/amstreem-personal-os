@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
+const DesignGallery = lazy(() => import('./design/DesignGallery').then(module => ({ default: module.DesignGallery })));
 const AuthPage = lazy(() => import('./components/AuthPage').then(module => ({ default: module.AuthPage })));
 const SignupThankYouPage = lazy(() => import('./components/SignupThankYouPage').then(module => ({ default: module.SignupThankYouPage })));
 
@@ -49,6 +50,7 @@ export function App() {
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/residence" replace />} />
         {/* Canonical module destinations */}
+        <Route path="/dev/gallery" element={<DesignGallery />} />
         <Route path="/residence" element={<TodayPage />} />
         <Route path="/home" element={<LegacyRedirect to="/residence" />} />
         <Route path="/today" element={<LegacyRedirect to="/residence" />} />
