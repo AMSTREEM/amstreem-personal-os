@@ -9,7 +9,7 @@ const LifeWorkspace = lazy(() => import('./components/LifeWorkspace'));
 const TodayBrief = lazy(() => import('./components/TodayBrief'));
 const PlanningWorkspace = lazy(() => import('./components/PlanningWorkspace'));
 const HabitTracker = lazy(() => import('./components/HabitTracker'));
-const PersonalInsights = lazy(() => import('./components/PersonalInsights'));
+const InsightsDashboard = lazy(() => import('./components/InsightsDashboard'));
 const CrossFeatureUnderstanding = lazy(() => import('./components/CrossFeatureUnderstanding'));
 const MemoryHistory = lazy(() => import('./components/MemoryHistory'));
 const PersonalTimeline = lazy(() => import('./components/PersonalTimeline'));
@@ -47,6 +47,7 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 
 function Workspace({ user }: { user: User }) {
   const [section, setSection] = useState<Section>('Today');
+  const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
   const [localNotes, setLocalNotes] = useState<Note[]>(() => { 
@@ -296,7 +297,7 @@ function Workspace({ user }: { user: User }) {
 
           {section === 'Intelligence' && (
             <>
-              <IntelligenceChat />
+              <IntelligenceChat initialPrompt={intelligencePrompt} />
               <IntelligenceActionBridge userId={user.id} />
               <IntelligenceScreen userId={user.id} onSaved={refreshNotes} />
             </>
@@ -315,7 +316,7 @@ function Workspace({ user }: { user: User }) {
           {section === 'Projects' && <LifeWorkspace userId={user.id} />}
           {section === 'Plan' && <PlanningWorkspace userId={user.id} onOpenPlans={() => setSection('Projects')} />}
           {section === 'Habits' && <HabitTracker userId={user.id} />}
-          {section === 'Insights' && <><PersonalInsights userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} /><CrossFeatureUnderstanding userId={user.id} /></>}
+          {section === 'Insights' && <><InsightsDashboard userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} onOpenIntelligence={(prompt) => { setIntelligencePrompt(prompt); setSection('Intelligence'); }} /><CrossFeatureUnderstanding userId={user.id} /></>}
 
           {section === 'Actions' && <ActionCenter userId={user.id} />}
           {section === 'Settings' && <PrivacySettings userId={user.id} email={user.email} />}
