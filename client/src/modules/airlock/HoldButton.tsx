@@ -12,8 +12,8 @@ export function HoldButton({ ms = 600, onComplete, onCancel, label = 'Hold to ap
     previous.current = progress;
   }, [progress, onCancel]);
   return <button type="button" className="airlock-hold" style={{ '--hold-progress': progress } as React.CSSProperties}
-    {...handlers} aria-label={label + '. Hold for ' + ms + ' milliseconds.'} aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-    <span className="airlock-hold__ring" aria-hidden="true"><motion.span animate={{ rotate: progress * 360 }} transition={{ duration: 0 }} /></span>
+    {...handlers} aria-label={label + '. Hold for ' + ms + ' milliseconds.'} >
+    <span className="airlock-hold__ring" role="progressbar" aria-label="Approval hold progress" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}><motion.span animate={{ rotate: progress * 360 }} transition={{ duration: 0 }} /></span>
     <span>{progress >= 1 ? 'Approved' : progress > 0 ? 'Keep holding…' : label}</span>
   </button>;
 }
