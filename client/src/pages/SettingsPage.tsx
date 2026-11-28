@@ -38,22 +38,22 @@ const notificationCategoryOptions = [
   { id: 'system', name: 'Planning', desc: 'Calendar load and system notices.' }
 ];
 const themes = [
-  { group: 'System', items: [
-    { id: 'system', name: 'System', note: 'Follow your device appearance', colors: ['var(--am-palette-0a0e13)','var(--am-palette-f6f4ef)','var(--am-palette-22d3ee)','var(--am-palette-eaf0f6)'] }
-  ]},
   { group: 'Dark', items: [
-    { id: 'shadowed-alchemist', name: 'Shadowed Alchemist', note: 'Mysterious balanced', colors: ['var(--am-palette-0a0e13)','var(--am-palette-10161d)','var(--am-palette-22d3ee)','var(--am-palette-eaf0f6)'] },
-    { id: 'nocturnal-amethyst', name: 'Nocturnal Amethyst', note: 'Mysterious all-purple', colors: ['var(--am-palette-050408)','var(--am-palette-0c0914)','var(--am-palette-c084fc)','var(--am-palette-eae6f5)'] },
-    { id: 'abyssal-trench', name: 'Abyssal Trench', note: 'Mysterious all-blue', colors: ['var(--am-palette-03060c)','var(--am-palette-080e1a)','var(--am-palette-38bdf8)','var(--am-palette-e2e8f0)'] },
-    { id: 'whispering-woods', name: 'Whispering Woods', note: 'Mysterious all-green', colors: ['var(--am-palette-030806)','var(--am-palette-08120e)','var(--am-palette-6ee7b7)','var(--am-palette-e2f1ec)'] },
-    { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Dark red and rose', colors: ['var(--am-palette-080304)','var(--am-palette-120709)','var(--am-palette-fb7185)','var(--am-palette-f5e6e8)'] }
+    { id: 'aurum', name: 'Aurum', note: 'Focused, premium', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'ember', name: 'Ember', note: 'Warm, grounded', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'abyss', name: 'Abyss', note: 'Calm, deep-focus', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'verdant', name: 'Verdant', note: 'Natural, steady', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'rose-dusk', name: 'Rose Dusk', note: 'Soft, reflective', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] }
   ]},
   { group: 'Light', items: [
-    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['var(--am-palette-f5f6f3)','var(--am-palette-ffffff)','var(--am-palette-527a62)','var(--am-palette-202720)'] },
-    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['var(--am-palette-f6f0e7)','var(--am-palette-fffcf7)','var(--am-palette-9a7046)','var(--am-palette-30271f)'] },
-    { id: 'light-sage', name: 'Sage', note: 'Soft green', colors: ['var(--am-palette-eff4ef)','var(--am-palette-fbfefb)','var(--am-palette-43836b)','var(--am-palette-203128)'] },
-    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['var(--am-palette-f4f1f8)','var(--am-palette-fffdff)','var(--am-palette-8062a6)','var(--am-palette-2b2535)'] },
-    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['var(--am-palette-eff5f9)','var(--am-palette-ffffff)','var(--am-palette-477da5)','var(--am-palette-202d39)'] }
+    { id: 'parchment', name: 'Parchment', note: 'Warm paper, daytime', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'porcelain', name: 'Porcelain', note: 'Clean, cool', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'sage-paper', name: 'Sage Paper', note: 'Quiet, natural', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'blush-linen', name: 'Blush Linen', note: 'Soft, warm', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] },
+    { id: 'mist-lavender', name: 'Mist Lavender', note: 'Airy, creative', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] }
+  ]},
+  { group: 'Automatic', items: [
+    { id: 'auto', name: 'Auto', note: 'Aurum at night, Parchment by day', colors: ['var(--am-bg-0)','var(--am-bg-2)','var(--am-accent-500)','var(--am-tx-0)'] }
   ]}
 ];
 export function SettingsPage() {

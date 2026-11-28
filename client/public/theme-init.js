@@ -13,9 +13,9 @@
     var root = document.documentElement;
     root.dataset.theme = theme;
     root.dataset.themePreference = preference;
-    root.dataset.contrast = localStorage.getItem('atlas-high-contrast') === 'on' ? 'high' : 'normal';
+    root.setAttribute('data-contrast', localStorage.getItem('atlas-high-contrast') === 'on' ? 'high' : 'normal');
     var motion = localStorage.getItem('atlas-motion-preference');
-    root.dataset.motion = motion === 'reduced' || motion === 'full' || motion === 'off' ? motion : 'system';
+    root.setAttribute('data-motion', motion === 'reduced' || motion === 'full' || motion === 'off' ? motion : 'system');
     root.style.colorScheme = dark.indexOf(theme) >= 0 ? 'dark' : 'light';
   } catch (_) { document.documentElement.dataset.theme = 'aurum'; }
 })();
