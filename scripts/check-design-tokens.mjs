@@ -13,7 +13,7 @@ async function walk(dir) {
     if (entry.isDirectory()) await walk(absolute);
     else if (extensions.has(path.extname(entry.name))) {
       const relative = path.relative(root, absolute).split(path.sep).join('/');
-      if (allowed.has(relative) || protectedPaths.has(relative)) continue;
+      if (allowed.has(relative) || relative.startsWith('design/tokens/themes/') && relative.endsWith('.css') || protectedPaths.has(relative)) continue;
       const source = await readFile(absolute, 'utf8');
       source.split(/\r?\n/).forEach((line, index) => {
         if (/#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i.test(line)) failures.push(`${relative}:${index + 1}: ${line.trim()}`);
