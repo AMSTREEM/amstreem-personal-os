@@ -103,7 +103,6 @@ declare
   v_id text;
   v_found boolean := false;
   v_entry public.ledger%rowtype;
-  v_reverse jsonb;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
   select * into v_original from public.ledger
@@ -118,7 +117,6 @@ begin
   v_id := v_original.undo_payload ->> 'entity_id';
   v_current := v_original.undo_payload -> 'after';
   v_restore := v_original.undo_payload -> 'before';
-  v_reverse := jsonb_build_object('table',v_table,'entity_id',v_id,'before',v_restore,'after',v_current);
 
   if v_table is not null then
     select data into v_workspace from public.personal_os_workspaces
@@ -151,7 +149,7 @@ begin
   insert into public.ledger(user_id,proposal_id,result,undo_payload,actor,source_key)
   values(v_user,v_original.proposal_id,
     jsonb_build_object('status','undone','undo_of',p_ledger_id::text),
-    v_reverse,'user','airlock:undo:' || p_ledger_id::text)
+    '{}'::jsonb,'user','airlock:undo:' || p_ledger_id::text)
   returning * into v_entry;
   return v_entry;
 end;
@@ -161,3 +159,32 @@ revoke all on function public.apply_airlock_proposal(uuid) from public,anon;
 revoke all on function public.undo_airlock_entry(uuid) from public,anon;
 grant execute on function public.apply_airlock_proposal(uuid) to authenticated;
 grant execute on function public.undo_airlock_entry(uuid) to authenticated;
+
+-- A proposal cannot be marked approved/rejected unless its immutable decision row
+-- already exists in the same transaction.
+create or replace function public.require_airlock_decision_ledger()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_key text;
+begin
+  if new.status = old.status then return new; end if;
+  if new.status not in ('approved','rejected') then return new; end if;
+  v_key := 'airlock:' || new.status || ':' || new.id::text;
+  if not exists (
+    select 1 from public.ledger l
+    where l.user_id = new.user_id and l.proposal_id = new.id and l.source_key = v_key
+  ) then
+    raise exception 'Airlock decisions require a Ledger entry first' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists proposals_require_ledger_decision on public.proposals;
+create trigger proposals_require_ledger_decision
+before update of status on public.proposals
+for each row execute function public.require_airlock_decision_ledger();
+revoke all on function public.require_airlock_decision_ledger() from public,anon,authenticated,service_role;
