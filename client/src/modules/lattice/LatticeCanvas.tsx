@@ -219,12 +219,56 @@ export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
   </section>;
 }
 
-export const LatticePerformanceHarness=memo(function LatticePerformanceHarness({count=1500}:{count?:number}) {
-  const [frames,setFrames]=useState<number|null>(null);
-  useEffect(()=>{
-    let running=true,last=performance.now(),samples:number[]=[];
-    const tick=(now:number)=>{if(!running)return;samples.push(now-last);last=now;if(samples.length<120)requestAnimationFrame(tick);else{const average=samples.reduce((a,b)=>a+b,0)/samples.length;setFrames(1000/average);}};
-    const id=requestAnimationFrame(tick);return()=>{running=false;cancelAnimationFrame(id);};
-  },[]);
-  return <output className="lattice-perf" data-nodes={count}>1500-node RAF baseline: {frames===null?'sampling…':`${frames.toFixed(1)} fps`}</output>;
+const PerfNode = memo(function PerfNode({ data }: NodeProps<Node<{label:string},'perf'>>) {
+  return <div className="lattice-perf-node"><span>{data.label}</span></div>;
 });
+const perfNodeTypes = { perf: PerfNode };
+
+function PerfCanvas() {
+  const { setViewport } = useReactFlow();
+  const [fps,setFps] = useState<number|null>(null);
+  const nodes = useMemo<Node<{label:string},'perf'>[]>(() => Array.from({length:1500},(_,index)=>({
+    id:String(index),type:'perf',position:{x:(index%30)*260,y:Math.floor(index/30)*180},
+    data:{label:`Node ${index+1}`},style:{width:180}
+  })),[]);
+  const edges = useMemo<Edge[]>(()=>Array.from({length:1499},(_,index)=>({
+    id:`perf-${index}`,source:String(index),target:String(index+1),type:'lattice'
+  })),[]);
+  useEffect(()=>{
+    let frame=0,last=0;
+    const durations:number[]=[];
+    let active=true;
+    const tick=(now:number)=>{
+      if(!active)return;
+      if(last)durations.push(now-last);
+      last=now;
+      const phase=frame/120;
+      void setViewport({x:-phase*220,y:-phase*140,zoom:1+Math.sin(phase*Math.PI*2)*0.22},{duration:0});
+      frame++;
+      if(frame<121){requestAnimationFrame(tick);return;}
+      const average=durations.reduce((sum,value)=>sum+value,0)/Math.max(1,durations.length);
+      setFps(1000/average);
+    };
+    const id=requestAnimationFrame(tick);
+    return()=>{active=false;cancelAnimationFrame(id);};
+  },[setViewport]);
+  return <main className="lattice-perf-harness">
+    <header><strong>1,500-node Lattice performance test</strong><span>Pan and zoom workload · visible-node rendering</span></header>
+    <div className="lattice-perf-harness__canvas">
+      <ReactFlow nodes={nodes} edges={edges} nodeTypes={perfNodeTypes} edgeTypes={edgeTypes}
+        onlyRenderVisibleElements fitView={false} minZoom={LATTICE_ZOOM.min} maxZoom={LATTICE_ZOOM.max}
+        defaultViewport={{x:0,y:0,zoom:0.7}} nodesDraggable={false} nodesConnectable={false}
+        elementsSelectable={false} proOptions={{hideAttribution:true}}>
+        <Background variant={BackgroundVariant.Dots} gap={28} size={1}/>
+        <MiniMap position="bottom-left"/>
+      </ReactFlow>
+    </div>
+    <output data-testid="lattice-perf-result" data-complete={fps===null?'false':'true'} data-fps={fps===null?'':fps.toFixed(2)}>
+      {fps===null?'Measuring…':`Measured ${fps.toFixed(1)} FPS`}
+    </output>
+  </main>;
+}
+
+export function LatticePerformanceHarness() {
+  return <ReactFlowProvider><PerfCanvas/></ReactFlowProvider>;
+}
