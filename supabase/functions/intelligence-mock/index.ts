@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
 
-const json=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const json=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store",...cors}});
 const canned=[
  {id:"mock-confirmed",text:"You explicitly chose to protect focused study time.",state:"confirmed",source:{kind:"conversation",label:"A decision you confirmed"},confidence:1,recorded_at:"2026-11-20T10:00:00.000Z"},
  {id:"mock-known",text:"You prefer concise, practical planning.",state:"known",source:{kind:"conversation",label:"Your stated preference"},confidence:0.98,recorded_at:"2026-11-21T10:00:00.000Z"},
