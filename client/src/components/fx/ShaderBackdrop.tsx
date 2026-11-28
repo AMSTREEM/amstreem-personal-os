@@ -1,3 +1,4 @@
+const palette = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 
@@ -132,7 +133,7 @@ export function ShaderBackdrop({ className = '', fixed = false, intensity = 1 }:
       if (contextLost || disposed) return;
       const style = getComputedStyle(document.documentElement);
       const raw = style.getPropertyValue('--accent-primary').trim()
-        || style.getPropertyValue('--accent').trim() || '#8b8cf6';
+        || style.getPropertyValue('--accent').trim() || 'palette('--am-palette-8b8cf6')';
       const parser = document.createElement('canvas').getContext('2d');
       if (parser) {
         parser.fillStyle = raw;

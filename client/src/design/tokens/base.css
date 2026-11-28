@@ -20,6 +20,24 @@
   --am-radius-chip: 6px; --am-radius-card: 10px; --am-radius-panel: 14px; --am-radius-pill: 999px;
   --am-focus: 0 0 0 2px var(--am-bg-0), 0 0 0 4px var(--am-accent-500);
   --am-theme-background: #07090C;
+  --am-palette-8b8cf6: #8B8CF6;
+  --am-palette-9b9cff: #9B9CFF;
+  --am-palette-6dc8d6: #6DC8D6;
+  --am-palette-d2b3ff: #D2B3FF;
+  --am-palette-d6e3ff: #D6E3FF;
+  --am-palette-8f9aff: #8F9AFF;
+  --am-palette-8296ff: #8296FF;
+  --am-palette-151c2d: #151C2D;
+  --am-palette-1b2032: #1B2032;
+  --am-palette-10141e: #10141E;
+  --am-palette-d8bd8c: #D8BD8C;
+  --am-palette-f1eee7: #F1EEE7;
+  --am-palette-f0d7a6: #F0D7A6;
+  --am-palette-fff8d8: #FFF8D8;
+  --am-palette-fff: #FFF;
+  --am-palette-9298a5: #9298A5;
+  --am-palette-e8c47b: #E8C47B;
+  --am-palette-a5a5ff: #A5A5FF;
 
   /* Legacy application palette, centralized during the token migration. */
   --am-palette-e8e8e2: #E8E8E2;
