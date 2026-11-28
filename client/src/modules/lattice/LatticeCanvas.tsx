@@ -139,9 +139,9 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   },[entities,edges,setNodes,setFlowEdges,onFocus]);
   useEffect(()=>{const handler=()=>setZoom(getZoom());window.addEventListener('resize',handler);return()=>window.removeEventListener('resize',handler);},[getZoom]);
   const currentLevel=levelForZoom(zoom);
-  useEffect(()=>{const id=window.setInterval(()=>setZoom(getZoom()),80);return()=>window.clearInterval(id);},[getZoom]);
+  useEffect(()=>{setNodes(current=>current.map(node=>node.data.level===currentLevel?node:{...node,data:{...node.data,level:currentLevel}}));},[currentLevel,setNodes]);
   const connect=useCallback((connection:Connection)=>{if(connection.source&&connection.target)onLink(connection.source,connection.target);},[onLink]);
-  const onNodeDragStart=useCallback((_event:React.MouseEvent,node:LatticeNode)=>{dragNode.current=node.id;_event.dataTransfer?.setData?.('application/x-lattice-node',node.id);},[]);
+  const onNodeDragStart=useCallback((_event:React.MouseEvent,node:LatticeNode)=>{dragNode.current=node.id;},[]);
   const onNodeDragStop=useCallback((event:React.MouseEvent,node:LatticeNode)=>{
     dragNode.current=null;
     const target=document.querySelector('.lattice-life-ring')?.getBoundingClientRect();
@@ -160,7 +160,7 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   return <div className="lattice-canvas">
     <div className="lattice-canvas__toolbar"><div><span className="lattice-canvas__eyebrow">DIRECTION / EXECUTION</span><h2>Your Lattice</h2><p>One connected view from ambition to the next action.</p></div><div className="lattice-canvas__tools"><span className="lattice-zoom-chip">ZOOM {zoom.toFixed(2)} · {['AMBITIONS','GOALS','PROJECTS','TASKS'][currentLevel]}</span><button type="button" onClick={()=>void fitView({duration:500,padding:LATTICE_RENDER_MARGIN})}><Maximize2 size={15}/> Fit</button><button type="button" onClick={()=>void fitView({duration:700,padding:.25})}><Crosshair size={15}/> Centre</button></div></div>
     <div className="lattice-canvas__viewport">
-      <ReactFlow nodes={nodes} edges={flowEdges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect} onNodeDoubleClick={(_event,node)=>flyTo(node.id)} onNodeDragStart={onNodeDragStart} onNodeDragStop={onNodeDragStop} minZoom={LATTICE_ZOOM.min} maxZoom={LATTICE_ZOOM.max} onlyRenderVisibleElements nodesDraggable nodesConnectable elementsSelectable fitView proOptions={{hideAttribution:true}} defaultEdgeOptions={{type:'lattice'}}>
+      <ReactFlow nodes={nodes} edges={flowEdges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect} onNodeDoubleClick={(_event,node)=>flyTo(node.id)} onNodeDragStart={onNodeDragStart} onNodeDragStop={onNodeDragStop} onMove={(_event,viewport)=>setZoom(viewport.zoom)} minZoom={LATTICE_ZOOM.min} maxZoom={LATTICE_ZOOM.max} onlyRenderVisibleElements nodesDraggable nodesConnectable elementsSelectable fitView proOptions={{hideAttribution:true}} defaultEdgeOptions={{type:'lattice'}}>
         <Background variant={BackgroundVariant.Dots} gap={28} size={1}/>
         <MiniMap position="bottom-left" pannable zoomable nodeColor={node=>node.data?.entity ? 'var(--am-accent-500)' : 'var(--am-tx-2)'} className="lattice-minimap"/>
         <Controls position="bottom-right" showInteractive={false}/>
