@@ -24,3 +24,14 @@ test('new design tokens do not select or restyle Qur’an reader internals', () 
   const tokens = read('client/src/design/tokens.css');
   assert.doesNotMatch(tokens, /\.quran-|\.mushaf|\.tj-|UthmanicHafs|Tajweed/i);
 });
+
+test('Qur’an route is isolated without modifying frozen reader source', () => {
+  const app = read('client/src/App.tsx');
+  const boundary = read('client/src/components/QuranBoundary.tsx');
+  const styles = read('client/src/components/quran-boundary.css');
+  assert.match(app, /QuranBoundary><QuranPage \/><\/QuranBoundary>/);
+  assert.match(boundary, /quran-route-boundary/);
+  assert.match(styles, /@layer quran/);
+  assert.match(styles, /isolation:\s*isolate/);
+  assert.match(styles, /--am-bg-0:\s*initial/);
+});
