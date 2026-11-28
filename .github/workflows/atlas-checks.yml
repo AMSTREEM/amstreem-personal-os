@@ -45,14 +45,19 @@ jobs:
             fi
           fi
           changed="$(git diff --name-only "$base" "$HEAD_SHA")"
-          protected='^(client/src/components/QuranMushafReader\.tsx|client/src/data/quranSurahs\.ts|client/src/pages/QuranPage\.tsx|server/quran-fallback\.json|test/tajweed-surah-coverage\.test\.js)$'
+          protected='^(client/src/modules/quran/|client/src/components/QuranMushafReader\.tsx$|client/src/data/quran[^/]*$|client/src/pages/QuranPage\.tsx$|server/quran-[^/]*$|test/tajweed-surah-coverage\.test\.js$)'
           violations="$(printf '%s\n' "$changed" | grep -E "$protected" || true)"
-          if [ -n "$violations" ]; then
-            echo "Protected Qur'an paths changed:"
+          if [ -n "$violations" ] && [ "$ALLOW_QURAN_READER_CHANGES" != "true" ]; then
+            echo "Protected Qur'an paths changed without the quran-reader-approved PR label:"
             echo "$violations"
             exit 1
           fi
-          echo "Protected Qur'an paths are untouched."
+          if [ -n "$violations" ]; then
+            echo "Protected Qur'an changes explicitly approved by quran-reader-approved label:"
+            echo "$violations"
+          else
+            echo "Protected Qur'an paths are untouched."
+          fi
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: Test suite
