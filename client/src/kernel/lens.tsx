@@ -34,6 +34,12 @@ export function LensProvider({children}:{children:ReactNode}){
  const context=useMemo(()=>({register,activeId}),[register,activeId]);
  return <LensContext.Provider value={context}>{children}{activeId&&typeof document!=='undefined'&&createPortal(<div className="context-lens" aria-hidden="true"><div className="context-lens__dim"/><svg className="context-lens__threads"><defs><filter id="lens-thread-glow"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>{paths.map(path=><path key={path.key} d={path.d} className={'context-lens__thread context-lens__thread--'+path.direction+' context-lens__thread--'+path.relation} pathLength="1" filter="url(#lens-thread-glow)"/>)}</svg><span className="context-lens__label">{entities.find(item=>item.id===activeId)?.title||'Context lineage'}</span></div>,document.body)}</LensContext.Provider>;
 }
+export function useLensAutoTarget(id:string|number|null|undefined,matchText:string){
+ const entities=useGraphStore(state=>state.entities);
+ const matched=useMemo(()=>id!==null&&id!==undefined?undefined:entities.filter(entity=>entity.title.trim().length>=3&&matchText.toLocaleLowerCase().includes(entity.title.toLocaleLowerCase().trim())).sort((a,b)=>b.title.length-a.title.length)[0]?.id,[entities,id,matchText]);
+ return useLensTarget(id??matched);
+}
+
 export function useLensTarget(id:string|number|null|undefined){
  const context=useContext(LensContext),register=context?.register,key=id===null||id===undefined?'':String(id),ref=useRef<HTMLElement|null>(null),touchTimer=useRef<number|undefined>(undefined);
  useEffect(()=>{if(!register||!key)return;register(key,ref.current);return()=>register(key,null);},[register,key]);
