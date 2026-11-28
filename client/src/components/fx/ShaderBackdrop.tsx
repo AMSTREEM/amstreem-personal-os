@@ -133,7 +133,7 @@ export function ShaderBackdrop({ className = '', fixed = false, intensity = 1 }:
       if (contextLost || disposed) return;
       const style = getComputedStyle(document.documentElement);
       const raw = style.getPropertyValue('--accent-primary').trim()
-        || style.getPropertyValue('--accent').trim() || 'palette('--am-palette-8b8cf6')';
+        || style.getPropertyValue('--accent').trim() || getComputedStyle(document.documentElement).getPropertyValue('--am-palette-8b8cf6').trim();
       const parser = document.createElement('canvas').getContext('2d');
       if (parser) {
         parser.fillStyle = raw;
