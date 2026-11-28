@@ -6,6 +6,8 @@ import { Inbox } from 'lucide-react';
 import { KineticText } from './fx/KineticText';
 import { MagneticButton } from './fx/MagneticButton';
 import { useLensTarget } from '../kernel/lens';
+import { useGraphStore } from '../kernel/graph.store';
+import { useEffect, useRef, useState } from 'react';
 
 const buttonVariants = cva('button', {
   variants: {
@@ -33,8 +35,17 @@ export function Button({ children, className, variant, size, loading = false, di
   return <motion.button whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...(props as any)}>{content}</motion.button>;
 }
 export function Card({ children, className, lensId }: { children: ReactNode; className?: string; lensId?: string | number }) {
-  const lensTarget = useLensTarget(lensId);
-  return <section {...lensTarget} className={cn('surface-card atlas-card', className)}>{children}</section>;
+  const element = useRef<HTMLElement|null>(null);
+  const entities = useGraphStore(state => state.entities);
+  const [matchedId, setMatchedId] = useState<string|undefined>(undefined);
+  useEffect(() => {
+    if (lensId !== undefined || !element.current || !entities.length) return;
+    const text = (element.current.textContent || '').toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+    const match = entities.filter(entity => entity.title.trim().length >= 3 && text.includes(entity.title.toLocaleLowerCase().trim())).sort((a,b)=>b.title.length-a.title.length)[0];
+    if (match) setMatchedId(match.id);
+  }, [children, entities, lensId]);
+  const lensTarget = useLensTarget(lensId ?? matchedId);
+  return <section {...lensTarget} ref={node=>{element.current=node;lensTarget.ref(node);}} className={cn('surface-card atlas-card', className)}>{children}</section>;
 }
 export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
   return <header className="page-header"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 className="page-header__title"><span className="page-header__title-mask"><KineticText key={title} text={title}/></span></h1>{description && <p>{description}</p>}</div>{action && <div className="page-header__action">{action}</div>}</header>;
