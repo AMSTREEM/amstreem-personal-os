@@ -17,6 +17,6 @@ for(const file of files){const source=fs.readFileSync(path.join(dir,file),'utf8'
  const roles=['accent-500','observed','suspected','recommended','danger'];for(let i=0;i<roles.length;i++)for(let j=i+1;j<roles.length;j++){const d=delta(v[roles[i]],v[roles[j]]);if(d<20)errors.push(file+': '+roles[i]+' vs '+roles[j]+' ΔE '+d.toFixed(1)+' < 20')}
  for(const cvd of ['protanopia','deuteranopia','tritanopia'])for(let i=0;i<roles.length;i++)for(let j=i+1;j<roles.length;j++){const d=delta('#'+simulated(v[roles[i]],cvd),'#'+simulated(v[roles[j]],cvd));if(d<2)errors.push(file+': '+cvd+' simulation indistinguishable: '+roles[i]+' / '+roles[j])}
 }
-const ink=fs.readFileSync(path.join(__dirname,'../client/src/design/primitives/index.tsx'),'utf8');
-if(!ink.includes("confirmed:'✓'") || !ink.includes("suspected:'?'") || !ink.includes("am-ink--")) errors.push('Epistemic Ink must retain non-colour glyph/state cues.');
+const ink=fs.readFileSync(path.join(__dirname,'../client/src/design/Ink.tsx'),'utf8');
+if(!ink.includes("confirmed: '◉'") || !ink.includes("suspected: '◌'") || !ink.includes("recommended: '›'") || !ink.includes('data-state={state}')) errors.push('Epistemic Ink must retain non-colour glyph/state cues.');
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}console.log('Theme audit passed: ten themes, WCAG AA text contrast, ΔE semantic separation, and protanopia/deuteranopia/tritanopia simulations.');
