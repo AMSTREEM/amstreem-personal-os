@@ -68,6 +68,7 @@ create table if not exists public.claims (
 create index if not exists claims_user_entity_valid_idx on public.claims(user_id, entity_id, valid_from desc);
 create index if not exists claims_user_asof_idx on public.claims(user_id, valid_from, valid_to);
 create index if not exists claims_user_review_idx on public.claims(user_id, review_after) where review_after is not null;
+create index if not exists claims_user_superseded_idx on public.claims(user_id, superseded_by) where superseded_by is not null;
 
 create table if not exists public.proposals (
   id uuid primary key default gen_random_uuid(),
@@ -87,6 +88,7 @@ create table if not exists public.proposals (
   foreign key (user_id,reason_claim_id) references public.claims(user_id,id) on delete set null (reason_claim_id)
 );
 create index if not exists proposals_user_status_created_idx on public.proposals(user_id,status,created_at desc);
+create index if not exists proposals_user_reason_claim_idx on public.proposals(user_id,reason_claim_id) where reason_claim_id is not null;
 
 create table if not exists public.ledger (
   id uuid primary key default gen_random_uuid(),
