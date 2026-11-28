@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { BookOpenCheck, History, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ export function AirlockPage() {
   const [scrollTop,setScrollTop]=useState(0);
   const [ledgerHeight,setLedgerHeight]=useState(440);
   const [notice,setNotice]=useState('');
+  const attemptedAutoApproval=useRef(new Set<string>());
   const proposals=useQuery({queryKey:['airlock','proposals'],queryFn:async()=>{
     const {data,error}=await (supabase as any).from('proposals').select('*').order('created_at',{ascending:false}).limit(200);
     if(error)throw error;return (data||[]) as AirlockProposal[];
@@ -47,11 +48,11 @@ export function AirlockPage() {
     mutationFn:async(proposal:AirlockProposal)=>{
       const {data:{user},error:authError}=await supabase.auth.getUser();
       if(authError||!user)throw new Error('Sign in again to reject this proposal.');
-      const {error:ledgerError}=await (supabase as any).from('ledger').insert({
+      const {error:ledgerError}=await (supabase as any).from('ledger').upsert({
         user_id:user.id,proposal_id:proposal.id,actor:'user',
         result:{status:'rejected',kind:proposal.kind,reason:'Rejected by user'},
         undo_payload:{},source_key:'airlock:reject:'+proposal.id
-      });
+      },{onConflict:'user_id,source_key',ignoreDuplicates:true});
       if(ledgerError)throw ledgerError;
       const {error}=await (supabase as any).from('proposals').update({status:'rejected',decided_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',proposal.id).eq('status','pending');
       if(error)throw error;
@@ -71,7 +72,8 @@ export function AirlockPage() {
   useEffect(()=>{
     if(!policies.length||!proposals.data)return;
     for(const proposal of proposals.data){
-      if(proposal.status==='pending'&&proposal.risk==='low'&&policies.includes(categoryFor(proposal))&&!approve.isPending){
+      if(proposal.status==='pending'&&proposal.risk==='low'&&policies.includes(categoryFor(proposal))&&!approve.isPending&&!attemptedAutoApproval.current.has(proposal.id)){
+        attemptedAutoApproval.current.add(proposal.id);
         approve.mutate(proposal);
         break;
       }
