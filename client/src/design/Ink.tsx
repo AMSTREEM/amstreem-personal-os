@@ -33,7 +33,7 @@ export function Ink({
   const reduced = useReducedMotion();
   const busy = animation !== null;
   const dateLabel = recordedAt
-    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(recordedAt))
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format((recordedAt instanceof Date ? recordedAt : new Date(recordedAt)))
     : 'Date not recorded';
   const confidenceLabel = typeof confidence === 'number' && Number.isFinite(confidence)
     ? `${Math.round(Math.max(0, Math.min(1, confidence)) * 100)}%`
