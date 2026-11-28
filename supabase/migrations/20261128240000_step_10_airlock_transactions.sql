@@ -34,8 +34,6 @@ begin
   v_id := v_proposal.payload ->> 'entity_id';
   v_expected_before := coalesce(v_proposal.payload -> 'before','null'::jsonb);
   v_after := coalesce(v_proposal.payload -> 'after','null'::jsonb);
-  v_undo := jsonb_build_object('table',v_table,'entity_id',v_id,'before',v_before,'after',v_after);
-
   if v_table is not null then
     if v_table not in ('tasks','calendar_events','habits') or v_id is null then
       raise exception 'Unsupported Airlock target';
@@ -58,9 +56,9 @@ begin
     end if;
 
     select coalesce(jsonb_agg(
-      case when value ->> 'id' = v_id then v_after else value end
+      case when value ->> 'id' = v_id then nullif(v_after,'null'::jsonb) else value end
       order by ord
-    ) filter (where value ->> 'id' <> v_id or v_after is not null),'[]'::jsonb)
+    ) filter (where value ->> 'id' <> v_id or v_after <> 'null'::jsonb),'[]'::jsonb)
     into v_next
     from jsonb_array_elements(v_rows) with ordinality as rows(value,ord);
 
@@ -72,6 +70,7 @@ begin
       set data = jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true)
       where user_id = v_user;
   end if;
+  v_undo := jsonb_build_object('table',v_table,'entity_id',v_id,'before',coalesce(v_before,'null'::jsonb),'after',v_after);
 
   insert into public.ledger(user_id,proposal_id,result,undo_payload,actor,source_key)
   values(v_user,v_proposal.id,
@@ -130,9 +129,8 @@ begin
     select value into v_current from jsonb_array_elements(v_rows)
       where value ->> 'id'=v_id limit 1;
     v_found := found;
-    if v_found and v_original.undo_payload -> 'after' is not null
-      and v_original.undo_payload -> 'after' <> 'null'::jsonb
-      and v_current <> v_original.undo_payload -> 'after' then
+    if (v_found and (v_original.undo_payload -> 'after' = 'null'::jsonb or v_current <> v_original.undo_payload -> 'after'))
+      or (not v_found and v_original.undo_payload -> 'after' <> 'null'::jsonb) then
       raise exception 'The item changed after approval; refusing to overwrite newer work';
     end if;
     if v_restore is null or v_restore = 'null'::jsonb then
