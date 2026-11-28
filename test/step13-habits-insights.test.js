@@ -19,6 +19,10 @@ test('Step 13 keeps habits as an eight-week rhythm and removes streak counters',
  assert.match(page,/SEISMOGRAPH/);assert.match(page,/CONTRADICTION MAP/);assert.match(page,/NEGLECT RADAR/);
  assert.doesNotMatch(rituals,/streak/i);
  assert.doesNotMatch(page,/streak/i);
+ const habitsApi=server.slice(server.indexOf("app.get('/api/habits'"),server.indexOf("app.post('/api/habits/:id/toggle'"));
+ assert.doesNotMatch(habitsApi,/streak/i);
+ assert.match(page,/<b>\{h\.title\}<\\/b>/);
+ assert.match(page,/0 h scheduled in the last 30 days/);
  assert.match(app,/path="insights" element={<ObservedInsightsPage \/>/);
  assert.match(shell,/dataDays>=7/);
  assert.match(server,/app\.get\('\/api\/insights\/rhythm'/);
