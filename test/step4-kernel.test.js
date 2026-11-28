@@ -45,8 +45,8 @@ test('Qur’an and faith records are excluded from graph projection',()=>{
 });
 test('staging integration SQL covers service-role guard, as-of boundaries and cross-user RLS',()=>{
  const sql=fs.readFileSync(path.join(__dirname,'..','supabase/tests/step4_kernel.integration.sql'),'utf8');
- assert.match(sql,/set local role service_role/); assert.match(sql,/AI must not confirm/);
- assert.match(sql,/claims_as_of/); assert.match(sql,/cross-user row visible/); assert.match(sql,/rollback/i);
+ assert.match(sql,/set local role service_role/); assert.match(sql,/AI must not confirm/); assert.match(sql,/Direct confirmed insert forbidden/); assert.match(sql,/confirm_claim/);
+ assert.match(sql,/claims_as_of/); assert.match(sql,/cross-user claims visible/); assert.match(sql,/cross-user entities visible/); assert.match(sql,/cross-user edges visible/); assert.match(sql,/cross-user proposals visible/); assert.match(sql,/cross-user ledger visible/); assert.match(sql,/rollback/i);
 });
 
 test('graph projection includes the existing relational memory and life-item sources',()=>{
