@@ -16,6 +16,7 @@ const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(mod
 const StreamPage = lazy(() => import('./pages/StreamPage').then(module => ({ default: module.StreamPage })));
 const AirlockPage = lazy(() => import('./modules/airlock/AirlockPage').then(module => ({ default: module.AirlockPage })));
 const MyWorldPage = lazy(() => import('./modules/my-world/MyWorldPage').then(module => ({ default: module.MyWorldPage })));
+const IntelligencePage = lazy(() => import('./modules/intelligence/IntelligencePage').then(module => ({ default: module.IntelligencePage })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
 const ValuesPage = lazy(() => import('./pages/ValuesPage').then(module => ({ default: module.ValuesPage })));
 const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
@@ -66,7 +67,7 @@ export function App() {
         <Route index element={<Navigate to="today" replace />} />
         <Route path="today" element={<GravityWellPage />} />
         <Route path="lattice" element={<LatticeCanvas />} />
-        <Route path="intelligence" element={<ReviewsInsightsView />} />
+        <Route path="intelligence" element={<IntelligencePage />} />
         <Route path="plan" element={<StreamPage />} />
         <Route path="airlock" element={<AirlockPage />} />
         <Route path="my-world" element={<MyWorldPage />} />
