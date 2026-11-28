@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 
 export function useHold(ms: number, onComplete: () => void) {
   const callback = useRef(onComplete);
@@ -43,12 +44,12 @@ export function useHold(ms: number, onComplete: () => void) {
   return {
     progress,
     handlers: {
-      onPointerDown: (event: React.PointerEvent) => { if (event.button === 0) { event.currentTarget.setPointerCapture?.(event.pointerId); begin(); } },
+      onPointerDown: (event: PointerEvent) => { if (event.button === 0) { event.currentTarget.setPointerCapture?.(event.pointerId); begin(); } },
       onPointerUp: cancel,
       onPointerCancel: cancel,
       onLostPointerCapture: cancel,
       onPointerLeave: cancel,
-      onKeyDown: (event: React.KeyboardEvent) => { if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); begin(); } },
+      onKeyDown: (event: KeyboardEvent) => { if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); begin(); } },
       onKeyUp: (event: React.KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); cancel(); } },
       onBlur: cancel
     }
