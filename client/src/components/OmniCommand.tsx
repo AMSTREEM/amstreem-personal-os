@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Command } from 'cmdk';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, CornerDownLeft, Search, X } from 'lucide-react';
 import { atlasCommandDestinations } from '../design/module-registry';
 
@@ -28,6 +28,7 @@ function inferMode(raw:string):{mode:Mode;query:string}{
 }
 export function OmniCommand({onPreview}:{onPreview:(preview:Preview|null)=>void}){
   const navigate=useNavigate();
+  const location=useLocation();
   const [open,setOpen]=useState(false),[raw,setRaw]=useState(''),[scope,setScope]=useState<string|null>('Portfolio');
   const input=useRef<HTMLInputElement>(null);
   const parsed=inferMode(raw);
@@ -56,7 +57,7 @@ export function OmniCommand({onPreview}:{onPreview:(preview:Preview|null)=>void}
   const submit=()=>{
     if(!preview)return;
     if(preview.mode==='go'&&preview.destination){selectRoute(preview.destination);return;}
-    if(preview.mode==='ask'){window.dispatchEvent(new CustomEvent('amstreem:omni-ask',{detail:{prompt:parsed.query,scope}}));selectRoute('/v2/intelligence');return;}
+    if(preview.mode==='ask'){window.dispatchEvent(new CustomEvent('amstreem:omni-ask',{detail:{prompt:parsed.query,scope,currentModule:location.pathname}}));close();navigate('/v2/intelligence',{state:{omniPrompt:parsed.query,omniContext:{scope,currentModule:location.pathname}}});return;}
     if(preview.mode==='do'&&preview.destructive){
       const proposal={id:crypto.randomUUID(),verb:parsed.query,scope,createdAt:new Date().toISOString(),status:'pending'};
       window.dispatchEvent(new CustomEvent('amstreem:airlock-proposal',{detail:proposal}));
