@@ -49,11 +49,11 @@ const themes = [
     { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Dark red and rose', colors: ['var(--am-palette-080304)','var(--am-palette-120709)','var(--am-palette-fb7185)','var(--am-palette-f5e6e8)'] }
   ]},
   { group: 'Light', items: [
-    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['var(--am-palette-f5f6f3)','var(--am-palette-fff)FFF','var(--am-palette-527a62)','var(--am-palette-202720)'] },
-    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['var(--am-palette-f6f0e7)','var(--am-palette-fff)CF7','var(--am-palette-9a7046)','var(--am-palette-30271f)'] },
+    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['var(--am-palette-f5f6f3)','var(--am-palette-ffffff)','var(--am-palette-527a62)','var(--am-palette-202720)'] },
+    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['var(--am-palette-f6f0e7)','var(--am-palette-fffcf7)','var(--am-palette-9a7046)','var(--am-palette-30271f)'] },
     { id: 'light-sage', name: 'Sage', note: 'Soft green', colors: ['var(--am-palette-eff4ef)','var(--am-palette-fbfefb)','var(--am-palette-43836b)','var(--am-palette-203128)'] },
-    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['var(--am-palette-f4f1f8)','var(--am-palette-fff)DFF','var(--am-palette-8062a6)','var(--am-palette-2b2535)'] },
-    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['var(--am-palette-eff5f9)','var(--am-palette-fff)FFF','var(--am-palette-477da5)','var(--am-palette-202d39)'] }
+    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['var(--am-palette-f4f1f8)','var(--am-palette-fffdff)','var(--am-palette-8062a6)','var(--am-palette-2b2535)'] },
+    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['var(--am-palette-eff5f9)','var(--am-palette-ffffff)','var(--am-palette-477da5)','var(--am-palette-202d39)'] }
   ]}
 ];
 export function SettingsPage() {
