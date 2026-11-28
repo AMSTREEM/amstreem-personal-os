@@ -18,7 +18,7 @@ test('ProposalCard exposes Ink reason, live before-after diff, risk and 600ms ho
   const hook=read('client/src/modules/airlock/useHold.ts');
   assert.match(card,/airlock-diff/);
   assert.match(card,/airlock-risk/);
-  assert.match(card,/ink--/);
+  assert.match(card,/<Ink state=\{state\}/);
   assert.match(hold,/ms = 600/);
   assert.match(hook,/onPointerUp: cancel/);
   assert.match(hook,/onKeyDown/);
