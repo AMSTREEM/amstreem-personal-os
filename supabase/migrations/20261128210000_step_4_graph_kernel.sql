@@ -174,7 +174,8 @@ begin
   if jwt_role <> 'authenticated'
      or (select auth.uid()) is null
      or (select auth.uid()) <> new.user_id
-     or current_user = 'service_role' then
+     or current_user = 'service_role'
+     or current_setting('app.claim_confirmation', true) is distinct from 'on' then
     raise exception 'confirmed claims require the owning authenticated client'
       using errcode = '42501';
   end if;

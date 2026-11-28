@@ -80,3 +80,14 @@ test('ledger backfill conflict target is supported by a non-partial unique index
  assert.doesNotMatch(migration,/where source_key is not null/i);
  assert.match(backfill,/on conflict\(user_id,source_key\) do nothing/i);
 });
+
+test('confirmed state requires a one-transaction client confirmation capability',()=>{
+ const main=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128210000_step_4_graph_kernel.sql'),'utf8');
+ const rpc=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128216000_step4_client_confirmation_gate.sql'),'utf8');
+ const store=fs.readFileSync(path.join(__dirname,'..','client/src/kernel/graph.store.ts'),'utf8');
+ assert.match(main,/current_setting\('app\.claim_confirmation', true\) is distinct from 'on'/);
+ assert.match(rpc,/set_config\('app\.claim_confirmation','on',true\)/);
+ assert.match(rpc,/set_config\('app\.claim_confirmation','off',true\)/);
+ assert.match(rpc,/function public\.confirm_claim/);
+ assert.match(store,/rpc\('confirm_claim'/);
+});

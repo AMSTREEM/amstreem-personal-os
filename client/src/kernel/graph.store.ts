@@ -25,6 +25,12 @@ export const useGraphStore=create<GraphState>()((set,get)=>({
   if(error){set({loading:false,error:error.message});return;}
   set({entities:(entityResult.data??[]) as GraphEntity[],edges:(edgeResult.data??[]) as GraphEdge[],claims:(claimResult.data??[]) as GraphClaim[],loading:false,error:null});
  },
+ confirmClaim:async(client,claimId)=>{
+  const {error}=await client.rpc('confirm_claim',{p_claim_id:claimId});
+  if(error){set({error:error.message});return false;}
+  await get().loadGraph(client);
+  return true;
+ },
  importLegacyConfirmedMemories:async(client)=>{
   const {data,error}=await client.rpc('import_legacy_confirmed_memory_claims');
   if(error){set({error:error.message});return 0;}
