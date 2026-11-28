@@ -20,7 +20,7 @@ function WordFade({text}:{text:string}){
 export function IntelligencePage(){
  const queryClient=useQueryClient();
  const reduced=useReducedMotion();
- const [selectedId,setSelectedId]=useState<string|null>(null);
+ const [selectedId,setSelectedId]=useState<string|null>(null);\n const [newRoot,setNewRoot]=useState(false);
  const [question,setQuestion]=useState('');
  const [decisionOpen,setDecisionOpen]=useState(false);
  const [decision,setDecision]=useState('');
@@ -31,7 +31,7 @@ export function IntelligencePage(){
   if(error)throw error;return (data||[]) as StoredNode[];
  }});
  const nodes=nodesQuery.data||[];
- const activeId=selectedId&&nodes.some(n=>n.id===selectedId)?selectedId:nodes.at(-1)?.id||null;
+ const activeId=newRoot?null:(selectedId&&nodes.some(n=>n.id===selectedId)?selectedId:nodes.at(-1)?.id||null);
  const path=useMemo(()=>activeId?getThreadPath(nodes,activeId):[],[nodes,activeId]);
  const leaf=path.at(-1)||null;
  const branchCount=(id:string)=>getBranches(nodes,id).length;
@@ -42,7 +42,7 @@ export function IntelligencePage(){
   const userNode:StoredNode={id:userId,parent_id:parent,role:'user',content:prompt,context:[],created_at:new Date().toISOString()};
   const {data,error:invokeError}=await supabase.functions.invoke('intelligence-mock',{body:{question:prompt}});
   if(invokeError)throw invokeError;
-  if(!data||!Array.isArray(data.claims)||typeof data.reply!=='string')throw new Error('The mock Intelligence function returned an invalid response.');
+  if(!data||!Array.isArray(data.claims)||typeof data.reply!=='string'||!Array.isArray(data.used_claim_ids))throw new Error('The mock Intelligence function returned an invalid response.');\n  if(data.used_claim_ids.length!==data.claims.length||data.claims.some((claim:ContextClaim)=>!data.used_claim_ids.includes(claim.id)))throw new Error('Context manifest mismatch: refusing to omit a memory used by the reply.');
   const contexts=listContext(data.claims as ContextClaim[]);
   const assistantNode:StoredNode={id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,created_at:new Date().toISOString(),metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}};
   const next=buildBranch(nodes,parent,userNode,assistantNode);
@@ -51,14 +51,14 @@ export function IntelligencePage(){
   const {error:insertAssistant}=await (supabase as any).from('intelligence_thread_nodes').insert({id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}});
   if(insertAssistant)throw insertAssistant;
   return {next,assistantId};
- },onSuccess:async(result)=>{setQuestion('');setSelectedId(result.assistantId);setError('');await queryClient.invalidateQueries({queryKey:['intelligence','thread']});},onError:(e)=>setError(e instanceof Error?e.message:'Could not send question.')});
+ },onSuccess:async(result)=>{setQuestion('');setSelectedId(result.assistantId);setNewRoot(false);setError('');await queryClient.invalidateQueries({queryKey:['intelligence','thread']});},onError:(e)=>setError(e instanceof Error?e.message:'Could not send question.')});
  const record=useMutation({mutationFn:async()=>{
   const claim=makeDecisionClaim(decision,reviewDate);
   const {data,error}=await (supabase as any).rpc('record_intelligence_decision',{p_text:claim.text,p_review_after:claim.review_after,p_parent_id:activeId});
   if(error)throw error;
   return data;
- },onSuccess:async(data)=>{setDecisionOpen(false);setDecision('');setSelectedId(data?.thread_node_id||activeId);setError('');await queryClient.invalidateQueries({queryKey:['intelligence','thread']});await queryClient.invalidateQueries({queryKey:['my-world','history']});},onError:e=>setError(e instanceof Error?e.message:'Could not record decision.')});
- const forkFrom=(node:StoredNode)=>{setSelectedId(node.id);setQuestion('');setError('');document.getElementById('intelligence-question')?.focus();};
+ },onSuccess:async(data)=>{setDecisionOpen(false);setDecision('');setSelectedId(data?.thread_node_id||activeId);setNewRoot(false);setError('');await queryClient.invalidateQueries({queryKey:['intelligence','thread']});await queryClient.invalidateQueries({queryKey:['my-world','history']});},onError:e=>setError(e instanceof Error?e.message:'Could not record decision.')});
+ const forkFrom=(node:StoredNode)=>{setNewRoot(false);setSelectedId(node.id);setQuestion('');setError('');document.getElementById('intelligence-question')?.focus();};
  if(nodesQuery.isLoading)return <div className="intelligence-page"><div className="intelligence-loading">Reconnecting your threads…</div></div>;
  if(nodesQuery.error)return <div className="intelligence-page"><p role="alert" className="intelligence-error">{nodesQuery.error instanceof Error?nodesQuery.error.message:'Could not load thread history.'}</p></div>;
  return <div className="intelligence-page">
@@ -67,12 +67,12 @@ export function IntelligencePage(){
    <aside className="intelligence-branches" aria-label="Thread history">
     <div className="intelligence-panel-title"><span><GitBranch size={14}/> THREAD HISTORY</span><span>{nodes.length} nodes</span></div>
     <div className="intelligence-branch-list">
-     {nodes.filter(n=>n.role==='user').map(node=><button key={node.id} type="button" onClick={()=>setSelectedId(node.id)} className={'intelligence-branch-item'+(path.some(p=>p.id===node.id)?' is-current':'')}>
+     {nodes.filter(n=>n.role==='user').map(node=><button key={node.id} type="button" onClick={()=>{setNewRoot(false);setSelectedId(node.id);}} className={'intelligence-branch-item'+(path.some(p=>p.id===node.id)?' is-current':'')}>
       <span className="intelligence-branch-dot"/><span>{node.content}</span><small>{fmt(node.created_at)}</small>
      </button>)}
      {!nodes.length&&<div className="intelligence-branch-empty"><Sparkles size={17}/><p>Your first question starts a new thread.</p></div>}
     </div>
-    <button type="button" className="intelligence-new-thread" onClick={()=>{setSelectedId(null);setQuestion('');}}><Plus size={14}/> New root question</button>
+    <button type="button" className="intelligence-new-thread" onClick={()=>{setNewRoot(true);setSelectedId(null);setQuestion('');}}><Plus size={14}/> New root question</button>
    </aside>
    <section className="intelligence-thread" aria-label="Branching conversation">
     <div className="intelligence-panel-title"><span><MessageCircle size={14}/> ACTIVE THREAD</span><span>{path.length} nodes in path</span></div>
@@ -100,7 +100,7 @@ export function IntelligencePage(){
      {!path.length&&<div className="intelligence-welcome"><div className="intelligence-welcome__orb"><Sparkles size={24}/></div><h2>Think out loud.</h2><p>Ask a question. Your original path stays intact whenever you fork into a new direction.</p><div className="intelligence-prompts">{['Help me think through my priorities','What trade-offs am I missing?','Compare two possible approaches'].map(prompt=><button key={prompt} type="button" onClick={()=>setQuestion(prompt)}>{prompt}<ArrowUpRight size={13}/></button>)}</div></div>}
     </div>
     <form className="intelligence-composer" onSubmit={e=>{e.preventDefault();ask.mutate();}}>
-     {activeId&&<div className="intelligence-fork-note"><GitFork size={12}/> New branch from selected node <button type="button" onClick={()=>setSelectedId(null)}>Clear parent</button></div>}
+     {activeId&&<div className="intelligence-fork-note"><GitFork size={12}/> New branch from selected node <button type="button" onClick={()=>{setNewRoot(true);setSelectedId(null);}}>Clear parent</button></div>}
      <textarea id="intelligence-question" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask anything. Follow a thread wherever it leads…" rows={3} maxLength={4000}/>
      <div className="intelligence-composer__footer"><span>Enter to send · Shift + Enter for a new line</span><button type="submit" disabled={!question.trim()||ask.isPending}><Send size={14}/>{ask.isPending?'Thinking…':'Send question'}</button></div>
     </form>
