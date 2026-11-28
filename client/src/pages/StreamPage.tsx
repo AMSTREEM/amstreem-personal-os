@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { Clock3, Grid3X3, Waves, ArrowLeft, ArrowRight, Sparkles, LoaderCircle } from 'lucide-react';
+import { Clock3, Grid3X3, Waves, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, json } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -42,7 +42,6 @@ export function StreamPage(){
   const [pendingConflict,setPendingConflict]=useState<Conflict|null>(null);
   const [proposalError,setProposalError]=useState('');
   const [resolving,setResolving]=useState(false);
-  const [savingId,setSavingId]=useState<number|null>(null);
   const month=monthFor(date);
   const tasks=useQuery({queryKey:['tasks'],queryFn:()=>api<Task[]>('/tasks')});
   const calendar=useQuery({queryKey:['calendar',month],queryFn:()=>api<CalendarData>('/calendar?month='+month)});
@@ -78,7 +77,6 @@ export function StreamPage(){
       start_at:toLocalStamp(date,start),end_at:toLocalStamp(date,start+minutes),project_id:task.project_id||null
     })),
     onMutate:({task,start,minutes})=>{
-      setSavingId(task.id);
       setPlacements(rows=>[...rows,{id:'draft-'+task.id,title:task.title,start:toLocalStamp(date,start),minutes,kind:'task',taskId:task.id,projectId:task.project_id}]);
     },
     onSuccess:(event,variables)=>{
@@ -87,7 +85,6 @@ export function StreamPage(){
       void client.invalidateQueries({queryKey:['tasks']});
     },
     onError:(_error,variables)=>setPlacements(rows=>rows.filter(item=>item.id!=='draft-'+variables.task.id)),
-    onSettled:()=>setSavingId(null)
   });
 
   const moveEvent=useMutation({
