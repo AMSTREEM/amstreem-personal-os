@@ -73,7 +73,8 @@ export function V2Shell() {
   const [omniPreview, setOmniPreview] = useState<{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null>(null);
   const [airlockProposal, setAirlockProposal] = useState<{verb:string;scope:string|null}|null>(null);
   const insightAvailability = useQuery({queryKey:['step13','rhythm'],queryFn:()=>api<{dataDays:number}>('/insights/rhythm'),staleTime:60000});
-  const availableSecondary = useMemo(()=>[...secondary,...(insightAvailability.data?.dataDays>=7?[{id:'insights',label:'Insights',to:'/v2/insights',icon:Activity}]:[])],[insightAvailability.data?.dataDays]);
+  const dataDays = insightAvailability.data?.dataDays ?? 0;
+  const availableSecondary = useMemo(()=>[...secondary,...(dataDays>=7?[{id:'insights',label:'Insights',to:'/v2/insights',icon:Activity}]:[])],[dataDays]);
   const pendingProposalCount = useQuery({queryKey:['airlock','pending-count'],queryFn:async()=>{
     const {count,error}=await (supabase as any).from('proposals').select('id',{count:'exact',head:true}).eq('status','pending');
     if(error)throw error;return count||0;
