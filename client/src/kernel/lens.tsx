@@ -35,12 +35,12 @@ export function LensProvider({children}:{children:ReactNode}){
  return <LensContext.Provider value={context}>{children}{activeId&&typeof document!=='undefined'&&createPortal(<div className="context-lens" aria-hidden="true"><div className="context-lens__dim"/><svg className="context-lens__threads"><defs><filter id="lens-thread-glow"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>{paths.map(path=><path key={path.key} d={path.d} className={'context-lens__thread context-lens__thread--'+path.direction+' context-lens__thread--'+path.relation} pathLength="1" filter="url(#lens-thread-glow)"/>)}</svg><span className="context-lens__label">{entities.find(item=>item.id===activeId)?.title||'Context lineage'}</span></div>,document.body)}</LensContext.Provider>;
 }
 export function useLensTarget(id:string|number|null|undefined){
- const context=useContext(LensContext),key=id===null||id===undefined?'':String(id),ref=useRef<HTMLElement|null>(null),touchTimer=useRef<number|undefined>(undefined);
- useEffect(()=>{if(!context||!key)return;context.register(key,ref.current);return()=>context.register(key,null);},[context,key]);
- const setRef=useCallback((element:HTMLElement|null)=>{ref.current=element;if(context&&key)context.register(key,element);},[context,key]);
+ const context=useContext(LensContext),register=context?.register,key=id===null||id===undefined?'':String(id),ref=useRef<HTMLElement|null>(null),touchTimer=useRef<number|undefined>(undefined);
+ useEffect(()=>{if(!register||!key)return;register(key,ref.current);return()=>register(key,null);},[register,key]);
+ const setRef=useCallback((element:HTMLElement|null)=>{ref.current=element;if(register&&key)register(key,element);},[register,key]);
  const onPointerEnter=()=>{if(context&&key)hoveredTarget.current=key;};const onPointerLeave=()=>{if(hoveredTarget.current===key)hoveredTarget.current=null;};
  const onPointerDown=(event:React.PointerEvent<HTMLElement>)=>{if(event.pointerType!=='touch'||!context||!key)return;touchTimer.current=window.setTimeout(()=>window.dispatchEvent(new CustomEvent('amstreem:lens-activate',{detail:{id:key}})),400);};
  const stopTouch=()=>{if(touchTimer.current!==undefined){window.clearTimeout(touchTimer.current);touchTimer.current=undefined;}window.dispatchEvent(new CustomEvent('amstreem:lens-deactivate'));};
- return {ref:setRef,'data-lens-target':key||undefined,onPointerEnter,onPointerLeave,onPointerDown,onPointerUp:stopTouch,onPointerCancel:stopTouch,onContextMenu:(event:React.MouseEvent)=>{if(context)event.preventDefault();}};
+ return {ref:setRef,'data-lens-target':key||undefined,onPointerEnter,onPointerLeave,onPointerDown,onPointerUp:stopTouch,onPointerCancel:stopTouch};
 }
 const hoveredTarget={current:null as string|null};
