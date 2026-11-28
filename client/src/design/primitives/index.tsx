@@ -9,7 +9,7 @@ import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { motion, useReducedMotion } from 'motion/react';
 import { extractLensText, useLensAutoTarget } from '../../kernel/lens';
 
-export function Surface({children,className='',...props}:React.HTMLAttributes<HTMLDivElement>){return <div className={`am-surface ${className}`} {...props}>{children}</div>}
+export function Surface({children,className='',lensId,...props}:React.HTMLAttributes<HTMLDivElement>&{lensId?:string|number}){const lensTarget=useLensAutoTarget(lensId,extractLensText(children));return <div {...lensTarget} className={`am-surface ${className}`} {...props}>{children}</div>}
 export function Hairline({className=''}:{className?:string}){return <div aria-hidden="true" className={`am-hairline ${className}`}/>}
 type ButtonProps=React.ButtonHTMLAttributes<HTMLButtonElement>&{tone?:'primary'|'quiet'|'danger';size?:'sm'|'md'};
 export function Button({tone='quiet',size='md',className='',...props}:ButtonProps){return <button className={`am-button am-button--${tone} am-button--${size} ${className}`} {...props}/>}
