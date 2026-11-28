@@ -49,9 +49,9 @@ export function GravityWellPage() {
 
   const centre = scored[0];
   const visible = scored.slice(0, 7);
-  const totalPlannedHours = scored.reduce((sum, item) => sum + item.effort, 0) / 60;
+  const scheduledTasks = scored.filter(item => !!item.due_date && item.due_date <= today);
+  const scheduledHours = scheduledTasks.reduce((sum, item) => sum + item.effort, 0) / 60;
   const visiblePlannedHours = visible.reduce((sum, item) => sum + item.effort, 0) / 60;
-  const scheduledHours = Math.min(totalPlannedHours, focusHours + Math.max(0, scored.length - 7) * 0.25);
   const loadRatio = focusHours > 0 ? scheduledHours / focusHours : scheduledHours ? 2 : 0;
   const overBudget = loadRatio > 1;
   const completion = useMutation({
@@ -97,14 +97,13 @@ export function GravityWellPage() {
   }, [briefing.data, scored]);
 
   const read = overBudget
-    ? 'Your planned focus exceeds the hours you set aside. Choose one meaningful task and leave room to recover.'
+    ? 'Your due and overdue work exceeds the focus hours you set aside. Choose one meaningful task and leave room to recover.'
     : centre
       ? `Your strongest next move is “${centre.title}”. Protect a clear block for it before the day fills up.`
       : 'Your task list is clear. Keep the day spacious and choose deliberately when something new arrives.';
 
   const ringPercent = Math.min(100, loadRatio * 100);
   const ringStyle = { background: `conic-gradient(${overBudget ? 'var(--am-danger)' : 'var(--am-accent-500)'} ${ringPercent}%, var(--am-bg-3) 0)` };
-  const radius = 122;
   const orbital = (index: number, total: number) => {
     const angle = (Math.PI * 2 * index / Math.max(1, total)) - Math.PI / 2;
     const distance = 116 + (index % 2) * 30;
