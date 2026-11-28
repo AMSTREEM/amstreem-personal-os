@@ -20,7 +20,7 @@ try {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const audit = await page.evaluate(async () => window.axe.run(document.querySelector('.atlas-gallery')));
   if (audit.violations.length) {
-    for (const violation of audit.violations) console.error(`axe ${violation.id}: ${violation.nodes.length} nodes — ${violation.help}`);
+    for (const violation of audit.violations) { console.error(`axe ${violation.id}: ${violation.nodes.length} nodes — ${violation.help}`); for (const node of violation.nodes) console.error(JSON.stringify({ target: node.target, html: node.html, failureSummary: node.failureSummary })); }
     throw new Error(`axe found ${audit.violations.length} accessibility violations`);
   }
   const preference = page.locator('#ag-motion-preference');
