@@ -71,6 +71,6 @@ export function RitualsPage({ embedded = false }: { embedded?: boolean }) {
         </div>;
       }) : <EmptyState title="Start with one habit." detail="Add a small action you want to repeat consistently." />}
     </section></Card>
-    <p className="rituals-footnote">Consistency is built through repetition, not perfect streaks. Your seven-day history makes patterns visible without turning missed days into failure.</p>
+    <p className="rituals-footnote">Consistency grows through repetition. Your seven-day history makes patterns visible without turning missed days into failure.</p>
   </Cascade>;
 }
