@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
+import { QuranBoundary } from './components/QuranBoundary';
 const V2Shell = lazy(() => import('./components/V2Shell').then(module => ({ default: module.V2Shell })));
 const DesignGallery = lazy(() => import('./design/DesignGallery').then(module => ({ default: module.DesignGallery })));
 const AuthPage = lazy(() => import('./components/AuthPage').then(module => ({ default: module.AuthPage })));
@@ -14,7 +15,6 @@ const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(mod
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
 const ValuesPage = lazy(() => import('./pages/ValuesPage').then(module => ({ default: module.ValuesPage })));
 const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
-const QuranBoundary = lazy(() => import('./components/QuranBoundary').then(module => ({ default: module.QuranBoundary })));
 const HabitsSelfControlView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.HabitsSelfControlView })));
 const LearningLibraryView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.LearningLibraryView })));
 const ReviewsInsightsView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.ReviewsInsightsView })));
