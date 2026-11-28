@@ -1,13 +1,6 @@
-export type MemoryClaim = {
-  id: string; user_id: string; entity_id: string | null; text: string;
-  state: 'confirmed'|'known'|'observed'|'suspected'|'recommended';
-  source: Record<string, unknown>; confidence: number | null;
-  valid_from: string; valid_to: string | null; recorded_at: string;
-  review_after: string | null; superseded_by: string | null;
-};
-export function getMemoryChanges(claims: MemoryClaim[], now = new Date()) {
+export function getMemoryChanges(claims, now = new Date()) {
   const floor = now.getTime() - 2 * 365.25 * 24 * 60 * 60 * 1000;
-  const dates = new Set<number>([now.getTime()]);
+  const dates = new Set([now.getTime()]);
   for (const claim of claims) {
     for (const raw of [claim.valid_from, claim.valid_to, claim.recorded_at]) {
       if (!raw) continue;
@@ -17,7 +10,7 @@ export function getMemoryChanges(claims: MemoryClaim[], now = new Date()) {
   }
   return [...dates].sort((a,b)=>a-b).map(value=>new Date(value).toISOString());
 }
-export function claimsAt(claims: MemoryClaim[], at: string) {
+export function claimsAt(claims, at) {
   const time = new Date(at).getTime();
   return claims.filter(claim =>
     new Date(claim.valid_from).getTime() <= time &&
@@ -25,7 +18,7 @@ export function claimsAt(claims: MemoryClaim[], at: string) {
     new Date(claim.recorded_at).getTime() <= time
   );
 }
-export function diffClaims(before: MemoryClaim[], after: MemoryClaim[]) {
+export function diffClaims(before, after) {
   const oldById = new Map(before.map(claim=>[claim.id,claim]));
   const newById = new Map(after.map(claim=>[claim.id,claim]));
   return {
@@ -33,8 +26,8 @@ export function diffClaims(before: MemoryClaim[], after: MemoryClaim[]) {
     removed: before.filter(claim=>!newById.has(claim.id)),
   };
 }
-export function buildDensityTicks(claims: MemoryClaim[], changes: string[]) {
-  const counts = new Map<string,number>();
+export function buildDensityTicks(claims, changes) {
+  const counts = new Map();
   for (const claim of claims) {
     for (const raw of [claim.valid_from,claim.valid_to,claim.recorded_at]) {
       if (!raw) continue;
