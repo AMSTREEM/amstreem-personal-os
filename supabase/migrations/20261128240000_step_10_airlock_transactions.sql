@@ -35,8 +35,15 @@ begin
   v_expected_before := coalesce(v_proposal.payload -> 'before','null'::jsonb);
   v_after := coalesce(v_proposal.payload -> 'after','null'::jsonb);
   if v_table is not null then
-    if v_table not in ('tasks','calendar_events','habits') or v_id is null then
-      raise exception 'Unsupported Airlock target';
+    if v_table not in ('tasks','calendar_events','habits') or v_id is null
+      or not (v_proposal.payload ? 'before') or not (v_proposal.payload ? 'after') then
+      raise exception 'Unsupported or incomplete Airlock target';
+    end if;
+    if v_expected_before <> 'null'::jsonb and v_expected_before ->> 'id' <> v_id then
+      raise exception 'Proposal before-state identifier does not match target';
+    end if;
+    if v_after <> 'null'::jsonb and v_after ->> 'id' <> v_id then
+      raise exception 'Proposal after-state identifier does not match target';
     end if;
     select data into v_workspace from public.personal_os_workspaces
       where user_id = v_user for update;
