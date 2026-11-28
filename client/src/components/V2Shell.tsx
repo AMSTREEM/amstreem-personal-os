@@ -4,7 +4,7 @@ import { OmniCommand } from './OmniCommand';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, ShieldCheck, Target, X } from 'lucide-react';
+import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, History, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, ShieldCheck, Target, X } from 'lucide-react';
 import './v2-shell.css';
 import { LensProvider } from '../kernel/lens';
 import '../kernel/lens.css';
@@ -21,7 +21,8 @@ const secondary: SpineItem[] = [
   { id: 'learning', label: 'Learning', to: '/v2/learning', icon: GraduationCap },
   { id: 'growth', label: 'Growth', to: '/v2/growth', icon: Activity },
   { id: 'values', label: 'Values', to: '/v2/values', icon: MoonStar },
-  { id: 'airlock', label: 'Airlock', to: '/v2/airlock', icon: ShieldCheck }
+  { id: 'airlock', label: 'Airlock', to: '/v2/airlock', icon: ShieldCheck },
+  { id: 'my-world', label: 'My World', to: '/v2/my-world', icon: History }
 ];
 const mobileDock = primary;
 
