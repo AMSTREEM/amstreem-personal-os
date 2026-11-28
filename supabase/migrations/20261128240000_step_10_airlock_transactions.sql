@@ -67,7 +67,7 @@ begin
     end if;
 
     update public.personal_os_workspaces
-      set data = jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true)
+      set data = jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true), version = version + 1
       where user_id = v_user;
   end if;
   v_undo := case when v_table is null then '{}'::jsonb else jsonb_build_object('table',v_table,'entity_id',v_id,'before',coalesce(v_before,'null'::jsonb),'after',v_after) end;
@@ -144,7 +144,7 @@ begin
       v_next := v_rows || jsonb_build_array(v_restore);
     end if;
     update public.personal_os_workspaces
-      set data=jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true)
+      set data=jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true), version=version+1
       where user_id=v_user;
   end if;
 
