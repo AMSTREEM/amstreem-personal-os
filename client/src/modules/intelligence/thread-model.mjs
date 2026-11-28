@@ -23,5 +23,5 @@ export function listContext(claims){
 export function makeDecisionClaim(decision,reviewDate){
  if(!decision.trim())throw new Error('A decision is required');
  if(!reviewDate || !Number.isFinite(Date.parse(reviewDate)))throw new Error('Choose a valid review date');
- return {text:decision.trim(),state:'confirmed',review_after:new Date(reviewDate+'T12:00:00').toISOString(),source:{kind:'decision_frame',verified_by:'user'}};
+ return {text:decision.trim(),state:'confirmed',review_after:new Date(reviewDate+'T23:59:00').toISOString(),source:{kind:'decision_frame',verified_by:'user'}};
 }
