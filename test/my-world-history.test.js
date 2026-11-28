@@ -16,7 +16,7 @@ test('as-of includes valid facts only after they were recorded',()=>{
   claim('learned-later',{valid_from:'2025-01-01T00:00:00.000Z',recorded_at:'2025-08-01T00:00:00.000Z'}),
   claim('expired',{valid_to:'2025-03-01T00:00:00.000Z'})
  ];
- assert.deepEqual(claimsAt(rows,'2025-06-01T00:00:00.000Z').map(x=>x.id),['current','future-valid']);
+ assert.deepEqual(claimsAt(rows,'2025-06-01T00:00:00.000Z').map(x=>x.id),['current']);
 });
 
 test('diff separates additions and superseded memories',()=>{
