@@ -7,7 +7,7 @@ export type GraphClaim={id:string;user_id:string;entity_id:string|null;text:stri
 type GraphState={entities:GraphEntity[];edges:GraphEdge[];claims:GraphClaim[];selectedEntityId:string|null;asOf:string|null;loading:boolean;error:string|null;
  setGraph:(data:{entities?:GraphEntity[];edges?:GraphEdge[];claims?:GraphClaim[]})=>void;
  setSelectedEntity:(id:string|null)=>void;setAsOf:(value:string|null)=>void;setLoading:(value:boolean)=>void;setError:(value:string|null)=>void;
- loadGraph:(client:SupabaseClient)=>Promise<void>;importLegacyConfirmedMemories:(client:SupabaseClient)=>Promise<number>;reset:()=>void};
+ loadGraph:(client:SupabaseClient)=>Promise<void>;importLegacyConfirmedMemories:(client:SupabaseClient)=>Promise<number>;confirmClaim:(client:SupabaseClient,claimId:string)=>Promise<boolean>;reset:()=>void};
 const initial={entities:[],edges:[],claims:[],selectedEntityId:null,asOf:null,loading:false,error:null};
 export const useGraphStore=create<GraphState>()((set,get)=>({
  ...initial,
