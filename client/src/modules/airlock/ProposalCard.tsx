@@ -24,8 +24,8 @@ export function ProposalCard({ proposal, onApprove, onReject }: {
   proposal: AirlockProposal; onApprove: () => void; onReject: () => void;
 }) {
   const reduced = useReducedMotion();
-  const before = proposal.diff.before ?? proposal.payload.before;
-  const after = proposal.diff.after ?? proposal.payload.after;
+  const before = proposal.diff.before ?? proposal.payload.before ?? { current: 'Current workspace state' };
+  const after = proposal.diff.after ?? proposal.payload.after ?? proposal.diff;
   const reason = String(proposal.payload.reason || proposal.payload.description || 'A proposed change is waiting for your review.');
   const state = proposal.payload.reason_state === 'suspected' ? 'suspected' : 'observed';
   return <motion.article className="airlock-proposal-card" layout initial={reduced?false:{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={reduced?{opacity:0}:{opacity:0,x:80,rotate:5,scale:.94}} transition={{duration:reduced?0:.22}}>
