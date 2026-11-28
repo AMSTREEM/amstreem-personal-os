@@ -25,6 +25,7 @@ export function IntelligencePage(){
  const [question,setQuestion]=useState('');
  const [decisionOpen,setDecisionOpen]=useState(false);
  const [decision,setDecision]=useState('');
+ const [selectedOption,setSelectedOption]=useState('Protect a daily focus block');
  const [reviewDate,setReviewDate]=useState(todayPlus30());
  const [error,setError]=useState('');
  const nodesQuery=useQuery({queryKey:['intelligence','thread'],staleTime:30000,queryFn:async()=>{
@@ -109,13 +110,13 @@ export function IntelligencePage(){
    <aside className="intelligence-decision-panel">
     <div className="intelligence-panel-title"><span><Target size={14}/> DECISION FRAME</span><span>OPTION MATRIX</span></div>
     <div className="intelligence-decision-intro"><h3>Make the trade-offs visible.</h3><p>Compare paths against the things that matter, then record what you choose.</p></div>
-    <div className="intelligence-matrix-wrap"><table className="intelligence-matrix"><thead><tr><th>CRITERIA</th><th>FOCUS BLOCK</th><th>FLEXIBLE</th><th>DEFER</th></tr></thead><tbody>
+    <div className="intelligence-matrix-wrap"><table className="intelligence-matrix"><thead><tr><th>CRITERIA</th><th><button type="button" aria-pressed={selectedOption==='Protect a daily focus block'} onClick={()=>setSelectedOption('Protect a daily focus block')}>FOCUS BLOCK</button></th><th><button type="button" aria-pressed={selectedOption==='Keep the plan flexible'} onClick={()=>setSelectedOption('Keep the plan flexible')}>FLEXIBLE</button></th><th><button type="button" aria-pressed={selectedOption==='Defer new commitments'} onClick={()=>setSelectedOption('Defer new commitments')}>DEFER</button></th></tr></thead><tbody>
      <tr><th>Protects focus</th><td><Ink state="observed">High</Ink></td><td><Ink state="known">Medium</Ink></td><td><Ink state="known">High</Ink></td></tr>
      <tr><th>Flexibility</th><td><Ink state="known">Medium</Ink></td><td><Ink state="observed">High</Ink></td><td><Ink state="known">High</Ink></td></tr>
      <tr><th>Setup effort</th><td><Ink state="known">Low</Ink></td><td><Ink state="known">Low</Ink></td><td><Ink state="recommended">Lowest</Ink></td></tr>
     </tbody></table></div>
     <div className="intelligence-decision-legend"><span><i className="is-confirmed"/> Confirmed</span><span><i className="is-known"/> Known</span><span><i className="is-observed"/> Observed</span><span><i className="is-recommended"/> Recommended</span></div>
-    <button type="button" className="intelligence-record-open" onClick={()=>setDecisionOpen(true)}><ShieldCheck size={15}/> Record decision</button>
+    <button type="button" className="intelligence-record-open" onClick={()=>{setDecision(selectedOption);setDecisionOpen(true);}}><ShieldCheck size={15}/> Record decision</button>
     <p className="intelligence-decision-footnote">Recording writes a user-confirmed decision to My World with its review date.</p>
    </aside>
   </div>
