@@ -4,6 +4,7 @@ import { getAtlasMotionPreference } from './theme';
 export const atlasMotion = {
   spring: {
     snap: { type: 'spring', stiffness: 520, damping: 38 },
+    snappy: { type: 'spring', stiffness: 520, damping: 38 },
     soft: { type: 'spring', stiffness: 260, damping: 30 },
     slow: { type: 'spring', stiffness: 120, damping: 24 }
   },
