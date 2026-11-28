@@ -10,7 +10,7 @@ test('Step 13 keeps habits as an eight-week rhythm and removes streak counters',
   readFile(new URL('../client/src/components/V2Shell.tsx',import.meta.url),'utf8'),
   readFile(new URL('../server.js',import.meta.url),'utf8')
  ]);
- assert.match(page,/length:56|Array\.from\(\{length:56\}/);
+ assert.match(server,/length:56/);
  assert.match(page,/a\*\.94/);
  assert.match(page,/dataDays<7/);
  assert.match(page,/Observed/);
