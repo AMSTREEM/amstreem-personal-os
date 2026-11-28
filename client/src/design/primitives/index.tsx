@@ -7,7 +7,7 @@ import * as SwitchPrimitive from '@radix-ui/react-switch';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { motion, useReducedMotion } from 'motion/react';
-import { useLensAutoTarget, useLensTarget } from '../../kernel/lens';
+import { extractLensText, useLensAutoTarget } from '../../kernel/lens';
 
 export function Surface({children,className='',...props}:React.HTMLAttributes<HTMLDivElement>){return <div className={`am-surface ${className}`} {...props}>{children}</div>}
 export function Hairline({className=''}:{className?:string}){return <div aria-hidden="true" className={`am-hairline ${className}`}/>}
@@ -36,4 +36,4 @@ export function HoldButton({onApprove,label='Hold to approve',holdMs=600}:{onApp
 export function ThreadLine({active=false}:{active?:boolean}){const reduce=useReducedMotion();return <svg className="am-thread" viewBox="0 0 240 34" role="img" aria-label="Connected thread"><path d="M4 17 C58 17 54 4 120 17 S182 30 236 17" fill="none" stroke="var(--am-accent-500)" strokeWidth="1.5" strokeDasharray={active?'none':'4 5'}><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="1.8s" repeatCount={reduce?'0':'indefinite'}/></path></svg>}
 export function Orb({pulse=true}:{pulse?:boolean}){const reduce=useReducedMotion();return <motion.span className="am-orb" animate={pulse&&!reduce?{scale:[1,1.08,1],opacity:[.8,1,.8]}:{scale:1,opacity:1}} transition={{duration:2,repeat: pulse&&!reduce?Infinity:0}} role="img" aria-label="System status"/>}
 export type ZoomMode='dot'|'capsule'|'card'|'detail';
-export function ZoomCard({mode='card',title='A focused intention',description='A meaningful next step',progress=.62,lensId}:{mode?:ZoomMode;title?:string;description?:string;progress?:number;lensId?:string|number}){const lensTarget=useLensAutoTarget(lensId,title+' '+description);return <Surface {...lensTarget} className={`am-zoom am-zoom--${mode}`}>{mode==='dot'?<Orb pulse={false}/>:<><strong>{title}</strong>{mode!=='capsule'&&<p>{description}</p>}{mode==='detail'&&<div className="am-progress"><span style={{width:`${Math.round(progress*100)}%`}}/></div>}</>}</Surface>}
+export function ZoomCard({mode='card',title='A focused intention',description='A meaningful next step',progress=.62,lensId}:{mode?:ZoomMode;title?:string;description?:string;progress?:number;lensId?:string|number}){return <Surface lensId={lensId} className={`am-zoom am-zoom--${mode}`}>{mode==='dot'?<Orb pulse={false}/>:<><strong>{title}</strong>{mode!=='capsule'&&<p>{description}</p>}{mode==='detail'&&<div className="am-progress"><span style={{width:`${Math.round(progress*100)}%`}}/></div>}</>}</Surface>}
