@@ -61,7 +61,7 @@ create table if not exists public.claims (
   check (valid_to is null or valid_to > valid_from),
   unique (user_id,id),
   unique (user_id,source_table,source_id),
-  foreign key (user_id,entity_id) references public.entities(user_id,id) on delete set null,
+  foreign key (user_id,entity_id) references public.entities(user_id,id) on delete set null (entity_id),
   foreign key (user_id,superseded_by) references public.claims(user_id,id) deferrable initially deferred
 );
 create index if not exists claims_user_entity_valid_idx on public.claims(user_id, entity_id, valid_from desc);
@@ -83,7 +83,7 @@ create table if not exists public.proposals (
   version bigint not null default 1 check (version > 0),
   migration_batch_id uuid,
   unique (user_id,id),
-  foreign key (user_id,reason_claim_id) references public.claims(user_id,id) on delete set null
+  foreign key (user_id,reason_claim_id) references public.claims(user_id,id) on delete set null (reason_claim_id)
 );
 create index if not exists proposals_user_status_created_idx on public.proposals(user_id,status,created_at desc);
 
@@ -96,7 +96,7 @@ create table if not exists public.ledger (
   actor text not null check (actor in ('user','system','import')),
   created_at timestamptz not null default now(),
   migration_batch_id uuid,
-  foreign key (user_id,proposal_id) references public.proposals(user_id,id) on delete set null
+  foreign key (user_id,proposal_id) references public.proposals(user_id,id) on delete set null (proposal_id)
 );
 create index if not exists ledger_user_created_idx on public.ledger(user_id,created_at desc);
 create index if not exists ledger_user_proposal_idx on public.ledger(user_id,proposal_id);

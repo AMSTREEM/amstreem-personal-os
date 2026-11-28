@@ -4,14 +4,30 @@
 
 begin;
 create temporary table step4_backfill_counts as
+with history_memory as (
+  select h.user_id, h.created_at as snapshot_at, 'notes'::text as source_table,
+    n.value->>'id' as source_id,
+    coalesce(nullif(n.value->>'title',''),nullif(n.value->>'content',''),nullif(n.value->>'body','')) as claim_text
+  from public.personal_os_workspace_history h
+  cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'notes','[]'::jsonb)) n(value)
+  union all
+  select h.user_id,h.created_at,'reviews',r.value->>'id',
+    case when jsonb_typeof(f.value)='string' then f.value #>> '{}' else a.value #>> '{}' end
+  from public.personal_os_workspace_history h
+  cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'reviews','[]'::jsonb)) r(value)
+  cross join lateral jsonb_each(r.value) f(key,value)
+  cross join lateral jsonb_array_elements(
+    case when jsonb_typeof(f.value)='array' then f.value
+         when jsonb_typeof(f.value)='string' then jsonb_build_array(f.value)
+         else '[]'::jsonb end
+  ) a(value)
+  where f.key in ('intention','wins','challenges','lessons','next_focus')
+)
 select 'entities_v eligible' as source, count(*)::bigint as row_count from public.entities_v
 union all
-select 'notes eligible for known claims', count(*)::bigint
-from public.personal_os_workspaces w
-cross join lateral jsonb_array_elements(coalesce(w.data->'tables'->'notes','[]'::jsonb)) n
-where nullif(coalesce(n->>'title',n->>'content',n->>'body'), '') is not null
+select 'historical memory claim versions', count(*)::bigint from history_memory where nullif(btrim(claim_text),'') is not null
 union all
-select 'legacy approvals eligible', 0::bigint; -- no approval source exists in the inspected schema.
+select 'legacy approvals eligible', 0::bigint; -- inspected schema has no legacy approval table.
 select source, row_count from step4_backfill_counts order by source;
 
 \if :dry_run
@@ -22,17 +38,44 @@ select source, row_count from step4_backfill_counts order by source;
   from public.entities_v
   on conflict (user_id,source_table,source_id) do nothing;
 
-  insert into public.claims(user_id,entity_id,text,state,source,valid_from,recorded_at,source_table,source_id,migration_batch_id)
-  select e.user_id,e.id,
-    left(coalesce(nullif(n.value->>'title',''),nullif(n.value->>'content',''),nullif(n.value->>'body','')),4000),
-    'known',
-    jsonb_build_object('kind','legacy_note','table','notes','id',n.value->>'id'),
-    coalesce(nullif(n.value->>'created_at','')::timestamptz,now()),
-    now(),'notes',n.value->>'id', :'batch_id'::uuid
-  from public.personal_os_workspaces w
-  cross join lateral jsonb_array_elements(coalesce(w.data->'tables'->'notes','[]'::jsonb)) n(value)
-  join public.entities e on e.user_id=w.user_id and e.source_table='notes' and e.source_id=n.value->>'id'
-  where nullif(coalesce(n.value->>'title',n.value->>'content',n.value->>'body'), '') is not null
+  with history_memory as (
+    select h.user_id,h.created_at as snapshot_at,'notes'::text as source_table,
+      n.value->>'id' as source_id,
+      coalesce(nullif(n.value->>'title',''),nullif(n.value->>'content',''),nullif(n.value->>'body','')) as claim_text,
+      coalesce(nullif(n.value->>'created_at','')::timestamptz,h.created_at) as original_at
+    from public.personal_os_workspace_history h
+    cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'notes','[]'::jsonb)) n(value)
+    union all
+    select h.user_id,h.created_at,'reviews',r.value->>'id',
+      case when jsonb_typeof(f.value)='string' then f.value #>> '{}' else a.value #>> '{}' end,
+      coalesce(nullif(r.value->>'created_at','')::timestamptz,h.created_at)
+    from public.personal_os_workspace_history h
+    cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'reviews','[]'::jsonb)) r(value)
+    cross join lateral jsonb_each(r.value) f(key,value)
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(f.value)='array' then f.value
+           when jsonb_typeof(f.value)='string' then jsonb_build_array(f.value)
+           else '[]'::jsonb end
+    ) a(value)
+    where f.key in ('intention','wins','challenges','lessons','next_focus')
+  ), versions as (
+    select user_id,source_table,source_id,claim_text,min(snapshot_at) as first_seen,min(original_at) as original_at
+    from history_memory where nullif(btrim(claim_text),'') is not null and source_id is not null
+    group by user_id,source_table,source_id,claim_text
+  ), sequenced as (
+    select v.*,
+      md5(v.user_id::text||':'||v.source_table||':'||v.source_id||':'||v.claim_text)::uuid as claim_id,
+      lead(md5(v.user_id::text||':'||v.source_table||':'||v.source_id||':'||v.claim_text)::uuid)
+        over(partition by v.user_id,v.source_table,v.source_id order by v.first_seen,v.claim_text) as next_claim_id,
+      lead(v.first_seen) over(partition by v.user_id,v.source_table,v.source_id order by v.first_seen,v.claim_text) as next_seen
+    from versions v
+  )
+  insert into public.claims(id,user_id,entity_id,text,state,source,valid_from,valid_to,superseded_by,recorded_at,source_table,source_id,migration_batch_id)
+  select s.claim_id,s.user_id,e.id,left(s.claim_text,4000),'known',
+    jsonb_build_object('kind','legacy_memory','table',s.source_table,'id',s.source_id,'history_backfill',true),
+    s.original_at,s.next_seen,s.next_claim_id,now(),s.source_table,s.source_id||':'||substr(s.claim_id::text,1,8),:'batch_id'::uuid
+  from sequenced s
+  left join public.entities e on e.user_id=s.user_id and e.source_table=s.source_table and e.source_id=s.source_id
   on conflict (user_id,source_table,source_id) do nothing;
 
   -- Existing relationships are imported only where both endpoints are present.
