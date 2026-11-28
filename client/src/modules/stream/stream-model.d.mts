@@ -1,0 +1,11 @@
+export const DAY_START: number;
+export const DAY_END: number;
+export const SLOT_MINUTES: number;
+export function clamp(value: number, min: number, max: number): number;
+export function overlaps(startA: number, minutesA: number, startB: number, minutesB: number): boolean;
+export function minuteOf(stamp: string): number;
+export function toLocalStamp(date: string, minute: number): string;
+export function buildCapacityProfile(args: { capacityMinutes: number; commitments: Array<{start: string; minutes: number}>; dayStart?: number; dayEnd?: number; step?: number }): Array<{minute: number; width: number; blocked: boolean}>;
+export function findPlanConflicts<T extends {id: string; start: string; minutes: number}>(items: T[], start: number, minutes: number, excludeId?: string | null): T[];
+export function isOverCapacity(items: Array<{id: string; minutes: number}>, capacityMinutes: number, extraMinutes?: number, excludeId?: string | null): boolean;
+export function slotForCoordinate(clientX: number, rect: {left: number; width: number}, dayStart?: number, dayEnd?: number, step?: number): number;
