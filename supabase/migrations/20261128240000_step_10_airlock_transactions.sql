@@ -4,7 +4,7 @@
 create or replace function public.apply_airlock_proposal(p_proposal_id uuid)
 returns public.ledger
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $$
 declare
@@ -87,7 +87,7 @@ $$;
 create or replace function public.undo_airlock_entry(p_ledger_id uuid)
 returns public.ledger
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $$
 declare
