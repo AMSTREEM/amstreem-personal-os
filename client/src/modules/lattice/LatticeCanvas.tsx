@@ -5,7 +5,7 @@ import {
   type Connection, type Edge, type EdgeProps, type Node, type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowDownRight, CircleDot, Crosshair, Focus, Link2, Maximize2, Plus, Sparkles } from 'lucide-react';
+import { CircleDot, Crosshair, Link2, Maximize2, Sparkles } from 'lucide-react';
 import { useGraphStore, type GraphEntity, type GraphEdge } from '../../kernel/graph.store';
 import { supabase } from '../../lib/supabase';
 import { LATTICE_CROSSFADE_MS, LATTICE_RENDER_MARGIN, LATTICE_ZOOM, levelForZoom, type SemanticZoomLevel } from './zoom';
@@ -122,7 +122,6 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   const [flowEdges,setFlowEdges,onEdgesChange]=useEdgesState<LatticeEdge>([]);
   const [zoom,setZoom]=useState(1);
   const [activeEntity,setActiveEntity]=useState<GraphEntity|null>(null);
-  const dragNode=useRef<string|null>(null);
   const nodeLookup=useMemo(()=>new Map(entities.map(entity=>[entity.id,entity])),[entities]);
   useEffect(()=>{
     const next=positionNodes(entities,edges);
@@ -141,9 +140,8 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   const currentLevel=levelForZoom(zoom);
   useEffect(()=>{setNodes(current=>current.map(node=>node.data.level===currentLevel?node:{...node,data:{...node.data,level:currentLevel}}));},[currentLevel,setNodes]);
   const connect=useCallback((connection:Connection)=>{if(connection.source&&connection.target)onLink(connection.source,connection.target);},[onLink]);
-  const onNodeDragStart=useCallback((_event:React.MouseEvent,node:LatticeNode)=>{dragNode.current=node.id;},[]);
-  const onNodeDragStop=useCallback((event:React.MouseEvent,node:LatticeNode)=>{
-    dragNode.current=null;
+  const onNodeDragStart=useCallback((_event:MouseEvent|TouchEvent,_node:LatticeNode)=>{},[]);
+  const onNodeDragStop=useCallback((event:MouseEvent|TouchEvent,node:LatticeNode)=>{
     const target=document.querySelector('.lattice-life-ring')?.getBoundingClientRect();
     if(target&&event.clientX>=target.left&&event.clientX<=target.right&&event.clientY>=target.top&&event.clientY<=target.bottom&&entityKind(node.data.entity)==='task') {
       const area=prompt('Mark this as intrinsic to which Life Ring area? Rest, Relationships, Recreation, Faith or Health');
