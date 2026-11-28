@@ -1,7 +1,6 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { calculateHabitStreak } = require('./atlas-streaks');
 
 const PROJECTION_MODULES = new Set(['actions', 'goals', 'habits', 'learning', 'growth', 'calendar', 'residence']);
 
@@ -94,25 +93,6 @@ function isQuietNow(settings, clock) {
   const start = toMinutes(quiet.start);
   const end = toMinutes(quiet.end);
   return start < end ? now >= start && now < end : now >= start || now < end;
-}
-
-function habitDateSets(workspace, events, localDate) {
-  const byHabit = new Map();
-  const apply = (id, day, checked) => {
-    if (!id || typeof day !== 'string' || day > localDate) return;
-    const key = String(id);
-    const dates = byHabit.get(key) || new Set();
-    if (checked) dates.add(day);
-    else dates.delete(day);
-    byHabit.set(key, dates);
-  };
-  for (const log of rowsFor(workspace.data, 'habit_logs')) apply(log.habit_id, log.log_date, true);
-  for (const event of (events || []).slice().reverse()) {
-    const day = event.payload?.logDate || event.local_date;
-    if (event.type === 'habit.checked') apply(event.entity_id, day, true);
-    if (event.type === 'habit.unchecked') apply(event.entity_id, day, false);
-  }
-  return byHabit;
 }
 
 function makeAdminClient(supabaseUrl, serviceKey) {
@@ -387,40 +367,6 @@ function startAtlasScheduler({ supabaseUrl, serviceKey, appEnv, intervalMs = 60_
     return { generated: true, goalChecks: goals.length, learningPathChecks: paths.length, tomorrowEvents: tomorrowEvents.length };
   }
 
-  async function streakRisk(workspace, settings, timezone, localDate) {
-    const enabled = jsonSetting(settings, 'streaks_enabled_modules', ['habits']);
-    if (!Array.isArray(enabled) || !enabled.includes('habits') || !notificationsEnabled(settings, 'habits')) return { skipped: 'preferences' };
-    const habits = rowsFor(workspace.data, 'habits').filter(habit => habit.active !== 0 && habit.active !== false);
-    const events = await admin.request(
-      'activity_events?select=type,entity_id,local_date,payload,occurred_at&user_id=eq.' + encodeURIComponent(workspace.user_id) +
-      '&module=eq.habits&local_date=gte.' + addDays(localDate, -14) + '&local_date=lte.' + localDate +
-      '&order=occurred_at.desc&limit=1000'
-    );
-    const byHabit = habitDateSets(workspace, events, localDate);
-    const weekStart = mondayWeekStart(localDate);
-    let created = 0;
-    for (const habit of habits) {
-      const dates = byHabit.get(String(habit.id)) || new Set();
-      if (dates.has(localDate)) continue;
-      const streak = calculateHabitStreak(dates, localDate);
-      if (streak <= 0) continue;
-      let missedBeforeToday = 0;
-      for (let day = weekStart; day < localDate; day = addDays(day, 1)) {
-        if (!dates.has(day)) missedBeforeToday += 1;
-      }
-      if (missedBeforeToday < 1) continue;
-      const inserted = await insertNotification(
-        workspace.user_id, settings, timezone, localDate, 'habits',
-        'A habit streak may need attention',
-        'One recovery day has already been used this week for “' + String(habit.title || 'this habit') + '”. A check-in today keeps the streak from breaking.',
-        'streak-risk:' + localDate + ':' + String(habit.id),
-        { habitId: String(habit.id), streak, weekStart }
-      );
-      if (inserted) created += 1;
-    }
-    return { created };
-  }
-
   async function dispatchNotifications(workspacesByUser) {
     const queued = await admin.request('atlas_notifications?select=id,user_id,category,local_date,scheduled_at,dedupe_key&channel=eq.in_app&status=eq.queued&scheduled_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=scheduled_at.asc&limit=200');
     let delivered = 0;
@@ -489,9 +435,6 @@ function startAtlasScheduler({ supabaseUrl, serviceKey, appEnv, intervalMs = 60_
     if (clock.weekday === 'Sun' && clock.hour >= 18) {
       const weekStart = mondayWeekStart(localDate);
       await runJob('review.weekly', userId + ':' + weekStart, userId, () => buildWeeklyReview(workspace, settings, timezone, weekStart));
-    }
-    if (clock.hour >= 20) {
-      await runJob('streak.risk', userId + ':' + localDate, userId, () => streakRisk(workspace, settings, timezone, localDate));
     }
   }
 
