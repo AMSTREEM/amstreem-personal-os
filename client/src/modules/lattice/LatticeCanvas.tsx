@@ -209,6 +209,8 @@ export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
     const {data:{user}}=await supabase.auth.getUser();if(!user)return;
     const entity=useGraphStore.getState().entities.find(item=>item.id===entityId);
     if(!entity){setLinkError('This item is no longer available. Refresh the Lattice and try again.');return;}
+    const {error:materializeError}=await (supabase as any).from('entities').upsert({id:entity.id,user_id:user.id,kind:entity.kind,title:entity.title,body:entity.body,source_table:entity.source_table,source_id:entity.source_id},{onConflict:'user_id,source_table,source_id',ignoreDuplicates:true});
+    if(materializeError){setLinkError(materializeError.message);return;}
     const {error}=await (supabase as any).from('entities').update({body:{...entity.body,intrinsic:true,life_area:area}}).eq('id',entityId).eq('user_id',user.id);
     if(error){setLinkError(error.message);return;}
     await loadGraph(supabase);
