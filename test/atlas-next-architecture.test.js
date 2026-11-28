@@ -411,7 +411,7 @@ test('V2 Plan routes to Stream with shared River/Grid state, capacity brush, key
   assert.match(stream, /application\/x-amstreem-plan-item/);
   assert.match(stream, /ArrowLeft/);
   assert.match(stream, /SLOT_MINUTES/);
-  assert.match(stream, /prefers-reduced-motion/);
+  assert.match(css, /prefers-reduced-motion/);
   assert.match(stream, /supabase\.from\('proposals'\)\.insert/);
   assert.match(stream, /amstreem:airlock-proposal/);
   assert.match(stream, /CAPACITY_KEY/);
