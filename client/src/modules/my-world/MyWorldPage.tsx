@@ -69,7 +69,7 @@ export function MyWorldPage() {
           const successor=claim.superseded_by?successorById.get(claim.superseded_by):undefined;
           return <motion.article key={claim.id} layout initial={reduced?false:{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={reduced?undefined:{opacity:0,y:-6}} transition={{duration:reduced?0:.16}} className={'memory-card'+(stale?' memory-card--patina':'')+(removed?' memory-card--removed':'')}>
             <div className="memory-card__head"><span className="memory-card__kind">{sourceLabel(claim.source)}</span><span className="memory-card__date">{formatDate(claim.valid_from)}</span></div>
-            <div className="memory-card__body"><Ink state={claim.state} source={sourceLabel(claim.source)} recordedAt={claim.recorded_at} confidence={claim.confidence}>{claim.text}</Ink></div>
+            <div className="memory-card__body"><Ink state={claim.state} source={sourceLabel(claim.source)} recordedAt={claim.recorded_at} confidence={claim.confidence??undefined}>{claim.text}</Ink></div>
             {successor&&<div className="memory-card__successor"><span className="memory-card__thread"/>Replaced by <strong>{successor.text}</strong></div>}
             {removed&&<span className="memory-card__diff-label">REPLACED / REMOVED</span>}
             {diffMode&&!removed&&<span className="memory-card__diff-label memory-card__diff-label--added">ADDED</span>}
