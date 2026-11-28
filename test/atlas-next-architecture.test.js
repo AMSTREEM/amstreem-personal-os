@@ -396,3 +396,15 @@ test('V2 Today routes to the Gravity Well and keeps the legacy Today page intact
   assert.match(gravity, /slice\(0, 7\)/);
   assert.match(legacy, /export function TodayPage/);
 });
+
+
+test('V2 Plan routes to Stream with synchronized Stream/Grid data and Airlock resolution', () => {
+  const app = read('client/src/App.tsx');
+  const stream = read('client/src/pages/StreamPage.tsx');
+  assert.match(app, /path="plan" element={<StreamPage \/>}/);
+  assert.match(stream, /view==='stream'/);
+  assert.match(stream, /view==='grid'/);
+  assert.match(stream, /amstreem:airlock-proposal/);
+  assert.match(stream, /ArrowLeft/);
+  assert.match(stream, /STEP=15/);
+});
