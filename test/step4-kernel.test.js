@@ -36,7 +36,7 @@ test('backfill is dry-run by default, prints counts and is batch-rollbackable',(
  assert.match(backfill,/\\set dry_run true/);
  assert.match(backfill,/DRY RUN ONLY/);
  assert.match(backfill,/entities_v eligible/);
- assert.match(backfill,/on conflict \(user_id,source_table,source_id\) do nothing/i);
+ assert.match(backfill,/on conflict\s*\(user_id,source_table,source_id\) do nothing/i);
  assert.match(fs.readFileSync(path.join(__dirname,'..','supabase/scripts/step4-rollback.sql'),'utf8'),/migration_batch_id/);
 });
 test('Qur’an and faith records are excluded from graph projection',()=>{
