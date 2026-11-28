@@ -77,7 +77,7 @@ export function SettingsPage() {
   const [notificationQuietHours, setNotificationQuietHours] = useState({ start: '22:00', end: '08:00' });
   const [soundFeedback, setSoundFeedback] = useState(() => { try { return localStorage.getItem('atlas-sound-feedback') === 'on'; } catch { return false; } });
   const [highContrast, setHighContrast] = useState(() => { try { return localStorage.getItem('atlas-high-contrast') === 'on'; } catch { return false; } });
-  const [motionPreference, setMotionPreference] = useState<AtlasMotionPreference>(() => { try { const value = localStorage.getItem('atlas-motion-preference'); return value === 'reduced' || value === 'full' ? value : 'system'; } catch { return 'system'; } });
+  const [motionPreference, setMotionPreference] = useState<AtlasMotionPreference>(() => { try { const value = localStorage.getItem('atlas-motion-preference'); return value === 'reduced' || value === 'full' || value === 'off' ? value : 'system'; } catch { return 'system'; } });
   useEffect(() => { applyAtlasContrast(highContrast); }, [highContrast]);
   useEffect(() => { applyAtlasMotionPreference(motionPreference); }, [motionPreference]);
   const [message, setMessage] = useState('');
