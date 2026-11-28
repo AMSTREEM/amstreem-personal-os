@@ -45,7 +45,10 @@ export function MyWorldPage() {
       const {error}=await (supabase as any).rpc('confirm_claim',{p_claim_id:claim.id});
       if(error)throw error;
     }
-    const {error}=await (supabase as any).from('claims').update({review_after:new Date(Date.now()+90*DAY).toISOString()}).eq('id',claim.id);
+    const {data:prior,error:readError}=await (supabase as any).from('claims').select('superseded_by').eq('id',claim.id).single();
+    if(readError)throw readError;
+    const targetId=prior?.superseded_by||claim.id;
+    const {error}=await (supabase as any).from('claims').update({review_after:new Date(Date.now()+90*DAY).toISOString()}).eq('id',targetId);
     if(error)throw error;
   },onSuccess:()=>{void queryClient.invalidateQueries({queryKey:['my-world','history']});}});
   const move=(next:number)=>setIndex(Math.max(0,Math.min(changes.length-1,next)));
