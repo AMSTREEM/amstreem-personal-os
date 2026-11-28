@@ -22,7 +22,7 @@ export function IntelligencePage(){
  const reduced=useReducedMotion();
  const [selectedId,setSelectedId]=useState<string|null>(null);
  const [newRoot,setNewRoot]=useState(false);
- const [question,setQuestion]=useState('');
+ const [question,setQuestion]=useState(()=>new URLSearchParams(window.location.search).get('why')||'');
  const [decisionOpen,setDecisionOpen]=useState(false);
  const [decision,setDecision]=useState('');
  const [selectedOption,setSelectedOption]=useState('Protect a daily focus block');
