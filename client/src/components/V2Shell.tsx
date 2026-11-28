@@ -111,7 +111,7 @@ export function V2Shell() {
   }, []);
   const sheetStart = useRef<number|null>(null);
   const reduced = useReducedMotion();
-  const current = useMemo(() => [...primary,...availableSecondary].find(item => item.to === location.pathname) || primary[0], [location.pathname]);
+  const current = useMemo(() => [...primary,...availableSecondary].find(item => item.to === location.pathname) || primary[0], [location.pathname, availableSecondary]);
   const snapTo = (value: 18|50|92) => { setSnap(value); setContextOpen(value !== 18); };
   const onSheetStart = (event: React.PointerEvent<HTMLDivElement>) => { sheetStart.current = event.clientY; };
   const onSheetEnd = (event: React.PointerEvent<HTMLDivElement>) => {
