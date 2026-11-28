@@ -39,21 +39,21 @@ const notificationCategoryOptions = [
 ];
 const themes = [
   { group: 'System', items: [
-    { id: 'system', name: 'System', note: 'Follow your device appearance', colors: ['#0A0E13','#F6F4EF','#22D3EE','#EAF0F6'] }
+    { id: 'system', name: 'System', note: 'Follow your device appearance', colors: ['var(--am-palette-0a0e13)','var(--am-palette-f6f4ef)','var(--am-palette-22d3ee)','var(--am-palette-eaf0f6)'] }
   ]},
   { group: 'Dark', items: [
-    { id: 'shadowed-alchemist', name: 'Shadowed Alchemist', note: 'Mysterious balanced', colors: ['#0A0E13','#10161D','#22D3EE','#EAF0F6'] },
-    { id: 'nocturnal-amethyst', name: 'Nocturnal Amethyst', note: 'Mysterious all-purple', colors: ['#050408','#0C0914','#C084FC','#EAE6F5'] },
-    { id: 'abyssal-trench', name: 'Abyssal Trench', note: 'Mysterious all-blue', colors: ['#03060C','#080E1A','#38BDF8','#E2E8F0'] },
-    { id: 'whispering-woods', name: 'Whispering Woods', note: 'Mysterious all-green', colors: ['#030806','#08120E','#6EE7B7','#E2F1EC'] },
-    { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Dark red and rose', colors: ['#080304','#120709','#FB7185','#F5E6E8'] }
+    { id: 'shadowed-alchemist', name: 'Shadowed Alchemist', note: 'Mysterious balanced', colors: ['var(--am-palette-0a0e13)','var(--am-palette-10161d)','var(--am-palette-22d3ee)','var(--am-palette-eaf0f6)'] },
+    { id: 'nocturnal-amethyst', name: 'Nocturnal Amethyst', note: 'Mysterious all-purple', colors: ['var(--am-palette-050408)','var(--am-palette-0c0914)','var(--am-palette-c084fc)','var(--am-palette-eae6f5)'] },
+    { id: 'abyssal-trench', name: 'Abyssal Trench', note: 'Mysterious all-blue', colors: ['var(--am-palette-03060c)','var(--am-palette-080e1a)','var(--am-palette-38bdf8)','var(--am-palette-e2e8f0)'] },
+    { id: 'whispering-woods', name: 'Whispering Woods', note: 'Mysterious all-green', colors: ['var(--am-palette-030806)','var(--am-palette-08120e)','var(--am-palette-6ee7b7)','var(--am-palette-e2f1ec)'] },
+    { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Dark red and rose', colors: ['var(--am-palette-080304)','var(--am-palette-120709)','var(--am-palette-fb7185)','var(--am-palette-f5e6e8)'] }
   ]},
   { group: 'Light', items: [
-    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['#F5F6F3','#FFFFFF','#527A62','#202720'] },
-    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['#F6F0E7','#FFFCF7','#9A7046','#30271F'] },
-    { id: 'light-sage', name: 'Sage', note: 'Soft green', colors: ['#EFF4EF','#FBFEFB','#43836B','#203128'] },
-    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['#F4F1F8','#FFFDFF','#8062A6','#2B2535'] },
-    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['#EFF5F9','#FFFFFF','#477DA5','#202D39'] }
+    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['var(--am-palette-f5f6f3)','var(--am-palette-fff)FFF','var(--am-palette-527a62)','var(--am-palette-202720)'] },
+    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['var(--am-palette-f6f0e7)','var(--am-palette-fff)CF7','var(--am-palette-9a7046)','var(--am-palette-30271f)'] },
+    { id: 'light-sage', name: 'Sage', note: 'Soft green', colors: ['var(--am-palette-eff4ef)','var(--am-palette-fbfefb)','var(--am-palette-43836b)','var(--am-palette-203128)'] },
+    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['var(--am-palette-f4f1f8)','var(--am-palette-fff)DFF','var(--am-palette-8062a6)','var(--am-palette-2b2535)'] },
+    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['var(--am-palette-eff5f9)','var(--am-palette-fff)FFF','var(--am-palette-477da5)','var(--am-palette-202d39)'] }
   ]}
 ];
 export function SettingsPage() {
