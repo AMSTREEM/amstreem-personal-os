@@ -32,22 +32,23 @@ export function StreamPage(){
   const month=monthFor(date);
   const tasks=useQuery({queryKey:['tasks'],queryFn:()=>api<Task[]>('/tasks')});
   const calendar=useQuery({queryKey:['calendar',month],queryFn:()=>api<CalendarData>('/calendar?month='+month)});
-  const openTasks=(tasks.data||[]).filter(task=>!task.done);
   const dayEvents=(calendar.data?.events||[]).filter(event=>event.start_at.slice(0,10)===date);
-  const baseItems:PlanItem[]=useMemo(()=>dayEvents.map(event=>({id:'event-'+event.id,title:event.title,start:event.start_at.slice(0,16),minutes:event.end_at?Math.max(15,minutesOf(event.end_at)-minutesOf(event.start_at)):60,kind:'commitment',projectId:event.project_id})),[dayEvents]);
+  const baseItems:PlanItem[]=useMemo(()=>dayEvents.map(event=>({id:'event-'+event.id,title:event.title,start:event.start_at.slice(0,16),minutes:event.end_at?Math.max(15,minutesOf(event.end_at)-minutesOf(event.start_at)):60,kind:'commitment',projectId:event.project_id,taskId:Number(event.description?.match(/\\[plan-task:(\\d+)\\]/)?.[1])||undefined})),[dayEvents]);
   const placedEventIds=new Set(placements.filter(item=>item.id.startsWith('event-')).map(item=>item.id));
   const items=useMemo(()=>[...baseItems.filter(item=>!placedEventIds.has(item.id)),...placements].sort((a,b)=>a.start.localeCompare(b.start)),[baseItems,placements]);
+  const scheduledTaskIds=new Set(items.map(item=>item.taskId).filter((id):id is number=>typeof id==='number'));
+  const openTasks=(tasks.data||[]).filter(task=>!task.done&&!scheduledTaskIds.has(task.id));
   const totalMinutes=items.reduce((sum,item)=>sum+item.minutes,0);
   const availableMinutes=Math.max(0,capacity-dayEvents.reduce((sum,event)=>sum+(event.end_at?Math.max(15,minutesOf(event.end_at)-minutesOf(event.start_at)):60),0));
   const overCapacity=totalMinutes>capacity;
   const createEvent=useMutation({
-    mutationFn:({task,start,minutes}:{task:Task;start:number;minutes:number})=>api<CalendarEvent>('/calendar/events',json('POST',{title:task.title,description:'Planned task · '+minutes+' min',start_at:toLocalStamp(date,start),end_at:toLocalStamp(date,start+minutes),project_id:task.project_id||null})),
+    mutationFn:({task,start,minutes}:{task:Task;start:number;minutes:number})=>api<CalendarEvent>('/calendar/events',json('POST',{title:task.title,description:'[plan-task:'+task.id+'] Planned task · '+minutes+' min',start_at:toLocalStamp(date,start),end_at:toLocalStamp(date,start+minutes),project_id:task.project_id||null})),
     onMutate:({task,start,minutes})=>{setSavingId(task.id);setPlacements(rows=>[...rows,{id:'draft-'+task.id,title:task.title,start:toLocalStamp(date,start),minutes,kind:'task',taskId:task.id,projectId:task.project_id}]);},
     onSuccess:(event,variables)=>{setPlacements(rows=>rows.map(item=>item.id==='draft-'+variables.task.id?{...item,id:'event-'+event.id,kind:'commitment'}:item));void client.invalidateQueries({queryKey:['calendar',month]});},
     onError:(_error,variables)=>setPlacements(rows=>rows.filter(item=>item.id!=='draft-'+variables.task.id)),
     onSettled:()=>setSavingId(null)
   });
-  const commitNudge=({item,start}:{item:PlanItem;start:number})=>{setPlacements(rows=>rows.map(row=>row.id===item.id?{...row,start:toLocalStamp(date,start)}:row));};
+  const commitNudge=({item,start}:{item:PlanItem;start:number})=>{setPlacements(rows=>rows.some(row=>row.id===item.id)?rows.map(row=>row.id===item.id?{...row,start:toLocalStamp(date,start)}:row):[...rows,{...item,start:toLocalStamp(date,start)}]);};
   const minuteAt=(element:HTMLDivElement,clientX:number)=>{const rect=element.getBoundingClientRect();const fraction=clamp((clientX-rect.left)/rect.width,0,1);return clamp(Math.round((DAY_START+fraction*(DAY_END-DAY_START))/STEP)*STEP,DAY_START,DAY_END-STEP);};
   const proposed=(task:Task,start:number)=>{const minutes=Math.max(15,task.focus_minutes||60);const collisions=items.filter(item=>overlaps(start,minutes,minutesOf(item.start),item.minutes));return {minutes,collisions,overload:collisions.length>0||totalMinutes+minutes>capacity};};
   const onDrop=(event:React.DragEvent<HTMLDivElement>)=>{event.preventDefault();const id=Number(event.dataTransfer.getData('text/task-id'))||dragging;const task=openTasks.find(item=>item.id===id);const start=minuteAt(event.currentTarget,event.clientX);setHoverMinute(null);setDragging(null);if(!task)return;const result=proposed(task,start);if(result.overload){setPendingConflict({task,start,minutes:result.minutes,conflicts:result.collisions});return;}createEvent.mutate({task,start,minutes:result.minutes});};
