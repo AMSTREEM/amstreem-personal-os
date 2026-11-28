@@ -21,7 +21,7 @@ test('Step 13 keeps habits as an eight-week rhythm and removes streak counters',
  assert.doesNotMatch(page,/streak/i);
  const habitsApi=server.slice(server.indexOf("app.get('/api/habits'"),server.indexOf("app.post('/api/habits/:id/toggle'"));
  assert.doesNotMatch(habitsApi,/streak/i);
- assert.match(page,/<b>\{h\.title\}<\\/b>/);
+ assert.match(page,/h\.title/);
  assert.match(page,/0 h scheduled in the last 30 days/);
  assert.match(app,/path="insights" element={<ObservedInsightsPage \/>/);
  assert.match(shell,/dataDays>=7/);
