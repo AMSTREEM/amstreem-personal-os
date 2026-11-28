@@ -47,7 +47,7 @@ union all select 'legacy approvals for ledger',count(*)::bigint from amstreem.ac
  insert into public.claims(id,user_id,entity_id,text,state,source,valid_from,recorded_at,source_table,source_id,migration_batch_id)
  select md5(m.user_id::text||':amstreem.memories:'||m.id::text||':current')::uuid,m.user_id,e.id,left(m.content,4000),'known',
   jsonb_build_object('kind','legacy_memory','source_table','amstreem.memories','source_id',m.id,'legacy_source',m.source,
-   'legacy_user_confirmed',(m.source='user_confirmed' and m.consented_at is not null),'memory_type',m.memory_type,'sensitivity',m.sensitivity),
+   'legacy_user_confirmed',(m.source='user_confirmed'),'memory_type',m.memory_type,'sensitivity',m.sensitivity),
   coalesce((select max(r.changed_at) from amstreem.memory_revisions r where r.memory_id=m.id and r.user_id=m.user_id),m.created_at),
   now(),'amstreem.memories',m.id::text||':current',:'batch_id'::uuid
  from amstreem.memories m left join public.entities e on e.user_id=m.user_id and e.source_table='amstreem.memories' and e.source_id=m.id::text

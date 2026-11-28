@@ -72,3 +72,11 @@ test('legacy ledger backfill is idempotent by user and source key',()=>{
  assert.match(migration,/unique index.*ledger_user_source_key_uidx/i);
  assert.match(backfill,/on conflict\(user_id,source_key\) do nothing/i);
 });
+
+test('ledger backfill conflict target is supported by a non-partial unique index',()=>{
+ const migration=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128215000_step4_ledger_source_key_conflict.sql'),'utf8');
+ const backfill=fs.readFileSync(path.join(__dirname,'..','supabase/scripts/step4-backfill.sql'),'utf8');
+ assert.match(migration,/create unique index.*ledger_user_source_key_uidx on public\.ledger\(user_id,source_key\)/i);
+ assert.doesNotMatch(migration,/where source_key is not null/i);
+ assert.match(backfill,/on conflict\(user_id,source_key\) do nothing/i);
+});
