@@ -75,7 +75,7 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
     }
   };
 
-  return <section className="privacy-settings">\n    <AppearanceSettings/>
+  return <section className="privacy-settings">\n    <AppearanceSettings userId={userId}/>
     <div className="privacy-intro">
       <span className="kicker"><ShieldCheck size={12}/> CONTROL YOUR SPACE</span>
       <h2>Your data. <em>Your decision.</em></h2>
