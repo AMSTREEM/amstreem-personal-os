@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { OmniCommand } from './OmniCommand';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, Target, X } from 'lucide-react';
 import './v2-shell.css';
@@ -61,6 +62,12 @@ export function V2Shell() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [orbState, setOrbState] = useState<'idle'|'thinking'|'proposal'>('idle');
   const [orbCount, setOrbCount] = useState(0);
+  const [omniPreview, setOmniPreview] = useState<{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null>(null);
+  const [airlockProposal, setAirlockProposal] = useState<{verb:string;scope:string|null}|null>(null);
+  const handleOmniPreview = useCallback((value:{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null) => {
+    setOmniPreview(value);
+    if (value) { setContextOpen(true); setSnap(50); }
+  }, []);
   useEffect(() => {
     const onOrbState = (event: Event) => {
       const detail = (event as CustomEvent<{state?: 'idle'|'thinking'|'proposal'; count?: number}>).detail;
@@ -68,8 +75,18 @@ export function V2Shell() {
       setOrbState(detail.state!);
       setOrbCount(detail.state === 'proposal' ? Math.max(0, Math.floor(detail.count || 0)) : 0);
     };
+    const onProposal = (event: Event) => {
+      const detail = (event as CustomEvent<{verb?:string;scope?:string|null}>).detail;
+      if (!detail?.verb) return;
+      setAirlockProposal({verb:detail.verb,scope:detail.scope ?? null});
+      setOrbState('proposal');
+      setOrbCount(count => count + 1);
+      setContextOpen(true);
+      setSnap(50);
+    };
     window.addEventListener('amstreem:orb-state', onOrbState);
-    return () => window.removeEventListener('amstreem:orb-state', onOrbState);
+    window.addEventListener('amstreem:airlock-proposal', onProposal);
+    return () => { window.removeEventListener('amstreem:orb-state', onOrbState); window.removeEventListener('amstreem:airlock-proposal', onProposal); };
   }, []);
   const sheetStart = useRef<number|null>(null);
   const reduced = useReducedMotion();
@@ -102,7 +119,7 @@ export function V2Shell() {
     <div className="v2-workspace">
       <header className="v2-topbar">
         <div className="v2-topbar__title"><span className="v2-eyebrow">AMSTREEM / WORKSPACE</span><h1>{current.label}</h1></div>
-        <div className="v2-omni" role="search"><span className="v2-omni__spark">✳</span><span>Go somewhere, do something, or ask…</span><kbd>⌘ K</kbd></div>
+        <OmniCommand onPreview={handleOmniPreview}/>
         <div className="v2-topbar__actions"><span className="v2-scope">Scope: <b>Portfolio</b></span><button type="button" className="v2-icon-button" aria-label="Open context panel" aria-expanded={contextOpen} onClick={() => snapTo(contextOpen?18:50)}><PanelRight size={18}/></button></div>
       </header>
 
@@ -112,7 +129,7 @@ export function V2Shell() {
         </main>
         <AnimatePresence initial={false}>
           {contextOpen && <motion.aside className="v2-context v2-context--desktop" aria-label="Context panel" initial={{width:0,opacity:0}} animate={{width:360,opacity:1}} exit={{width:0,opacity:0}} transition={{duration:.22,ease:[.16,1,.3,1]}}>
-            <ContextContents label={current.label}/>
+            <ContextContents label={current.label} preview={omniPreview} proposal={airlockProposal}/>
           </motion.aside>}
         </AnimatePresence>
       </div>
@@ -133,10 +150,12 @@ export function V2Shell() {
   </div>;
 }
 
-function ContextContents({label}:{label:string}) {
+function ContextContents({label,preview,proposal}:{label:string;preview?:{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null;proposal?:{verb:string;scope:string|null}|null}) {
   return <div className="v2-context__inner">
     <div className="v2-context__head"><div><span className="v2-eyebrow">CONTEXT</span><h2>In focus</h2></div><button type="button" className="v2-icon-button" aria-label="Context help"><CircleHelp size={17}/></button></div>
     <div className="v2-context__card"><span className="v2-context__overline">CURRENT MODULE</span><strong>{label}</strong><p>Your workspace context will appear here as you select items and move through your work.</p></div>
+    {preview && <div className="v2-context__card v2-context__preview" aria-live="polite"><span className="v2-context__overline">{preview.mode.toUpperCase()} / LIVE PREVIEW</span><strong>{preview.title}</strong><p>{preview.detail}</p>{preview.query && <small>{preview.query}</small>}{preview.destructive && <b className="v2-context__proposal-note">Will create an Airlock proposal — nothing executes here.</b>}</div>}
+    {proposal && <div className="v2-context__card v2-context__proposal" aria-live="polite"><span className="v2-context__overline">AIRLOCK / PENDING PROPOSAL</span><strong>{proposal.verb}</strong><p>Held for review. No change has been made to your workspace.</p></div>}
     <div className="v2-context__section"><span className="v2-eyebrow">EPISTEMIC INK</span><div className="v2-context__ink"><span className="is-observed">▤ Observed</span><span className="is-suspected">? Suspected</span><span className="is-recommended">› Recommended</span></div></div>
     <div className="v2-context__section"><span className="v2-eyebrow">LINEAGE</span><div className="v2-context__lineage"><i/><span>Choose an item to reveal its connections.</span></div></div>
   </div>;
