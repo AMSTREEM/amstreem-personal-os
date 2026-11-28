@@ -6,7 +6,8 @@ test('Intelligence route, mock Edge Function, context states and decision record
   readFile(new URL('../client/src/App.tsx',import.meta.url),'utf8'),
   readFile(new URL('../client/src/modules/intelligence/IntelligencePage.tsx',import.meta.url),'utf8'),
   readFile(new URL('../supabase/functions/intelligence-mock/index.ts',import.meta.url),'utf8'),
-  readFile(new URL('../supabase/migrations/20261128260000_step_12_intelligence_threads.sql',import.meta.url),'utf8'),\n  readFile(new URL('../client/src/modules/intelligence/thread-model.mjs',import.meta.url),'utf8')
+  readFile(new URL('../supabase/migrations/20261128260000_step_12_intelligence_threads.sql',import.meta.url),'utf8'),
+  readFile(new URL('../client/src/modules/intelligence/thread-model.mjs',import.meta.url),'utf8')
  ]);
  assert.match(app,/path="intelligence" element={<IntelligencePage \/>/);
  assert.match(page,/functions\.invoke\('intelligence-mock'/);
