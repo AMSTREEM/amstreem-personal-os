@@ -52,7 +52,7 @@ export function IntelligencePage(){
   if(insertUser)throw insertUser;
   const {error:insertAssistant}=await (supabase as any).from('intelligence_thread_nodes').insert({id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}});
   if(insertAssistant)throw insertAssistant;
-  return {next,assistantId};
+  return {assistantId};
  },onSuccess:async(result)=>{setQuestion('');setSelectedId(result.assistantId);setNewRoot(false);setError('');await queryClient.invalidateQueries({queryKey:['intelligence','thread']});},onError:(e)=>setError(e instanceof Error?e.message:'Could not send question.')});
  const record=useMutation({mutationFn:async()=>{
   const claim=makeDecisionClaim(decision,reviewDate);
