@@ -141,10 +141,13 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <div className="life-error" role="alert">{error}</div>}
       {loading ? <div className="life-empty"><LoaderCircle size={18} /> Bringing your plans together…</div> : visibleItems.length ? (
-        <LatticeCanvas items={visibleItems} onLink={linkItem}/><div className="life-list">{visibleItems.sort((a,b) => {
+        <>
+        <LatticeCanvas items={visibleItems} onLink={linkItem}/>
+        <div className="life-list">{visibleItems.sort((a,b) => {
           const order: Record<Kind, number> = { goal: 0, project: 1, task: 2 };
           return order[a.kind] - order[b.kind] || (a.status === 'completed' ? 1 : -1);
         }).map(renderItem)}</div>
+        </>
       ) : (
         <div className="life-empty"><div className="life-empty-icon"><Flag size={20} /></div><h3>{filter === 'all' ? 'Start with something that matters.' : `No ${filter}s yet.`}</h3><p>A goal gives you direction. A project gives it shape. A task gives you a next step. They can connect as your plans become clearer.</p><button onClick={() => openForm(filter === 'all' ? 'goal' : filter)}><Plus size={15} /> Create your first {filter === 'all' ? 'goal' : filter}</button></div>
       )}
