@@ -30,7 +30,7 @@
 .airlock-empty strong{color:var(--am-tx-0);font:600 14px var(--am-font-ui)}
 .airlock-empty p{font-size:11px;margin:0}
 .airlock-ledger__viewport{height:440px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.airlock-ledger-row{min-height:92px;border-bottom:1px solid var(--am-line-1);padding:12px 3px;display:grid;gap:7px;align-content:start}
+ .airlock-ledger-row{height:92px;box-sizing:border-box;overflow:hidden;border-bottom:1px solid var(--am-line-1);padding:12px 3px;display:grid;gap:7px;align-content:start}
 .airlock-ledger-row__meta{display:flex;justify-content:space-between;gap:12px}
 .airlock-ledger-row__meta strong{font:600 11px var(--am-font-mono);text-transform:capitalize;color:var(--am-accent-300)}
 .airlock-ledger-row time{font:9px var(--am-font-mono);color:var(--am-tx-2)}
