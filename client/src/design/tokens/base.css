@@ -1,0 +1,37 @@
+/* Amstreem §2.1–2.3 — Aurum foundation tokens. All new UI consumes these variables. */
+:root {
+  --am-bg-0: #07090C;
+  --am-bg-1: #0B0F14;
+  --am-bg-2: #10161D;
+  --am-bg-3: #161E27;
+  --am-line-1: rgb(255 255 255 / 6%);
+  --am-line-2: rgb(255 255 255 / 10%);
+  --am-tx-0: #E8EDF2;
+  --am-tx-1: #A7B2BF;
+  --am-tx-2: #7D8896;
+  --am-accent-500: #D6BD83;
+  --am-accent-300: #E8D8AE;
+  --am-accent-700: #9C8650;
+  --am-accent-glow: rgb(214 189 131 / 18%);
+  --am-observed: #8FB4D9;
+  --am-suspected: #B79CE0;
+  --am-recommended: #7FD1B0;
+  --am-danger: #E5736B;
+  --am-warn: #E0B15C;
+  --am-font-ui: Geist, Inter, var(--atlas-font-ui, system-ui), sans-serif;
+  --am-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --am-font-size-11: 11px; --am-font-size-12: 12px; --am-font-size-13: 13px;
+  --am-font-size-14: 14px; --am-font-size-16: 16px; --am-font-size-20: 20px;
+  --am-font-size-28: 28px; --am-font-size-40: 40px;
+  --am-leading-body: 1.45; --am-leading-display: 1.15;
+  --am-space-1: 4px; --am-space-2: 8px; --am-space-3: 12px; --am-space-4: 16px;
+  --am-space-5: 20px; --am-space-6: 24px; --am-space-7: 28px; --am-space-8: 32px;
+  --am-radius-chip: 6px; --am-radius-card: 10px; --am-radius-panel: 14px; --am-radius-pill: 999px;
+  --am-focus: 0 0 0 2px var(--am-bg-0), 0 0 0 4px var(--am-accent-500);
+}
+.atlas-primitives, .atlas-gallery { font-family: var(--am-font-ui); font-size: var(--am-font-size-13); line-height: var(--am-leading-body); color: var(--am-tx-0); }
+.atlas-primitives *, .atlas-gallery * { box-sizing: border-box; }
+.atlas-primitives :focus-visible, .atlas-gallery :focus-visible { outline: none; box-shadow: var(--am-focus); }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-primitives *, .atlas-gallery * { scroll-behavior: auto !important; animation-duration: 120ms !important; animation-iteration-count: 1 !important; transition-duration: 120ms !important; }
+}
