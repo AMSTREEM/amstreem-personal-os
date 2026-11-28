@@ -371,7 +371,7 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.doesNotMatch(values, /QuranMushafReader|openMushaf/);
   assert.match(quran, /QuranMushafReader/);
   assert.match(quran, /autoOpen/);
-  assert.ok(app.includes('path="/quran" element={<QuranPage />}'));
+  assert.match(app, /path="\\/quran" element={<QuranBoundary><QuranPage \/><\\/QuranBoundary>}/);
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /data-module="quran"/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
