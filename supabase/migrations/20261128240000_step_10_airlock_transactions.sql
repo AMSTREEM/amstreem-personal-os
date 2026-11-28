@@ -70,7 +70,7 @@ begin
       set data = jsonb_set(v_workspace,'{tables}',jsonb_set(v_tables,array[v_table],v_next,true),true)
       where user_id = v_user;
   end if;
-  v_undo := jsonb_build_object('table',v_table,'entity_id',v_id,'before',coalesce(v_before,'null'::jsonb),'after',v_after);
+  v_undo := case when v_table is null then '{}'::jsonb else jsonb_build_object('table',v_table,'entity_id',v_id,'before',coalesce(v_before,'null'::jsonb),'after',v_after) end;
 
   insert into public.ledger(user_id,proposal_id,result,undo_payload,actor,source_key)
   values(v_user,v_proposal.id,
