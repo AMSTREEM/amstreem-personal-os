@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, CheckCircle2, Clock3, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { HoldButton } from '../design/primitives';
 
 type Task = { id: string; title: string; status: 'active' | 'completed' | 'archived' };
 type Action = {
@@ -103,6 +104,20 @@ export default function ActionCenter({ userId }: { userId: string }) {
     else { setMessage('Action cancelled. Your task was left unchanged.'); await load(); }
   };
 
+  const prepareUndo = async (action: Action) => {
+    if (!supabase || busy || action.status !== 'completed') return;
+    setBusy(true);
+    const inverse = action.action_type === 'complete_task' ? 'reopen_task' : 'complete_task';
+    const { error } = await supabase.from('action_log').insert({
+      user_id: userId, action_type: inverse, target_id: action.target_id, target_title: action.target_title,
+      explanation: 'Undo of action ' + action.id + ': restore the task to its previous status.',
+      status: 'awaiting_approval', permission_mode: 'ask'
+    });
+    if (error) setMessage('Could not prepare the undo. The task was not changed.');
+    else { setMessage('Undo prepared. Hold to approve it in the queue.'); await load(); }
+    setBusy(false);
+  };
+
   const changeMode = async (next: Mode) => {
     if (!supabase) return;
     setBusy(true);
@@ -137,7 +152,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
       <p className="action-footnote">This first release only supports changes to tasks inside your Amstreem account. It does not send messages, make purchases, or access external services.</p>
     </div>
     <div className="action-section-heading"><div><span className="kicker">WAITING FOR YOU</span><h3>Approval queue</h3></div><span>{pending.length} PENDING</span></div>
-    {loading ? <div className="action-empty">Loading your action history…</div> : pending.length ? <div className="action-list">{pending.map(action => <article className="action-row" key={action.id}><div className="action-row-icon"><Clock3 size={16}/></div><div className="action-row-copy"><strong>{action.action_type === 'complete_task' ? 'Complete task' : 'Reopen task'} · {action.target_title}</strong><p>{action.explanation}</p><span>REQUESTED · {formatDate(action.created_at)}</span></div><div className="action-row-buttons"><button disabled={busy} onClick={() => void approve(action)}><Check size={13}/> Approve & run</button><button disabled={busy} onClick={() => void cancel(action)} aria-label="Cancel action"><X size={14}/></button></div></article>)}</div> : <div className="action-empty">No actions are waiting for approval.</div>}
+    {loading ? <div className="action-empty">Loading your action history…</div> : pending.length ? <div className="action-list">{pending.map(action => <article className="action-row" key={action.id}><div className="action-row-icon"><Clock3 size={16}/></div><div className="action-row-copy"><strong>{action.action_type === 'complete_task' ? 'Complete task' : 'Reopen task'} · {action.target_title}</strong><p>{action.explanation}</p><span>REQUESTED · {formatDate(action.created_at)}</span></div><div className="action-row-buttons"><HoldButton disabled={busy} onApprove={() => void approve(action)} label="Hold to approve & run"/><button disabled={busy} onClick={() => void cancel(action)} aria-label="Cancel action"><X size={14}/></button></div></article>)}</div> : <div className="action-empty">No actions are waiting for approval.</div>}
     <div className="action-section-heading"><div><span className="kicker">A TRANSPARENT RECORD</span><h3>Action history</h3></div><span>{history.length} RECENT</span></div>
     {history.length ? <div className="action-list">{history.map(action => <article className="action-row" key={action.id}><div className="action-row-icon">{action.status === 'completed' ? <CheckCircle2 size={16}/> : action.status === 'failed' ? <X size={16}/> : <Clock3 size={16}/>}</div><div className="action-row-copy"><strong>{action.action_type === 'complete_task' ? 'Complete task' : 'Reopen task'} · {action.target_title}</strong><p>{action.status.replace(/_/g,' ')}{action.failure_message ? ' · ' + action.failure_message : ''}</p><span>{formatDate(action.created_at)}{action.completed_at ? ' · COMPLETED ' + formatDate(action.completed_at) : ''}</span></div><span className={'action-status status-' + action.status}>{action.status.replace(/_/g,' ')}</span></article>)}</div> : <div className="action-empty">Completed and cancelled actions will appear here.</div>}
     {message && <p className="action-message" role="status">{message}</p>}
