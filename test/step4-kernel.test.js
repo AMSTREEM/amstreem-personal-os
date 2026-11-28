@@ -48,3 +48,12 @@ test('staging integration SQL covers service-role guard, as-of boundaries and cr
  assert.match(sql,/set local role service_role/); assert.match(sql,/AI must not confirm/);
  assert.match(sql,/claims_as_of/); assert.match(sql,/cross-user row visible/); assert.match(sql,/rollback/i);
 });
+
+test('graph projection includes the existing relational memory and life-item sources',()=>{
+ const view=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128212000_step4_existing_source_views.sql'),'utf8');
+ for(const source of ['amstreem.memories','amstreem.life_items','amstreem.habits','amstreem.time_blocks','amstreem.routine_templates']) assert.ok(view.includes(source),source);
+});
+test('Zustand graph store loads owner-scoped view, edges and as-of claims through Supabase',()=>{
+ const store=fs.readFileSync(path.join(__dirname,'..','client/src/kernel/graph.store.ts'),'utf8');
+ assert.match(store,/create<GraphState>/); assert.match(store,/from\('entities_v'\)/); assert.match(store,/from\('edges'\)/); assert.match(store,/rpc\('claims_as_of'/);
+});
