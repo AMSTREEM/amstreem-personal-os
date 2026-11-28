@@ -13,6 +13,7 @@ const TodayPage = lazy(() => import('./pages/TodayPage').then(module => ({ defau
 const GravityWellPage = lazy(() => import('./pages/GravityWellPage').then(module => ({ default: module.GravityWellPage })));
 const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ default: module.GoalsPage })));
 const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
+const StreamPage = lazy(() => import('./pages/StreamPage').then(module => ({ default: module.StreamPage })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
 const ValuesPage = lazy(() => import('./pages/ValuesPage').then(module => ({ default: module.ValuesPage })));
 const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
@@ -64,7 +65,7 @@ export function App() {
         <Route path="today" element={<GravityWellPage />} />
         <Route path="lattice" element={<LatticeCanvas />} />
         <Route path="intelligence" element={<ReviewsInsightsView />} />
-        <Route path="plan" element={<FocusWorkspace />} />
+        <Route path="plan" element={<StreamPage />} />
         <Route path="habits" element={<HabitsSelfControlView />} />
         <Route path="learning" element={<LearningLibraryView />} />
         <Route path="growth" element={<ReviewsInsightsView />} />
