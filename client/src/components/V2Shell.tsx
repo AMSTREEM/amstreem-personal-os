@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Settings2, Target, X } from 'lucide-react';
+import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, Target, X } from 'lucide-react';
 import './v2-shell.css';
 
 type SpineItem = { id: string; label: string; to: string; icon: React.ComponentType<{size?:number;strokeWidth?:number}>; hint?: string };
@@ -40,7 +40,7 @@ function SpineLink({ item, active, expanded, onNavigate }: { item: SpineItem; ac
   };
   return <NavLink to={item.to} end onClick={onNavigate} onPointerMove={handleMove} onPointerLeave={() => setMagnet({x:0,y:0,scale:1})}
     className={({isActive}) => 'v2-spine__link' + (active || isActive ? ' is-active' : '')} aria-label={item.label} title={!expanded ? item.label : undefined}>
-    {active && <motion.span layoutId="spine-thread" className="v2-spine__thread" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+    {active && <motion.span layoutId="spine-thread" initial={{scaleY:1.6}} animate={{scaleY:1}} className="v2-spine__thread" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
     <motion.span className="v2-spine__icon" animate={magnet} transition={{ type:'spring', stiffness:420, damping:34 }}><Icon size={20} strokeWidth={1.5}/></motion.span>
     <span className="v2-spine__label">{item.label}</span>
     {item.hint && <span className="v2-spine__hint">{item.hint}</span>}
@@ -56,6 +56,7 @@ function NativeTransition({ children, fallbackKey }: { children: React.ReactNode
 export function V2Shell() {
   const location = useLocation();
   const [contextOpen, setContextOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [snap, setSnap] = useState<18|50|92>(18);
   const [moreOpen, setMoreOpen] = useState(false);
   const [orbState, setOrbState] = useState<'idle'|'thinking'|'proposal'>('idle');
@@ -75,8 +76,9 @@ export function V2Shell() {
   const navigateMore = () => setMoreOpen(false);
   const threadItems = [...primary,...secondary];
   return <div className="v2-shell" data-motion={reduced ? 'reduced' : 'full'}>
-    <aside className="v2-spine" aria-label="Primary navigation">
+    <aside className={`v2-spine${pinned ? " is-pinned" : ""}`} aria-label="Primary navigation">
       <Link to="/v2/today" className="v2-brand" aria-label="Amstreem home"><span className="v2-brand__mark">a</span><span className="v2-brand__word">AMSTREEM<small>PERSONAL OS</small></span></Link>
+      <button type="button" className="v2-spine__pin" aria-label={pinned ? "Unpin navigation" : "Pin navigation open"} aria-pressed={pinned} onClick={() => setPinned(value => !value)}><Pin size={14}/></button>
       <div className="v2-spine__section-label">WORKSPACE</div>
       <nav className="v2-spine__nav">{primary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
       <div className="v2-spine__section-label v2-spine__section-label--secondary">YOUR WORLD</div>
