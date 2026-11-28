@@ -1952,7 +1952,7 @@ app.post('/api/onboarding', validateRequest(onboardingSchema), (q,s)=>{
 });
 app.patch('/api/settings',(q,s)=>{
  const allowed=['daily_target','display_name','username','north_star','timezone','religion','faith_tradition','leaderboard_name','leaderboard_public','theme','features','life_areas','widgets','sidebar_collapsed','hifz_page','hifz_bookmark','murajaah_page','murajaah_bookmark','communication_style','xp_enabled_modules','streaks_enabled_modules','notifications_enabled','notification_categories','notification_quiet_hours'];
- const themes=['system','shadowed-alchemist','nocturnal-amethyst','abyssal-trench','whispering-woods','crimson-velvet','light-porcelain','light-sandstone','light-sage','light-lavender','light-sky'];
+ const themes=['auto','aurum','ember','abyss','verdant','rose-dusk','parchment','porcelain','sage-paper','blush-linen','mist-lavender','system','shadowed-alchemist','nocturnal-amethyst','abyssal-trench','whispering-woods','crimson-velvet','light-porcelain','light-sandstone','light-sage','light-lavender','light-sky'];
  const features=['calendar','deen','faith','selfcontrol','learning','tasks','focus','library','goals','rankings','rituals','values'];
  const lifeAreas=['health','education','career','finance','faith','personal','relationships','lifestyle'];
  if(q.body.communication_style!==undefined&&!['adaptive','jarvis','companion','advisor'].includes(q.body.communication_style))return s.status(400).json({error:'Choose a valid communication style.'});

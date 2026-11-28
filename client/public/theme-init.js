@@ -1,30 +1,10 @@
+/* Legacy-compatible bootstrap entry point. The canonical inline bootstrap is in index.html. */
 (function () {
   try {
-    var preference = localStorage.getItem('atlas_theme') || 'shadowed-alchemist';
-    var theme = preference === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light-porcelain' : 'shadowed-alchemist') : preference;
-    var dark = ['shadowed-alchemist', 'nocturnal-amethyst', 'abyssal-trench', 'whispering-woods', 'crimson-velvet'];
-    var backgrounds = {
-      'shadowed-alchemist': '#0A0E13',
-      'nocturnal-amethyst': '#050408',
-      'abyssal-trench': '#03060C',
-      'whispering-woods': '#030806',
-      'crimson-velvet': '#080304',
-      'light-porcelain': '#F6F4EF',
-      'light-sandstone': '#F6F0E7',
-      'light-sage': '#EFF4EF',
-      'light-lavender': '#F4F1F8',
-      'light-sky': '#EFF5F9'
-    };
-    if (theme && backgrounds[theme]) {
-      var root = document.documentElement;
-      root.setAttribute('data-theme', theme);
-      root.setAttribute('data-theme-preference', preference || theme);
-      root.setAttribute('data-contrast', localStorage.getItem('atlas-high-contrast') === 'on' ? 'high' : 'normal');
-      var motion = localStorage.getItem('atlas-motion-preference');
-      root.setAttribute('data-motion', motion === 'reduced' || motion === 'full' ? motion : 'system');
-      root.style.colorScheme = dark.indexOf(theme) >= 0 ? 'dark' : 'light';
-      document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.setAttribute('content', backgrounds[theme]); });
-      root.style.backgroundColor = backgrounds[theme];
-    }
-  } catch (_) {}
+    var stored = localStorage.getItem('amstreem.theme') || localStorage.getItem('atlas_theme');
+    var aliases = { system: matchMedia('(prefers-color-scheme: light)').matches ? 'parchment' : 'aurum', 'shadowed-alchemist':'aurum', 'nocturnal-amethyst':'ember', 'abyssal-trench':'abyss', 'whispering-woods':'verdant', 'crimson-velvet':'rose-dusk', 'light-sandstone':'parchment', 'light-porcelain':'porcelain', 'light-sage':'sage-paper', 'light-lavender':'mist-lavender', 'light-sky':'porcelain' };
+    var theme = aliases[stored] || stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'parchment' : 'aurum');
+    var valid = ['aurum','ember','abyss','verdant','rose-dusk','parchment','porcelain','sage-paper','blush-linen','mist-lavender'];
+    document.documentElement.dataset.theme = valid.indexOf(theme) >= 0 ? theme : 'aurum';
+  } catch (_) { document.documentElement.dataset.theme = 'aurum'; }
 })();

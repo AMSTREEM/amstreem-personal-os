@@ -1,0 +1,10 @@
+/* sage-paper — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="sage-paper"] {
+  color-scheme: light;
+  --am-bg-0: #E6EBE3; --am-bg-1: #F2F5EF; --am-bg-2: #FDFEFB; --am-bg-3: #DCE3D8;
+  --am-tx-0: #17201A; --am-tx-1: #46564B; --am-tx-2: #5A6B5F;
+  --am-accent-500: #3F6B3A; --am-accent-300: #6E9A68; --am-accent-700: #2A4C27;
+  --am-observed: #2F6A9E; --am-suspected: #6B4BB5; --am-recommended: #0E7C86; --am-danger: #B8433B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

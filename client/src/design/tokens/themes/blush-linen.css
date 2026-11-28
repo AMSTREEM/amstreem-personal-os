@@ -1,0 +1,10 @@
+/* blush-linen — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="blush-linen"] {
+  color-scheme: light;
+  --am-bg-0: #F1E6E6; --am-bg-1: #F9F1F0; --am-bg-2: #FFFFFF; --am-bg-3: #EBDDDC;
+  --am-tx-0: #261A1D; --am-tx-1: #5A4549; --am-tx-2: #6B5559;
+  --am-accent-500: #A33D62; --am-accent-300: #C4688A; --am-accent-700: #7A2A47;
+  --am-observed: #2F6A9E; --am-suspected: #5B5BC2; --am-recommended: #1E7F5E; --am-danger: #B3402A;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

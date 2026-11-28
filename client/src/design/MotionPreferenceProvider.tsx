@@ -12,6 +12,6 @@ export function AtlasMotionProvider({ children }: { children: ReactNode }) {
     window.addEventListener('atlas:motion-preference-change', update);
     return () => window.removeEventListener('atlas:motion-preference-change', update);
   }, []);
-  const reducedMotion = preference === 'system' ? 'user' : preference === 'reduced' ? 'always' : 'never';
+  const reducedMotion = preference === 'system' ? 'user' : preference === 'reduced' || preference === 'off' ? 'always' : 'never';
   return <MotionConfig reducedMotion={reducedMotion}>{children}</MotionConfig>;
 }

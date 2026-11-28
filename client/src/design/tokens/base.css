@@ -1,4 +1,14 @@
-/* Amstreem §2.1–2.3 — Aurum foundation tokens. Keep literal colours here. */
+/* Amstreem §2.1–2.5 foundation tokens. Theme colour literals live only in themes/*.css. */
+@import './themes/aurum.css';
+@import './themes/ember.css';
+@import './themes/abyss.css';
+@import './themes/verdant.css';
+@import './themes/rose-dusk.css';
+@import './themes/parchment.css';
+@import './themes/porcelain.css';
+@import './themes/sage-paper.css';
+@import './themes/blush-linen.css';
+@import './themes/mist-lavender.css';
 :root {
   color-scheme: dark;
   --am-bg-0: #07090C; --am-bg-1: #0B0F14; --am-bg-2: #10161D; --am-bg-3: #161E27;
@@ -327,3 +337,13 @@
     scroll-behavior: auto !important; animation-duration: 120ms !important; animation-iteration-count: 1 !important; transition-duration: 120ms !important;
   }
 }
+
+/* §2.5 circular View Transition reveal */
+:root { view-transition-name: root; }
+@supports (view-transition-name: root) {
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: am-theme-reveal 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes am-theme-reveal { from { clip-path: circle(0 at var(--theme-reveal-x, 50vw) var(--theme-reveal-y, 50vh)); } to { clip-path: circle(150vmax at var(--theme-reveal-x, 50vw) var(--theme-reveal-y, 50vh)); } }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation-duration: 1ms; } }
+:root[data-motion="reduced"] ::view-transition-new(root), :root[data-motion="off"] ::view-transition-new(root) { animation-duration: 1ms; }

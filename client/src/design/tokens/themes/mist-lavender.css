@@ -1,0 +1,10 @@
+/* mist-lavender — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="mist-lavender"] {
+  color-scheme: light;
+  --am-bg-0: #E8E6F1; --am-bg-1: #F3F2F9; --am-bg-2: #FFFFFF; --am-bg-3: #DFDCEB;
+  --am-tx-0: #1A1830; --am-tx-1: #4B4868; --am-tx-2: #5E5B7A;
+  --am-accent-500: #5B4BB5; --am-accent-300: #8576D6; --am-accent-700: #3F3282;
+  --am-observed: #2F6A9E; --am-suspected: #A04A93; --am-recommended: #1E7F5E; --am-danger: #B8433B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

@@ -12,7 +12,8 @@
     "typecheck": "tsc --project client/tsconfig.json --noEmit",
     "test": "node --test",
     "prebuild": "npm run typecheck && npm test && npm audit",
-    "postbuild": "node scripts/check-bundle-budget.js"
+    "postbuild": "node scripts/check-bundle-budget.js",
+    "check:themes": "node scripts/check-theme-contrast.js"
   },
   "engines": {
     "node": ">=20"

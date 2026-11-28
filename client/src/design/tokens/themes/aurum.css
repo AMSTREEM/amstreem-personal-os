@@ -1,0 +1,10 @@
+/* aurum — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="aurum"] {
+  color-scheme: dark;
+  --am-bg-0: #07090C; --am-bg-1: #0B0F14; --am-bg-2: #10161D; --am-bg-3: #161E27;
+  --am-tx-0: #E8EDF2; --am-tx-1: #A7B2BF; --am-tx-2: #7D8896;
+  --am-accent-500: #D6BD83; --am-accent-300: #E8D8AE; --am-accent-700: #9C8650;
+  --am-observed: #8FB4D9; --am-suspected: #B79CE0; --am-recommended: #7FD1B0; --am-danger: #E5736B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

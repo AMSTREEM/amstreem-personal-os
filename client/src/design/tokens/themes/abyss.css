@@ -1,0 +1,10 @@
+/* abyss — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="abyss"] {
+  color-scheme: dark;
+  --am-bg-0: #050A12; --am-bg-1: #08111B; --am-bg-2: #0D1824; --am-bg-3: #13212F;
+  --am-tx-0: #E6EEF6; --am-tx-1: #A3B4C6; --am-tx-2: #7A8DA3;
+  --am-accent-500: #6CC4E8; --am-accent-300: #A5DDF2; --am-accent-700: #3F8DAD;
+  --am-observed: #9AA7C7; --am-suspected: #B79CE0; --am-recommended: #7FD1B0; --am-danger: #E5736B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

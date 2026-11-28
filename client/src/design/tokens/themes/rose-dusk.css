@@ -1,0 +1,10 @@
+/* rose-dusk — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="rose-dusk"] {
+  color-scheme: dark;
+  --am-bg-0: #0B070A; --am-bg-1: #120C10; --am-bg-2: #1A1217; --am-bg-3: #231920;
+  --am-tx-0: #F2E8ED; --am-tx-1: #BBA8B2; --am-tx-2: #917D88;
+  --am-accent-500: #E39BB6; --am-accent-300: #F0C0D2; --am-accent-700: #A9647F;
+  --am-observed: #8FB4D9; --am-suspected: #A3A9F5; --am-recommended: #7FD1B0; --am-danger: #E5736B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

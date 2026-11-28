@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, Upload } from 'lucide-react';
 import { primeAtlasAudio } from '../lib/microFeedback';
@@ -190,6 +190,7 @@ export function SettingsPage() {
             <select className="field-input" aria-label="Interface motion preference" value={motionPreference} onChange={event => setMotionPreference(event.target.value as AtlasMotionPreference)}>
               <option value="system">System</option>
               <option value="reduced">Reduced</option>
+              <option value="off">Off</option>
               <option value="full">Full</option>
             </select>
           </label>
@@ -207,6 +208,7 @@ export function SettingsPage() {
               </div>
             </section>)}
           </div>
+          {themeRevert && <p className="field__hint" role="status">Theme changed. <button type="button" className="text-button" onClick={() => { setTheme(themeRevert); transitionAtlasTheme(themeRevert); setThemeRevert(''); }}>Revert</button></p>}
         </Field>
         <div><Button type="submit" disabled={save.isPending || selectedLifeAreas.length === 0}>Save preferences</Button></div>
       </form>

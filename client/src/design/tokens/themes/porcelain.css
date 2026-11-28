@@ -1,0 +1,10 @@
+/* porcelain — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="porcelain"] {
+  color-scheme: light;
+  --am-bg-0: #E9EDF2; --am-bg-1: #F4F6F9; --am-bg-2: #FFFFFF; --am-bg-3: #E1E6ED;
+  --am-tx-0: #14181E; --am-tx-1: #435060; --am-tx-2: #596676;
+  --am-accent-500: #2F5DA8; --am-accent-300: #5B86CC; --am-accent-700: #1F4079;
+  --am-observed: #2B6F7A; --am-suspected: #6B4BB5; --am-recommended: #1E7F5E; --am-danger: #B8433B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

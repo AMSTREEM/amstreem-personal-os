@@ -1,0 +1,10 @@
+/* ember — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="ember"] {
+  color-scheme: dark;
+  --am-bg-0: #0A0706; --am-bg-1: #100B09; --am-bg-2: #17100D; --am-bg-3: #1F1612;
+  --am-tx-0: #F0E8E2; --am-tx-1: #BBAAA0; --am-tx-2: #8F7F75;
+  --am-accent-500: #E08A5A; --am-accent-300: #F0B48F; --am-accent-700: #A5603A;
+  --am-observed: #8FB4D9; --am-suspected: #B79CE0; --am-recommended: #7FD1B0; --am-danger: #E0506A;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

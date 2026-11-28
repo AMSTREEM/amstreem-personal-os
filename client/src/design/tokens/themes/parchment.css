@@ -1,0 +1,10 @@
+/* parchment — exact palette from Amstreem Blueprint §2.5 */
+:root[data-theme="parchment"] {
+  color-scheme: light;
+  --am-bg-0: #EFE9DD; --am-bg-1: #F6F2EA; --am-bg-2: #FFFFFF; --am-bg-3: #EAE4D6;
+  --am-tx-0: #1B1F24; --am-tx-1: #4A5260; --am-tx-2: #5E6672;
+  --am-accent-500: #7A5F22; --am-accent-300: #A88A3E; --am-accent-700: #54410F;
+  --am-observed: #2F6A9E; --am-suspected: #6B4BB5; --am-recommended: #1E7F5E; --am-danger: #B8433B;
+  --am-accent-glow: color-mix(in srgb, var(--am-accent-500) 18%, transparent);
+  --am-theme-background: var(--am-bg-0);
+}

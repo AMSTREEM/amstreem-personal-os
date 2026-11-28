@@ -62,6 +62,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Enforce centralized design colours
         run: node scripts/check-design-tokens.mjs
+      - name: Audit all ten theme palettes
+        run: npm run check:themes
       - name: Install Chromium audit runner
         run: |
           npm install --no-save --package-lock=false playwright

@@ -3,12 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0A0E13" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Atlas" />
-    <script src="/theme-init.js" vite-ignore></script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('amstreem.theme') || localStorage.getItem('atlas_theme');
+          var theme = stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'parchment' : 'aurum');
+          var aliases = { system: matchMedia('(prefers-color-scheme: light)').matches ? 'parchment' : 'aurum', 'shadowed-alchemist':'aurum', 'nocturnal-amethyst':'ember', 'abyssal-trench':'abyss', 'whispering-woods':'verdant', 'crimson-velvet':'rose-dusk', 'light-sandstone':'parchment', 'light-porcelain':'porcelain', 'light-sage':'sage-paper', 'light-lavender':'mist-lavender', 'light-sky':'porcelain' };
+          var resolved = aliases[theme] || theme;
+          var valid = ['aurum','ember','abyss','verdant','rose-dusk','parchment','porcelain','sage-paper','blush-linen','mist-lavender'];
+          document.documentElement.dataset.theme = valid.indexOf(resolved) >= 0 ? resolved : 'aurum';
+          document.documentElement.dataset.themePreference = theme;
+          document.documentElement.dataset.contrast = localStorage.getItem('atlas-high-contrast') === 'on' ? 'high' : 'normal';
+          var motion = localStorage.getItem('atlas-motion-preference');
+          document.documentElement.dataset.motion = motion === 'reduced' || motion === 'full' || motion === 'off' ? motion : 'system';
+        } catch (_) { document.documentElement.dataset.theme = 'aurum'; }
+      })();
+    </script>
     <meta name="description" content="Amstreem Atlas — your private operating system for what matters." />
     <link rel="icon" type="image/svg+xml" href="/assets/brand/amstreem-symbol.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/amstreem-apple-touch-icon.png" />

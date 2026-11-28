@@ -13,8 +13,8 @@ export const atlasMotion = {
   reduced: { duration: 0.12, ease: 'linear' as const }
 } as const;
 export type AtlasMotionTokens = typeof atlasMotion;
-export function motionFor(preference: 'full' | 'reduced' | 'system' = getAtlasMotionPreference()): Transition {
+export function motionFor(preference: 'full' | 'reduced' | 'system' | 'off' = getAtlasMotionPreference()): Transition {
   const systemReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const reduced = preference === 'reduced' || preference !== 'full' && systemReduced;
+  const reduced = preference === 'reduced' || preference === 'off' || preference !== 'full' && systemReduced;
   return reduced ? atlasMotion.reduced : atlasMotion.spring.soft;
 }
