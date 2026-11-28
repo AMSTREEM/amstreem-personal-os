@@ -3,7 +3,7 @@ import { Activity,ArrowUpRight,CalendarDays,Compass,Lightbulb,Radar,Waves } from
 import { supabase } from '../lib/supabase';
 import PersonalInsights from './PersonalInsights';
 import CrossFeatureUnderstanding from './CrossFeatureUnderstanding';
-import {buildRhythmAmplitude} from '../modules/habits/rhythm';
+import {buildRhythmAmplitude,hasSevenDaysOfHabitData} from '../modules/habits/rhythm';
 type Habit={id:string;title:string;intention:string;weekdays:number[];active:boolean;created_at:string};
 type Entry={habit_id:string;entry_date:string};
 type Item={id:string;kind:string;title:string;description?:string;status:string;parent_id:string|null;due_date:string|null;created_at:string};
@@ -14,9 +14,7 @@ export default function InsightsDashboard(props:{userId:string;onOpenProjects:()
  const [habits,setHabits]=useState<Habit[]>([]),[entries,setEntries]=useState<Entry[]>([]),[items,setItems]=useState<Item[]>([]),[ready,setReady]=useState(false),[error,setError]=useState('');
  const load=async()=>{if(!supabase){setReady(true);return;}setReady(false);const since=new Date();since.setDate(since.getDate()-30);const [h,e,i]=await Promise.all([supabase.from('habits').select('id,title,intention,weekdays,active,created_at'),supabase.from('habit_entries').select('habit_id,entry_date').gte('entry_date',key(since)),supabase.from('life_items').select('id,kind,title,description,status,parent_id,created_at')]);const err=h.error||e.error||i.error;if(err)setError(err.message);else{setHabits((h.data||[]) as Habit[]);setEntries((e.data||[]) as Entry[]);setItems((i.data||[]) as Item[]);}setReady(true);};
  useEffect(()=>{void load();},[props.userId]);
- const start=useMemo(()=>{const all=entries.map(e=>e.entry_date).sort();return all[0]?new Date(all[0]+'T12:00:00'):null;},[entries]);
- const recordedDays=useMemo(()=>new Set(entries.map(e=>e.entry_date)).size,[entries]);
- const unlocked=!!start&&recordedDays>=7&&age(start,new Date())>=7;
+ const unlocked=hasSevenDaysOfHabitData(entries.map(e=>e.entry_date));
  const days=useMemo(()=>buildRhythmAmplitude(Array.from({length:14},(_,n)=>{const d=new Date();d.setDate(d.getDate()-13+n);const k=key(d),planned=habits.filter(h=>h.active&&h.weekdays.includes(d.getDay())),done=entries.filter(e=>e.entry_date===k&&planned.some(h=>h.id===e.habit_id)).length;return{key:k,label:new Intl.DateTimeFormat(undefined,{weekday:'short'}).format(d).slice(0,1),planned:planned.length,done};})),[habits,entries]);
  const contradictions=useMemo(()=>{const out:{habit:string;item:string;why:string}[]=[];for(const h of habits.filter(x=>x.active)){const hw=terms(h.title+' '+h.intention);for(const i of items.filter(x=>x.status==='active'&&(x.kind==='goal'||x.kind==='project'))){const overlap=[...hw].filter(w=>terms(i.title+' '+(i.description||'')).has(w));if(overlap.length>=2)out.push({habit:h.title,item:i.title,why:overlap.join(', ')});}}return out.slice(0,5);},[habits,items]);
  const neglect=items.filter(i=>i.status==='active'&&(i.kind==='goal'||i.kind==='project')).map(i=>({...i,days:age(new Date(i.created_at),new Date()),children:items.filter(x=>x.parent_id===i.id)})).sort((a,b)=>b.days-a.days).slice(0,5);
