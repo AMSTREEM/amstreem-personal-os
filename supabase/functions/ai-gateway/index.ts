@@ -22,8 +22,14 @@ Deno.serve(async (req:Request) => {
   const {data:{user},error:userError}=await supabase.auth.getUser();
   if(userError || !user) return json(401,{error:"invalid_session"});
 
+  const declaredLength=Number(req.headers.get("content-length") ?? "0");
+  if(declaredLength>131072) return json(413,{error:"payload_too_large"});
+  let rawBody:string;
+  try { rawBody=await req.text(); } catch { return json(400,{error:"invalid_body"}); }
+  if(rawBody.length>131072) return json(413,{error:"payload_too_large"});
   let input:Record<string,unknown>;
-  try { input=await req.json(); } catch { return json(400,{error:"invalid_json"}); }
+  try { input=JSON.parse(rawBody); } catch { return json(400,{error:"invalid_json"}); }
+  if(!input || typeof input!=="object" || Array.isArray(input)) return json(400,{error:"invalid_payload"});
   const rawClaims=Array.isArray(input.claims)?input.claims:[];
   const rawProposals=Array.isArray(input.proposals)?input.proposals:[];
   if(rawClaims.length>40 || rawProposals.length>20) return json(413,{error:"payload_too_large"});
@@ -37,24 +43,26 @@ Deno.serve(async (req:Request) => {
     const confidence=c.confidence===undefined?null:Number(c.confidence);
     if(confidence!==null && (!Number.isFinite(confidence)||confidence<0||confidence>1)) return json(400,{error:"invalid_confidence"});
     claims.push({user_id:user.id,entity_id:c.entity_id??null,text:c.text.trim(),state:c.state,
-      confidence,source:{kind:"ai_gateway",...(typeof c.source==="object"&&c.source?c.source as object:{})}});
+      confidence,source:{kind:"ai_gateway"}});
   }
   const proposals=[];
   for(const item of rawProposals){
     if(!item || typeof item!=="object") return json(400,{error:"invalid_proposal"});
     const p=item as Record<string,unknown>;
     if(typeof p.kind!=="string" || !p.kind.trim() || p.kind.length>80) return json(400,{error:"invalid_proposal_kind"});
-    proposals.push({user_id:user.id,kind:p.kind.trim(),payload:p.payload&&typeof p.payload==="object"?p.payload:{},
-      diff:p.diff&&typeof p.diff==="object"?p.diff:{},reason_claim_id:typeof p.reason_claim_id==="string"?p.reason_claim_id:null,
-      risk:["low","medium","high"].includes(String(p.risk))?p.risk:"medium",status:"pending"});
+    const payload=p.payload&&typeof p.payload==="object"&&!Array.isArray(p.payload)?p.payload:{};
+    const diff=p.diff&&typeof p.diff==="object"&&!Array.isArray(p.diff)?p.diff:{};
+    if(JSON.stringify(payload).length>16000 || JSON.stringify(diff).length>16000) return json(413,{error:"proposal_too_large"});
+    proposals.push({user_id:user.id,kind:p.kind.trim(),payload,diff,reason_claim_id:typeof p.reason_claim_id==="string"?p.reason_claim_id:null,
+      risk:["low","medium","high"].includes(String(p.risk))?String(p.risk):"medium",status:"pending"});
   }
   if(claims.length){
     const {error}=await supabase.from("claims").insert(claims);
-    if(error) return json(400,{error:"claim_write_rejected",message:error.message});
+    if(error) return json(400,{error:"claim_write_rejected"});
   }
   if(proposals.length){
     const {error}=await supabase.from("proposals").insert(proposals);
-    if(error) return json(400,{error:"proposal_write_rejected",message:error.message});
+    if(error) return json(400,{error:"proposal_write_rejected"});
   }
   return json(200,{ok:true,claims_written:claims.length,proposals_written:proposals.length});
 });

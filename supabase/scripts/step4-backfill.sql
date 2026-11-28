@@ -11,7 +11,7 @@ with history_memory as (
   from public.personal_os_workspace_history h
   cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'notes','[]'::jsonb)) n(value)
   union all
-  select h.user_id,h.created_at,'reviews',r.value->>'id',
+  select h.user_id,h.created_at,'reviews',(r.value->>'id')||':'||f.key||':'||a.ordinality::text,
     case when jsonb_typeof(f.value)='string' then f.value #>> '{}' else a.value #>> '{}' end
   from public.personal_os_workspace_history h
   cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'reviews','[]'::jsonb)) r(value)
@@ -20,7 +20,7 @@ with history_memory as (
     case when jsonb_typeof(f.value)='array' then f.value
          when jsonb_typeof(f.value)='string' then jsonb_build_array(f.value)
          else '[]'::jsonb end
-  ) a(value)
+  ) with ordinality a(value,ordinality)
   where f.key in ('intention','wins','challenges','lessons','next_focus')
 )
 select 'entities_v eligible' as source, count(*)::bigint as row_count from public.entities_v
@@ -46,9 +46,9 @@ select source, row_count from step4_backfill_counts order by source;
     from public.personal_os_workspace_history h
     cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'notes','[]'::jsonb)) n(value)
     union all
-    select h.user_id,h.created_at,'reviews',r.value->>'id',
+    select h.user_id,h.created_at,'reviews',(r.value->>'id')||':'||f.key||':'||a.ordinality::text,
       case when jsonb_typeof(f.value)='string' then f.value #>> '{}' else a.value #>> '{}' end,
-      coalesce(nullif(r.value->>'created_at','')::timestamptz,h.created_at)
+      h.created_at
     from public.personal_os_workspace_history h
     cross join lateral jsonb_array_elements(coalesce(h.snapshot->'tables'->'reviews','[]'::jsonb)) r(value)
     cross join lateral jsonb_each(r.value) f(key,value)
@@ -56,7 +56,7 @@ select source, row_count from step4_backfill_counts order by source;
       case when jsonb_typeof(f.value)='array' then f.value
            when jsonb_typeof(f.value)='string' then jsonb_build_array(f.value)
            else '[]'::jsonb end
-    ) a(value)
+    ) with ordinality a(value,ordinality)
     where f.key in ('intention','wins','challenges','lessons','next_focus')
   ), versions as (
     select user_id,source_table,source_id,claim_text,min(snapshot_at) as first_seen,min(original_at) as original_at
@@ -67,15 +67,16 @@ select source, row_count from step4_backfill_counts order by source;
       md5(v.user_id::text||':'||v.source_table||':'||v.source_id||':'||v.claim_text)::uuid as claim_id,
       lead(md5(v.user_id::text||':'||v.source_table||':'||v.source_id||':'||v.claim_text)::uuid)
         over(partition by v.user_id,v.source_table,v.source_id order by v.first_seen,v.claim_text) as next_claim_id,
+      row_number() over(partition by v.user_id,v.source_table,v.source_id order by v.first_seen,v.claim_text) as version_number,
       lead(v.first_seen) over(partition by v.user_id,v.source_table,v.source_id order by v.first_seen,v.claim_text) as next_seen
     from versions v
   )
   insert into public.claims(id,user_id,entity_id,text,state,source,valid_from,valid_to,superseded_by,recorded_at,source_table,source_id,migration_batch_id)
   select s.claim_id,s.user_id,e.id,left(s.claim_text,4000),'known',
     jsonb_build_object('kind','legacy_memory','table',s.source_table,'id',s.source_id,'history_backfill',true),
-    s.original_at,s.next_seen,s.next_claim_id,now(),s.source_table,s.source_id||':'||substr(s.claim_id::text,1,8),:'batch_id'::uuid
+    case when s.version_number=1 then s.original_at else s.first_seen end,s.next_seen,s.next_claim_id,now(),s.source_table,s.source_id||':'||substr(s.claim_id::text,1,8),:'batch_id'::uuid
   from sequenced s
-  left join public.entities e on e.user_id=s.user_id and e.source_table=s.source_table and e.source_id=s.source_id
+  left join public.entities e on e.user_id=s.user_id and e.source_table=s.source_table and e.source_id=case when s.source_table='reviews' then split_part(s.source_id,':',1) else s.source_id end
   on conflict (user_id,source_table,source_id) do nothing;
 
   -- Existing relationships are imported only where both endpoints are present.
