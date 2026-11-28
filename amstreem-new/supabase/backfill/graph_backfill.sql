@@ -35,20 +35,20 @@ begin
   insert into amstreem.claims(id,user_id,entity_id,text,state,source,valid_from,recorded_at,valid_to,superseded_by)
   select md5(m.user_id::text||':current:'||m.id::text)::uuid,m.user_id,m.id,m.content,'known',
     jsonb_build_object('legacy_backfill',true,'kind','memory','legacy_id',m.id,'source',m.source),
-    m.updated_at,m.updated_at,null,null
+    coalesce((select max(r.changed_at) from amstreem.memory_revisions r where r.memory_id=m.id),m.created_at),m.updated_at,null,null
   from amstreem.memories m
   on conflict(id) do nothing;
 
   with ordered as (
-    select r.*,lead(r.changed_at) over(partition by r.memory_id order by r.changed_at,r.id) as next_at,
+    select r.*,lag(r.changed_at) over(partition by r.memory_id order by r.changed_at,r.id) as previous_at,
       lead(r.id) over(partition by r.memory_id order by r.changed_at,r.id) as next_id,
-      m.user_id,m.updated_at
+      m.user_id,m.created_at
     from amstreem.memory_revisions r join amstreem.memories m on m.id=r.memory_id
   )
   insert into amstreem.claims(id,user_id,entity_id,text,state,source,valid_from,recorded_at,valid_to,superseded_by)
   select md5(o.user_id::text||':revision:'||o.id::text)::uuid,o.user_id,o.memory_id,o.content,'known',
     jsonb_build_object('legacy_backfill',true,'kind','memory_revision','legacy_id',o.id),
-    o.changed_at,o.changed_at,coalesce(o.next_at,o.updated_at),
+    coalesce(o.previous_at,o.created_at),o.changed_at,o.changed_at,
     case when o.next_id is not null then md5(o.user_id::text||':revision:'||o.next_id::text)::uuid
       else md5(o.user_id::text||':current:'||o.memory_id::text)::uuid end
   from ordered o
