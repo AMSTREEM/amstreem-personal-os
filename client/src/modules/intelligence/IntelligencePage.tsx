@@ -45,7 +45,7 @@ export function IntelligencePage(){
   if(!data||!Array.isArray(data.claims)||typeof data.reply!=='string'||!Array.isArray(data.used_claim_ids))throw new Error('The mock Intelligence function returned an invalid response.');\n  if(data.used_claim_ids.length!==data.claims.length||data.claims.some((claim:ContextClaim)=>!data.used_claim_ids.includes(claim.id)))throw new Error('Context manifest mismatch: refusing to omit a memory used by the reply.');
   const contexts=listContext(data.claims as ContextClaim[]);
   const assistantNode:StoredNode={id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,created_at:new Date().toISOString(),metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}};
-  const next=buildBranch(nodes,parent,userNode,assistantNode);
+  buildBranch(nodes,parent,userNode,assistantNode);
   const {error:insertUser}=await (supabase as any).from('intelligence_thread_nodes').insert({id:userId,parent_id:parent,role:'user',content:prompt,context:[],metadata:{forked_from:parent}});
   if(insertUser)throw insertUser;
   const {error:insertAssistant}=await (supabase as any).from('intelligence_thread_nodes').insert({id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}});
