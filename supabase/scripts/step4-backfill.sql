@@ -100,11 +100,11 @@ union all select 'legacy approvals for ledger',count(*)::bigint from amstreem.ac
   a.created_at,a.updated_at,:'batch_id'::uuid
  from amstreem.action_log a on conflict(user_id,id) do nothing;
 
- insert into public.ledger(user_id,proposal_id,result,undo_payload,actor,created_at,migration_batch_id)
+ insert into public.ledger(user_id,proposal_id,result,undo_payload,actor,created_at,migration_batch_id,source_key)
  select a.user_id,md5(a.user_id::text||':amstreem.action_log:'||a.id::text)::uuid,
   jsonb_build_object('action_type',a.action_type,'target_id',a.target_id,'target_title',a.target_title,'status',a.status,'approved_at',a.approved_at,'completed_at',a.completed_at),
-  '{}'::jsonb,'user',coalesce(a.approved_at,a.completed_at,a.updated_at,a.created_at),:'batch_id'::uuid
- from amstreem.action_log a where a.status in ('approved','completed') on conflict do nothing;
+  '{}'::jsonb,'user',coalesce(a.approved_at,a.completed_at,a.updated_at,a.created_at),:'batch_id'::uuid,'amstreem.action_log:'||a.id::text
+ from amstreem.action_log a where a.status in ('approved','completed') on conflict(user_id,source_key) do nothing;
  select 'BACKFILL COMPLETE' status,:'batch_id'::uuid migration_batch_id;
 \endif
 commit;

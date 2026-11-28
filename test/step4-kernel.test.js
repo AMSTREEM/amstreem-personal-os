@@ -65,3 +65,10 @@ test('legacy explicit approvals are promoted only through authenticated client R
  assert.match(rpc,/v_role <> 'authenticated'/); assert.match(rpc,/auth\.uid\(\)/);
  assert.match(store,/import_legacy_confirmed_memory_claims/);
 });
+
+test('legacy ledger backfill is idempotent by user and source key',()=>{
+ const migration=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128214000_step4_ledger_source_key.sql'),'utf8');
+ const backfill=fs.readFileSync(path.join(__dirname,'..','supabase/scripts/step4-backfill.sql'),'utf8');
+ assert.match(migration,/unique index.*ledger_user_source_key_uidx/i);
+ assert.match(backfill,/on conflict\(user_id,source_key\) do nothing/i);
+});

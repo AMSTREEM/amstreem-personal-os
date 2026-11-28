@@ -99,10 +99,12 @@ create table if not exists public.ledger (
   actor text not null check (actor in ('user','system','import')),
   created_at timestamptz not null default now(),
   migration_batch_id uuid,
+  source_key text,
   foreign key (user_id,proposal_id) references public.proposals(user_id,id) on delete set null (proposal_id)
 );
 create index if not exists ledger_user_created_idx on public.ledger(user_id,created_at desc);
 create index if not exists ledger_user_proposal_idx on public.ledger(user_id,proposal_id);
+create unique index if not exists ledger_user_source_key_uidx on public.ledger(user_id,source_key) where source_key is not null;
 
 -- Every exposed table is RLS-enabled and forced; all predicates bind ownership to auth.uid().
 do $$
