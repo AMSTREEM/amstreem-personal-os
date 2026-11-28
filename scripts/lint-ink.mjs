@@ -35,12 +35,8 @@ for (const file of sourceFiles) {
       const names = [];
       function inspect(expr) {
         if (ts.isIdentifier(expr) && (aiName.test(expr.text) || aiImports.has(expr.text))) names.push(expr.text);
-        if (ts.isPropertyAccessExpression(expr)) {
-          if (aiName.test(expr.name.text)) names.push(expr.name.text);
-          inspect(expr.expression);
-        }
-        if (ts.isElementAccessExpression(expr)) inspect(expr.expression);
-        if (ts.isCallExpression(expr)) inspect(expr.expression);
+        if (ts.isPropertyAccessExpression(expr) && aiName.test(expr.name.text)) names.push(expr.name.text);
+        ts.forEachChild(expr, inspect);
       }
       inspect(node.expression);
       if (names.length) {
