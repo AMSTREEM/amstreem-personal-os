@@ -47,3 +47,4 @@ jobs:
           cache-dependency-path: amstreem-new/package.json
       - run: npm install
       - run: npm run build
+      - run: npm test
