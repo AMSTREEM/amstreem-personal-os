@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ShieldCheck, X } from 'lucide-react';
 import { HoldButton } from './HoldButton';
@@ -24,11 +25,12 @@ export function ProposalCard({ proposal, onApprove, onReject }: {
   proposal: AirlockProposal; onApprove: () => void; onReject: () => void;
 }) {
   const reduced = useReducedMotion();
+  const [exitMode,setExitMode] = useState<'ledger'|'flick'|null>(null);
   const before = proposal.diff.before ?? proposal.payload.before ?? { current: 'Current workspace state' };
   const after = proposal.diff.after ?? proposal.payload.after ?? proposal.diff;
   const reason = String(proposal.payload.reason || proposal.payload.description || 'A proposed change is waiting for your review.');
   const state = proposal.payload.reason_state === 'suspected' ? 'suspected' : 'observed';
-  return <motion.article className="airlock-proposal-card" layout initial={reduced?false:{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={reduced?{opacity:0}:{opacity:0,x:80,rotate:5,scale:.94}} transition={{duration:reduced?0:.22}}>
+  return <motion.article className="airlock-proposal-card" layout initial={reduced?false:{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={reduced?{opacity:0}:exitMode==='ledger'?{opacity:0,x:220,y:260,scale:.2}:{opacity:0,x:180,rotate:12,scale:.9}} transition={{duration:reduced?0:.22}}>
     <header className="airlock-proposal-card__head"><div><span className="airlock-eyebrow">PROPOSED ACTION</span><h3>{verb(proposal.kind)}</h3></div><span className={'airlock-risk airlock-risk--'+proposal.risk}>{riskLabel(proposal.risk)} risk</span></header>
     <p className={'airlock-reason ink ink--'+state}><span aria-hidden="true">{state==='observed'?'◍':'◌'}</span> {reason}</p>
     <div className="airlock-diff" aria-label="Live before and after difference">
@@ -37,8 +39,8 @@ export function ProposalCard({ proposal, onApprove, onReject }: {
       <div><span>AFTER</span><pre>{pretty(after)}</pre></div>
     </div>
     <footer className="airlock-proposal-card__actions">
-      <HoldButton ms={600} onComplete={onApprove}/>
-      <button type="button" className="airlock-reject" onClick={onReject} aria-label="Reject and dismiss proposal"><X size={15}/> Reject</button>
+      <HoldButton ms={600} onComplete={()=>{setExitMode('ledger');onApprove();}}/>
+      <button type="button" className="airlock-reject" onClick={()=>{setExitMode('flick');onReject();}} aria-label="Reject and dismiss proposal"><X size={15}/> Reject</button>
     </footer>
   </motion.article>;
 }
