@@ -63,6 +63,8 @@
 .intelligence-matrix{width:100%;border-collapse:collapse;min-width:270px}
 .intelligence-matrix th,.intelligence-matrix td{padding:9px 5px;border-bottom:1px solid var(--am-line-1);text-align:left;font-size:9px}
 .intelligence-matrix thead th{font:8px var(--am-font-mono);letter-spacing:.06em;color:var(--am-tx-2)}
+.intelligence-matrix thead th button{border:1px solid transparent;border-radius:4px;padding:3px;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.intelligence-matrix thead th button[aria-pressed=true]{border-color:var(--am-accent-700);background:var(--am-bg-3);color:var(--am-accent-300)}
 .intelligence-matrix tbody th{font-weight:500;color:var(--am-tx-1)}
 .intelligence-matrix td .am-ink{font-size:9px;gap:3px}
 .intelligence-decision-legend{display:flex;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;color:var(--am-tx-2);font:8px var(--am-font-mono)}
