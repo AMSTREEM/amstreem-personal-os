@@ -450,7 +450,7 @@ test('Atlas system theme and high-contrast preferences are applied before and af
   assert.match(theme, /prefers-color-scheme: light/);
   assert.match(theme, /watchAtlasSystemTheme/);
   assert.match(theme, /data-contrast/);
-  assert.match(settings, /id: 'system'/);
+  assert.match(settings, /id: 'auto'/);
   assert.match(settings, /High-contrast interface/);
   assert.match(bootstrap, /preference === 'system'/);
   assert.match(bootstrap, /atlas-high-contrast/);

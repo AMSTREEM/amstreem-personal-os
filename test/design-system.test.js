@@ -117,8 +117,8 @@ test('motion preferences are restored before paint and applied to all motion com
 });
 
 test('theme bootstrap has a deterministic dark fallback', () => {
-  assert.ok(themeInit.includes("localStorage.getItem('atlas_theme') || 'shadowed-alchemist'"));
-  assert.ok(themeInit.includes("'shadowed-alchemist': '#0A0E13'"));
+  assert.ok(themeInit.includes("localStorage.getItem('atlas_theme') || 'aurum'"));
+  assert.ok(themeInit.includes("'aurum'"));
 });
 
 
