@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { OmniCommand } from './OmniCommand';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, Target, X } from 'lucide-react';
+import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, ShieldCheck, Target, X } from 'lucide-react';
 import './v2-shell.css';
 import { LensProvider } from '../kernel/lens';
 import '../kernel/lens.css';
@@ -18,7 +18,8 @@ const secondary: SpineItem[] = [
   { id: 'habits', label: 'Habits', to: '/v2/habits', icon: Heart },
   { id: 'learning', label: 'Learning', to: '/v2/learning', icon: GraduationCap },
   { id: 'growth', label: 'Growth', to: '/v2/growth', icon: Activity },
-  { id: 'values', label: 'Values', to: '/v2/values', icon: MoonStar }
+  { id: 'values', label: 'Values', to: '/v2/values', icon: MoonStar },
+  { id: 'airlock', label: 'Airlock', to: '/v2/airlock', icon: ShieldCheck }
 ];
 const mobileDock = primary;
 
@@ -58,6 +59,7 @@ function NativeTransition({ children, fallbackKey }: { children: React.ReactNode
 
 export function V2Shell() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [contextOpen, setContextOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [snap, setSnap] = useState<18|50|92>(18);
@@ -120,7 +122,7 @@ export function V2Shell() {
       <nav className="v2-spine__nav">{secondary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
       <div className="v2-spine__bottom">
         <SpineLink item={{id:'settings',label:'Settings',to:'/settings',icon:Settings2}} active={false} expanded={false}/>
-        <Orb state={orbState} count={orbCount} onClick={() => snapTo(50)}/>
+        <Orb state={orbState} count={orbCount} onClick={() => navigate("/v2/airlock")}/>
       </div>
     </aside>
 
