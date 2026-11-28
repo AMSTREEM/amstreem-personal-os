@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowUpRight, Bot, LoaderCircle, Send, Sparkles, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 
-export default function IntelligenceChat() {
+export default function IntelligenceChat({ initialPrompt = '' }: { initialPrompt?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => { if (initialPrompt) setDraft(initialPrompt); }, [initialPrompt]);
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
