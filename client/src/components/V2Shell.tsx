@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, Target, X } from 'lucide-react';
@@ -60,6 +60,17 @@ export function V2Shell() {
   const [snap, setSnap] = useState<18|50|92>(18);
   const [moreOpen, setMoreOpen] = useState(false);
   const [orbState, setOrbState] = useState<'idle'|'thinking'|'proposal'>('idle');
+  const [orbCount, setOrbCount] = useState(0);
+  useEffect(() => {
+    const onOrbState = (event: Event) => {
+      const detail = (event as CustomEvent<{state?: 'idle'|'thinking'|'proposal'; count?: number}>).detail;
+      if (!detail || !['idle','thinking','proposal'].includes(detail.state || '')) return;
+      setOrbState(detail.state!);
+      setOrbCount(detail.state === 'proposal' ? Math.max(0, Math.floor(detail.count || 0)) : 0);
+    };
+    window.addEventListener('amstreem:orb-state', onOrbState);
+    return () => window.removeEventListener('amstreem:orb-state', onOrbState);
+  }, []);
   const sheetStart = useRef<number|null>(null);
   const reduced = useReducedMotion();
   const current = useMemo(() => [...primary,...secondary].find(item => item.to === location.pathname) || primary[0], [location.pathname]);
@@ -74,7 +85,6 @@ export function V2Shell() {
     else snapTo(snap === 92 ? 50 : 18);
   };
   const navigateMore = () => setMoreOpen(false);
-  const threadItems = [...primary,...secondary];
   return <div className="v2-shell" data-motion={reduced ? 'reduced' : 'full'}>
     <aside className={`v2-spine${pinned ? " is-pinned" : ""}`} aria-label="Primary navigation">
       <Link to="/v2/today" className="v2-brand" aria-label="Amstreem home"><span className="v2-brand__mark">a</span><span className="v2-brand__word">AMSTREEM<small>PERSONAL OS</small></span></Link>
@@ -85,7 +95,7 @@ export function V2Shell() {
       <nav className="v2-spine__nav">{secondary.map(item => <SpineLink key={item.id} item={item} active={current.id===item.id} expanded={false}/>)}</nav>
       <div className="v2-spine__bottom">
         <SpineLink item={{id:'settings',label:'Settings',to:'/settings',icon:Settings2}} active={false} expanded={false}/>
-        <Orb state={orbState} count={orbState==='proposal'?2:0} onClick={() => setOrbState(value => value==='idle'?'thinking':value==='thinking'?'proposal':'idle')}/>
+        <Orb state={orbState} count={orbCount} onClick={() => snapTo(50)}/>
       </div>
     </aside>
 
