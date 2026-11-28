@@ -16,7 +16,8 @@
     "react-dom": "^19.0.0",
     "lucide-react": "^0.468.0",
     "@supabase/supabase-js": "^2.57.0",
-    "zustand": "^5.0.8"
+    "zustand": "^5.0.8",
+    "@xyflow/react": "^12.8.4"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
