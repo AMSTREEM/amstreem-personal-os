@@ -74,6 +74,7 @@ function Workspace({ user }: { user: User }) {
   const [captureType, setCaptureType] = useState<MemoryType>('other');
   const [memoryFilter, setMemoryFilter] = useState<MemoryType | 'all'>('all');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<'peek'|'half'|'full'>('half');
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [commandMode, setCommandMode] = useState<'Go'|'Do'|'Ask'>('Go');
@@ -212,12 +213,12 @@ function Workspace({ user }: { user: User }) {
 
   return (
     <div className="app-shell">
-      <aside className={menuOpen ? 'rail rail-open' : 'rail'}>
+      <aside className={menuOpen ? 'rail rail-open' : 'rail'} data-sheet={sheetSnap}>
         <button className="wordmark" onClick={() => changeSection('Today')} aria-label="Amstreem home">
           <span className="wordmark-symbol">a<span>.</span></span>
           <span className="wordmark-name">amstreem</span>
         </button>
-        <div className="rail-caption">NAVIGATION</div>
+        <div className="mobile-sheet-snaps"><span>YOUR SPACE</span><div><button onClick={()=>setSheetSnap("peek")}>18%</button><button onClick={()=>setSheetSnap("half")}>50%</button><button onClick={()=>setSheetSnap("full")}>92%</button></div></div>\n        <div className="rail-caption">NAVIGATION</div>
         <nav className="rail-nav" aria-label="Main navigation">
           <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (navigation.findIndex(item => item.label === section) * 49) + "px)" }} />
           {navigation.map(({ label, icon: Icon }, index) => (
