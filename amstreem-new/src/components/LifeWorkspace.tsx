@@ -105,7 +105,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     const children = items.filter(row => row.parent_id === item.id && row.status !== 'archived');
     const doneChildren = children.filter(row => row.status === 'completed').length;
     return (
-      <article className={`life-item life-${item.kind} ${item.status === 'completed' ? 'is-complete' : ''}`} key={item.id}>
+      <article className={`life-item life-${item.kind} ${item.status === 'completed' ? 'is-complete' : ''}`} key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ''}>
         <button className="life-complete" onClick={() => void changeStatus(item)} aria-label={item.status === 'completed' ? 'Reopen item' : 'Mark complete'}>
           {item.status === 'completed' ? <Check size={15} /> : <Circle size={16} />}
         </button>
