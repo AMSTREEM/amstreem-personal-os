@@ -1,6 +1,6 @@
 -- Run against staging with at least two existing Auth users. All test rows are rolled back.
 begin;
-do $$ declare ua uuid; ub uuid; c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid();
+do $$ declare ua uuid; ub uuid; c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid(); e1 uuid:=gen_random_uuid(); e2 uuid:=gen_random_uuid(); p1 uuid:=gen_random_uuid();
 begin
  select id into ua from auth.users order by created_at limit 1;
  select id into ub from auth.users where id<>ua order by created_at limit 1;
