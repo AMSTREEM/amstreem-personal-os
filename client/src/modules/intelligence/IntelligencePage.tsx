@@ -69,8 +69,8 @@ export function IntelligencePage(){
    <aside className="intelligence-branches" aria-label="Thread history">
     <div className="intelligence-panel-title"><span><GitBranch size={14}/> THREAD HISTORY</span><span>{nodes.length} nodes</span></div>
     <div className="intelligence-branch-list">
-     {nodes.filter(n=>n.role==='user').map(node=><button key={node.id} type="button" onClick={()=>{setNewRoot(false);setSelectedId(node.id);}} className={'intelligence-branch-item'+(path.some(p=>p.id===node.id)?' is-current':'')}>
-      <span className="intelligence-branch-dot"/><span>{node.content}</span><small>{fmt(node.created_at)}</small>
+     {nodes.map(node=><button key={node.id} type="button" onClick={()=>{setNewRoot(false);setSelectedId(node.id);}} className={'intelligence-branch-item'+(path.some(p=>p.id===node.id)?' is-current':'')}>
+      <span className="intelligence-branch-dot"/><span><b>{node.role}</b> · {node.content}</span><small>{fmt(node.created_at)}</small>
      </button>)}
      {!nodes.length&&<div className="intelligence-branch-empty"><Sparkles size={17}/><p>Your first question starts a new thread.</p></div>}
     </div>
