@@ -41,6 +41,7 @@ export function StreamPage(){
   const [hoverMinute,setHoverMinute]=useState<number|null>(null);
   const [pendingConflict,setPendingConflict]=useState<Conflict|null>(null);
   const [proposalError,setProposalError]=useState('');
+  const [resolving,setResolving]=useState(false);
   const [savingId,setSavingId]=useState<number|null>(null);
   const month=monthFor(date);
   const tasks=useQuery({queryKey:['tasks'],queryFn:()=>api<Task[]>('/tasks')});
@@ -100,7 +101,10 @@ export function StreamPage(){
       catch(error) { await api('/calendar/events/'+created.id,{method:'DELETE'}); throw error; }
       return created;
     },
-    onSuccess:()=>{void client.invalidateQueries({queryKey:['calendar',month]});void client.invalidateQueries({queryKey:['tasks']});}
+    onSuccess:(created,variables)=>{
+      setPlacements(rows=>rows.map(row=>row.id===variables.item.id?{...row,id:'event-'+created.id,start:created.start_at.slice(0,16)}:row));
+      void client.invalidateQueries({queryKey:['calendar',month]});void client.invalidateQueries({queryKey:['tasks']});
+    }
   });
 
   const minuteAt=(element:HTMLDivElement,clientX:number)=>slotForCoordinate(clientX,element.getBoundingClientRect());
@@ -154,6 +158,7 @@ export function StreamPage(){
   const resolve=async()=>{
     if(!pendingConflict)return;
     setProposalError('');
+    setResolving(true);
     try{
       const {data:{user},error:authError}=await supabase.auth.getUser();
       if(authError||!user)throw new Error('Sign in again before creating an Airlock proposal.');
@@ -174,6 +179,7 @@ export function StreamPage(){
       }}));
       setPendingConflict(null);
     }catch(error){setProposalError(error instanceof Error?error.message:'Could not create the Airlock proposal.');}
+    finally{setResolving(false);}
   };
 
   const goDate=(delta:number)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+delta);setDate(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(d));};
@@ -213,7 +219,7 @@ export function StreamPage(){
       </div>
       <p className="stream-hint">Drag an unplaced task or a scheduled stone. Focus a stone and use ← / → to nudge it by 15 minutes.</p>
     </section>:<section className="stream-grid" aria-label="Grid plan view"><div className="stream-grid__head"><span>TIME</span><span>PLAN / COMMITMENTS</span></div>{Array.from({length:12},(_,index)=>DAY_START+index*60).map(minute=>{const slot=items.filter(item=>minutesOf(item.start)>=minute&&minutesOf(item.start)<minute+60);return <div className="stream-grid__row" key={minute}><time>{slotLabel(minute)}</time><div>{slot.length?slot.map(item=><article key={item.id} className={item.taskId?'is-task':''}><strong>{item.title}</strong><small>{slotLabel(minutesOf(item.start))} · {item.minutes}m</small><button type="button" onClick={()=>nudge(item,-SLOT_MINUTES)} aria-label={'Move '+item.title+' 15 minutes earlier'}>−15m</button><button type="button" onClick={()=>nudge(item,SLOT_MINUTES)} aria-label={'Move '+item.title+' 15 minutes later'}>+15m</button></article>):<span className="stream-grid__empty">Open water</span>}</div></div>})}</section>}
-    {pendingConflict&&<section className="stream-conflict" role="alert"><span className="stream-eddy">⟲</span><div><strong>There's an eddy here.</strong><p>{pendingConflict.title} at {slotLabel(pendingConflict.start)} needs {pendingConflict.minutes} minutes and would overlap {pendingConflict.conflicts.map(item=>item.title).join(', ')||'the available daily capacity'}. Resolve creates a reviewable Airlock proposal; nothing moves yet.</p>{proposalError&&<small className="stream-error">{proposalError}</small>}</div><button type="button" onClick={()=>void resolve()} disabled={!!proposalError&&false}><Sparkles size={14}/> Resolve</button><button type="button" className="stream-dismiss" onClick={()=>{setPendingConflict(null);setProposalError('');}}>Dismiss</button></section>}
+    {pendingConflict&&<section className="stream-conflict" role="alert"><span className="stream-eddy">⟲</span><div><strong>There's an eddy here.</strong><p>{pendingConflict.title} at {slotLabel(pendingConflict.start)} needs {pendingConflict.minutes} minutes and would overlap {pendingConflict.conflicts.map(item=>item.title).join(', ')||'the available daily capacity'}. Resolve creates a reviewable Airlock proposal; nothing moves yet.</p>{proposalError&&<small className="stream-error">{proposalError}</small>}</div><button type="button" onClick={()=>void resolve()} disabled={resolving}><Sparkles size={14}/>{resolving?'Creating…':'Resolve'}</button><button type="button" className="stream-dismiss" onClick={()=>{setPendingConflict(null);setProposalError('');}}>Dismiss</button></section>}
     <section className="stream-queue"><div className="stream-queue__heading"><div><span className="stream-kicker">UNPLACED STONES</span><h2>Work waiting for a place</h2></div><span>{openTasks.length} open</span></div>{openTasks.length?openTasks.map(task=><div className="stream-queue__stone" key={task.id} draggable onDragStart={event=>startDrag(event,{kind:'task',id:task.id})} onDragEnd={()=>{setDragging(null);setHoverMinute(null);}}><span className="stream-queue__grip">⠿</span><div><strong>{task.title}</strong><small>{task.project_title||'Independent task'} · {task.focus_minutes||60}m</small></div><span className="stream-queue__effort">{task.focus_minutes||60}m</span></div>):<p className="stream-empty">No open tasks to place.</p>}</section>
     <p className="stream-footnote"><Clock3 size={13}/> {reduced?'Reduced motion is active — turbulence and displacement are disabled.':'Water turbulence signals overload before you commit.'} Stream and Grid read the same calendar events and task queue.</p>
   </main>;
