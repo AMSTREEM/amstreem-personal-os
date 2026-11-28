@@ -22,7 +22,7 @@ for (const file of sourceFiles) {
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const aiImports = new Set();
   function collectImports(node) {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /(^|\\/)ai(\\/|$)/i.test(node.moduleSpecifier.text)) {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /(^|\/)ai(\/|$)/i.test(node.moduleSpecifier.text)) {
       const bindings = node.importClause?.namedBindings;
       if (bindings && ts.isNamedImports(bindings)) for (const item of bindings.elements) aiImports.add(item.name.text);
       if (node.importClause?.name) aiImports.add(node.importClause.name.text);
