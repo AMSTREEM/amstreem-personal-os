@@ -20,7 +20,8 @@ function WordFade({text}:{text:string}){
 export function IntelligencePage(){
  const queryClient=useQueryClient();
  const reduced=useReducedMotion();
- const [selectedId,setSelectedId]=useState<string|null>(null);\n const [newRoot,setNewRoot]=useState(false);
+ const [selectedId,setSelectedId]=useState<string|null>(null);
+ const [newRoot,setNewRoot]=useState(false);
  const [question,setQuestion]=useState('');
  const [decisionOpen,setDecisionOpen]=useState(false);
  const [decision,setDecision]=useState('');
@@ -42,7 +43,8 @@ export function IntelligencePage(){
   const userNode:StoredNode={id:userId,parent_id:parent,role:'user',content:prompt,context:[],created_at:new Date().toISOString()};
   const {data,error:invokeError}=await supabase.functions.invoke('intelligence-mock',{body:{question:prompt}});
   if(invokeError)throw invokeError;
-  if(!data||!Array.isArray(data.claims)||typeof data.reply!=='string'||!Array.isArray(data.used_claim_ids))throw new Error('The mock Intelligence function returned an invalid response.');\n  if(data.used_claim_ids.length!==data.claims.length||data.claims.some((claim:ContextClaim)=>!data.used_claim_ids.includes(claim.id)))throw new Error('Context manifest mismatch: refusing to omit a memory used by the reply.');
+  if(!data||!Array.isArray(data.claims)||typeof data.reply!=='string'||!Array.isArray(data.used_claim_ids))throw new Error('The mock Intelligence function returned an invalid response.');
+  if(data.used_claim_ids.length!==data.claims.length||data.claims.some((claim:ContextClaim)=>!data.used_claim_ids.includes(claim.id)))throw new Error('Context manifest mismatch: refusing to omit a memory used by the reply.');
   const contexts=listContext(data.claims as ContextClaim[]);
   const assistantNode:StoredNode={id:assistantId,parent_id:userId,role:'assistant',content:data.reply,context:contexts,created_at:new Date().toISOString(),metadata:{mode:data.mode||'mock',used_claim_ids:data.used_claim_ids||[]}};
   buildBranch(nodes,parent,userNode,assistantNode);
