@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, FileJson, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import AppearanceSettings from './AppearanceSettings';
 
 const exportTables = [
   'memories',
@@ -74,7 +75,7 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
     }
   };
 
-  return <section className="privacy-settings">
+  return <section className="privacy-settings">\n    <AppearanceSettings/>
     <div className="privacy-intro">
       <span className="kicker"><ShieldCheck size={12}/> CONTROL YOUR SPACE</span>
       <h2>Your data. <em>Your decision.</em></h2>
