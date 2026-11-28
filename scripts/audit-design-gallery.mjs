@@ -15,8 +15,15 @@ try {
   if (!ready) throw new Error('Vite dev server did not become ready');
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  page.on('pageerror', error => console.error('Browser page error:', error.stack || error.message));
+  page.on('console', message => { if (message.type() === 'error') console.error('Browser console error:', message.text()); });
   await page.goto('http://127.0.0.1:4173/dev/gallery', { waitUntil: 'networkidle' });
-  await page.locator('.atlas-gallery').waitFor();
+  try {
+    await page.locator('.atlas-gallery').waitFor({ timeout: 10000 });
+  } catch {
+    console.error('Gallery route diagnostics:', { url: page.url(), title: await page.title(), body: (await page.locator('body').innerText()).slice(0, 4000) });
+    throw new Error('Design gallery did not mount in the Vite browser audit');
+  }
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const audit = await page.evaluate(async () => window.axe.run(document.querySelector('.atlas-gallery')));
   if (audit.violations.length) {
