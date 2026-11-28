@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
-import { claimsAt, diffClaims, getMemoryChanges, buildDensityTicks } from '../client/src/modules/my-world/history.ts';
+import { claimsAt, diffClaims, getMemoryChanges, buildDensityTicks } from '../client/src/modules/my-world/history.mjs';
 
 const claim=(id,overrides={})=>({
  id,user_id:'user',entity_id:null,text:id,state:'known',source:{kind:'test'},confidence:null,
