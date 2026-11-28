@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, CalendarClock, Clock3, GitCompareArrows, History, Sparkles } from 'lucide-react';
@@ -36,7 +37,7 @@ export function MyWorldPage() {
   const baseline=useMemo(()=>claimsAt(claims,baselineAt),[claims,baselineAt]);
   const diff=useMemo(()=>diffClaims(baseline,visible),[baseline,visible]);
   const ticks=useMemo(()=>buildDensityTicks(claims,changes),[claims,changes]);
-  const current=activeIndex===changes.length-1;
+  const current=!changes.length||activeIndex===changes.length-1;
   const displayed=diffMode?[...diff.added,...diff.removed]:visible;
   const successorById=useMemo(()=>new Map(claims.map(claim=>[claim.id,claim])),[claims]);
   const stillTrue=useMutation({mutationFn:async(claim:MemoryClaim)=>{
@@ -48,7 +49,7 @@ export function MyWorldPage() {
     if(error)throw error;
   },onSuccess:()=>{void queryClient.invalidateQueries({queryKey:['my-world','history']});}});
   const move=(next:number)=>setIndex(Math.max(0,Math.min(changes.length-1,next)));
-  const onScrubberKey=(event:React.KeyboardEvent<HTMLInputElement>)=>{
+  const onScrubberKey=(event:KeyboardEvent<HTMLInputElement>)=>{
     if(event.key==='ArrowLeft'){event.preventDefault();move(activeIndex-1);}
     if(event.key==='ArrowRight'){event.preventDefault();move(activeIndex+1);}
     if(event.key==='Home'){event.preventDefault();move(0);}
