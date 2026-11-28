@@ -74,6 +74,7 @@ export function SettingsPage() {
   const [streaksEnabledModules, setStreaksEnabledModules] = useState<string[]>(defaultStreakModules);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [notificationCategories, setNotificationCategories] = useState<string[]>([]);
+  const [autoApproveCategories, setAutoApproveCategories] = useState<string[]>([]);
   const [notificationQuietHours, setNotificationQuietHours] = useState({ start: '22:00', end: '08:00' });
   const [soundFeedback, setSoundFeedback] = useState(() => { try { return localStorage.getItem('atlas-sound-feedback') === 'on'; } catch { return false; } });
   const [highContrast, setHighContrast] = useState(() => { try { return localStorage.getItem('atlas-high-contrast') === 'on'; } catch { return false; } });
@@ -96,13 +97,14 @@ export function SettingsPage() {
       try { const saved = settings.data.streaks_enabled_modules ? JSON.parse(settings.data.streaks_enabled_modules) : defaultStreakModules; setStreaksEnabledModules(Array.isArray(saved) ? saved.filter((id: string) => id === 'habits') : defaultStreakModules); } catch { setStreaksEnabledModules(defaultStreakModules); }
       setNotificationsEnabled(settings.data.notifications_enabled === 'true');
       try { const saved = settings.data.notification_categories ? JSON.parse(settings.data.notification_categories) : []; setNotificationCategories(Array.isArray(saved) ? saved.filter((id: string) => notificationCategoryOptions.some(item => item.id === id)) : []); } catch { setNotificationCategories([]); }
+      try { const saved = settings.data.auto_approve_categories ? JSON.parse(settings.data.auto_approve_categories) : []; setAutoApproveCategories(Array.isArray(saved) ? saved.filter((id: string) => ['tasks','schedule_blocks','habits'].includes(id)) : []); } catch { setAutoApproveCategories([]); }
       try { const saved = settings.data.notification_quiet_hours ? JSON.parse(settings.data.notification_quiet_hours) : { start: '22:00', end: '08:00' }; setNotificationQuietHours({ start: saved.start || '22:00', end: saved.end || '08:00' }); } catch { setNotificationQuietHours({ start: '22:00', end: '08:00' }); }
     }
   }, [settings.data]);
   const save = useMutation({
     mutationFn: async () => {
       applyAtlasTheme(theme);
-      const saved = await api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), timezone, theme, features, life_areas: selectedLifeAreas, communication_style: communicationStyle, xp_enabled_modules: xpEnabledModules, streaks_enabled_modules: streaksEnabledModules, notifications_enabled: notificationsEnabled, notification_categories: notificationCategories, notification_quiet_hours: notificationQuietHours }));
+      const saved = await api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), timezone, theme, features, life_areas: selectedLifeAreas, communication_style: communicationStyle, xp_enabled_modules: xpEnabledModules, streaks_enabled_modules: streaksEnabledModules, notifications_enabled: notificationsEnabled, notification_categories: notificationCategories, notification_quiet_hours: notificationQuietHours, auto_approve_categories: autoApproveCategories }));
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error('Sign in again to save your theme preference.');
       const { error: themeError } = await (supabase as any).from('user_settings').upsert({ user_id: user.id, theme, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
@@ -191,6 +193,19 @@ export function SettingsPage() {
               <label>Quiet hours end <input type="time" value={notificationQuietHours.end} onChange={event => setNotificationQuietHours(current => ({ ...current, end: event.target.value }))} /></label>
             </div>
           </>}
+        </Field>
+        <Field label="Airlock · low-risk auto-approval">
+          <p className="field__hint">Selected categories may approve Low-risk proposals automatically and notify you. Medium and High risk always require your 600 ms hold.</p>
+          <div className="settings-module-grid">
+            {[
+              {id:'tasks',name:'Tasks',desc:'Small task edits and status changes.'},
+              {id:'schedule_blocks',name:'Schedule blocks',desc:'Low-risk calendar adjustments.'},
+              {id:'habits',name:'Habits',desc:'Low-risk habit record changes.'}
+            ].map(item=><label className="settings-module-choice" key={item.id}>
+              <input type="checkbox" checked={autoApproveCategories.includes(item.id)} onChange={event=>setAutoApproveCategories(current=>event.target.checked?[...current,item.id]:current.filter(id=>id!==item.id))}/>
+              <span><b>{item.name}</b><small>{item.desc}</small></span>
+            </label>)}
+          </div>
         </Field>
         <Field label="Optional workspace views"><p className="field__hint">Your six core pillars always stay available. Turn secondary views on or off as your workspace needs change.</p><div className="settings-module-grid">{[{id:'calendar',name:'Calendar',desc:'A calendar view inside Projects & Tasks.'},{id:'library',name:'Personal Library',desc:'A library tab inside Learning Studio.'}].map(module => <label className="settings-module-choice" key={module.id}><input type="checkbox" checked={features.includes(module.id)} onChange={event => setFeatures(current => event.target.checked ? [...current,module.id] : current.filter(id => id !== module.id))} /><span><b>{module.name}</b><small>{module.desc}</small></span></label>)}</div></Field>
         <Field label="Micro-feedback"><label className="settings-module-choice"><input type="checkbox" checked={soundFeedback} onChange={event => { const enabled = event.target.checked; setSoundFeedback(enabled); try { localStorage.setItem('atlas-sound-feedback', enabled ? 'on' : 'off'); } catch { /* Optional audio. */ } if (enabled) primeAtlasAudio(); }} /><span><b>Subtle sound cues</b><small>Quiet 15ms ticks for task and prayer check-offs, plus a soft Focus completion chime. Off by default.</small></span></label></Field>
