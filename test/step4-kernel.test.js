@@ -57,3 +57,11 @@ test('Zustand graph store loads owner-scoped view, edges and as-of claims throug
  const store=fs.readFileSync(path.join(__dirname,'..','client/src/kernel/graph.store.ts'),'utf8');
  assert.match(store,/create<GraphState>/); assert.match(store,/from\('entities_v'\)/); assert.match(store,/from\('edges'\)/); assert.match(store,/rpc\('claims_as_of'/);
 });
+
+test('legacy explicit approvals are promoted only through authenticated client RPC',()=>{
+ const rpc=fs.readFileSync(path.join(__dirname,'..','supabase/migrations/20261128213000_step4_legacy_confirmations.sql'),'utf8');
+ const store=fs.readFileSync(path.join(__dirname,'..','client/src/kernel/graph.store.ts'),'utf8');
+ assert.match(rpc,/security invoker/i); assert.match(rpc,/source='user_confirmed'/);
+ assert.match(rpc,/v_role <> 'authenticated'/); assert.match(rpc,/auth\.uid\(\)/);
+ assert.match(store,/import_legacy_confirmed_memory_claims/);
+});
