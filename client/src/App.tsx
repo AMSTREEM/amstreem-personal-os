@@ -17,6 +17,7 @@ const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ defau
 const HabitsSelfControlView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.HabitsSelfControlView })));
 const LearningLibraryView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.LearningLibraryView })));
 const ReviewsInsightsView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.ReviewsInsightsView })));
+const LatticeCanvas = lazy(() => import('./modules/lattice/LatticeCanvas').then(module => ({ default: module.LatticeCanvas })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(module => ({ default: module.SettingsPage })));
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then(module => ({ default: module.HistoryPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })));
@@ -57,7 +58,7 @@ export function App() {
       {v2Enabled && <Route path="/v2" element={<V2Shell />}>
         <Route index element={<Navigate to="today" replace />} />
         <Route path="today" element={<TodayPage />} />
-        <Route path="lattice" element={<GoalsPage />} />
+        <Route path="lattice" element={<LatticeCanvas />} />
         <Route path="intelligence" element={<ReviewsInsightsView />} />
         <Route path="plan" element={<FocusWorkspace />} />
         <Route path="habits" element={<HabitsSelfControlView />} />
