@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Circle, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import DailySchedule from './DailySchedule';
+import StreamRiver from './StreamRiver';
 
 type Task = {
   id: string;
@@ -27,6 +28,7 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
   const [error, setError] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
   const [busyId, setBusyId] = useState('');
+  const [view, setView] = useState<'river'|'grid'>('river');
 
   const load = async () => {
     if (!supabase) { setLoading(false); return; }
@@ -116,12 +118,14 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
           <button onClick={() => setWeekOffset(value => value - 1)} aria-label="Previous week"><ArrowLeft size={15}/></button>
           <button onClick={() => setWeekOffset(0)}>Today</button>
           <button onClick={() => setWeekOffset(value => value + 1)} aria-label="Next week"><ArrowRight size={15}/></button>
+          <div className="stream-view-toggle"><button className={view==='river'?'active':''} onClick={()=>setView('river')}>River</button><button className={view==='grid'?'active':''} onClick={()=>setView('grid')}>Grid</button></div>
         </div>
       </div>
       {error && <div className="life-error" role="alert">{error}</div>}
       {loading ? <div className="life-empty">Gathering your week…</div> : (
         <>
-          <div className="planning-days">
+          {view==='river'&&<StreamRiver tasks={tasks} days={days.map(date=>({date,key:toDateKey(date)}))} onMove={(task,date)=>void moveTask(task,date)}/>}
+          <div className={view==='grid'?"planning-days":"planning-days is-hidden"}>
             {days.map(date => {
               const key = toDateKey(date);
               const dayTasks = tasks.filter(task => task.due_date === key);
