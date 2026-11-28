@@ -13,7 +13,8 @@
     "test": "node --test",
     "prebuild": "npm run typecheck && npm test && npm audit",
     "postbuild": "node scripts/check-bundle-budget.js",
-    "check:themes": "node scripts/check-theme-contrast.js"
+    "check:themes": "node scripts/check-theme-contrast.js",
+    "lint:ink": "node scripts/lint-ink.mjs"
   },
   "engines": {
     "node": ">=20"
