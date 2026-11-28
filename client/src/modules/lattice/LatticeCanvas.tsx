@@ -1,14 +1,14 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background, BackgroundVariant, Controls, Handle, MiniMap, Position, ReactFlow,
-  ReactFlowProvider, addEdge, useEdgesState, useNodesState, useReactFlow,
+  ReactFlowProvider, useEdgesState, useNodesState, useReactFlow,
   type Connection, type Edge, type EdgeProps, type Node, type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CircleDot, Crosshair, Link2, Maximize2, Sparkles } from 'lucide-react';
 import { useGraphStore, type GraphEntity, type GraphEdge } from '../../kernel/graph.store';
 import { supabase } from '../../lib/supabase';
-import { LATTICE_CROSSFADE_MS, LATTICE_RENDER_MARGIN, LATTICE_ZOOM, levelForZoom, type SemanticZoomLevel } from './zoom';
+import { attentionMass, LATTICE_CROSSFADE_MS, LATTICE_RENDER_MARGIN, LATTICE_ZOOM, levelForZoom, type SemanticZoomLevel } from './zoom';
 import './lattice.css';
 
 type LatticeNodeData = {
@@ -29,7 +29,7 @@ type LatticeEdge = Edge<{ relation: string }, 'lattice'>;
 
 function entityKind(entity: GraphEntity): 'ambition'|'goal'|'project'|'task' {
   if (['ambition','goal','project','task'].includes(entity.kind)) return entity.kind as 'ambition'|'goal'|'project'|'task';
-  if (entity.kind === 'event' || entity.kind === 'habit') return 'task';
+  if (entity.kind === 'event' || entity.kind === 'habit' || entity.kind === 'memory' || entity.kind === 'note') return 'task';
   return 'project';
 }
 function readNumber(body: Record<string, unknown>, key: string) { const n=Number(body[key]); return Number.isFinite(n)?n:0; }
@@ -71,6 +71,8 @@ function positionNodes(entities: GraphEntity[], edges: GraphEdge[]): LatticeNode
     const done=Boolean(body.done)||Boolean(body.completed)||['completed','done'].includes(String(body.status||'').toLowerCase());
     const totalTasks=Math.max(1,readNumber(body,'total')||1);
     const progress=Math.min(100,Math.max(0,readNumber(body,'progress')|| (done?100:0)));
+    const activity=Array.isArray(body.attention_last_30_days)?body.attention_last_30_days.map(value=>Number(value)||0):[];
+    const mass=attentionMass(activity);
     nodes.push({id:entity.id,type:'lattice',position:{x,y},data:{
       entity,level:2,progress:progress||Math.min(100,readNumber(body,'completed')/totalTasks*100),
       nextAction:readString(body,'next_action','nextAction','description') || 'Choose the next action',
@@ -78,7 +80,7 @@ function positionNodes(entities: GraphEntity[], edges: GraphEdge[]): LatticeNode
       lastTouched:readString(body,'updated_at','created_at') || entity.created_at,
       today:Boolean(body.today)||Boolean(body.is_today),orphan,attention:readNumber(body,'attention')||1,
       intrinsic:readString(body,'life_area','intrinsic_area'),onFocus:()=>{}
-    },style:{width:kind==='ambition'?190:kind==='goal'?170:kind==='project'?210:190}});
+    },style:{width:kind==='ambition'?mass:kind==='goal'?170:kind==='project'?210:190}});
   };
   regular.forEach((entity,index)=>add(entity,index,regular.length,false));
   orphans.forEach((entity,index)=>add(entity,index,orphans.length,true));
@@ -88,8 +90,10 @@ function positionNodes(entities: GraphEntity[], edges: GraphEdge[]): LatticeNode
 const SemanticNode=memo(function SemanticNode({data,selected}:NodeProps<LatticeNode>) {
   const kind=entityKind(data.entity);
   const [label,setLabel]=useState(data.entity.title);
+  const [morph,setMorph]=useState(false);
   useEffect(()=>setLabel(data.entity.title),[data.entity.title]);
-  return <div className={['lattice-node',`lattice-node--${kind}`,`lattice-node--zoom-${data.level}`,data.orphan?'is-orphan':'',data.today?'is-today':'',selected?'is-selected':''].join(' ')} onDoubleClick={()=>data.onFocus(data.entity)}>
+  useEffect(()=>{setMorph(true);const timer=window.setTimeout(()=>setMorph(false),LATTICE_CROSSFADE_MS);return()=>window.clearTimeout(timer);},[data.level]);
+  return <div className={['lattice-node',`lattice-node--${kind}`,`lattice-node--zoom-${data.level}`,morph?'is-morphing':'',data.orphan?'is-orphan':'',data.today?'is-today':'',selected?'is-selected':''].join(' ')} onDoubleClick={()=>data.onFocus(data.entity)}>
     <Handle type="target" position={Position.Top} />
     {data.level===0 ? <><span className="lattice-node__mass"/><strong>{data.entity.title}</strong></> :
     data.level===1 ? <><div className="lattice-node__capsule"><span className="lattice-node__progress" style={{'--progress':`${data.progress}%`} as React.CSSProperties}/><strong>{data.entity.title}</strong><small>{Math.round(data.progress)}%</small></div></> :
@@ -122,35 +126,41 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
   const [flowEdges,setFlowEdges,onEdgesChange]=useEdgesState<LatticeEdge>([]);
   const [zoom,setZoom]=useState(1);
   const [activeEntity,setActiveEntity]=useState<GraphEntity|null>(null);
-  const nodeLookup=useMemo(()=>new Map(entities.map(entity=>[entity.id,entity])),[entities]);
+  const latticeEntities=useMemo(()=>entities.filter(entity=>['ambition','goal','project','task'].includes(entity.kind)),[entities]);
+  const nodeLookup=useMemo(()=>new Map(latticeEntities.map(entity=>[entity.id,entity])),[latticeEntities]);
   useEffect(()=>{
-    const next=positionNodes(entities,edges);
+    const next=positionNodes(latticeEntities,edges);
     next.forEach(node=>{node.data.onFocus=entity=>{setActiveEntity(entity);onFocus(entity);};});
     setNodes(next);
     const nextEdges:LatticeEdge[]=edges.map(edge=>({id:edge.id,source:edge.src,target:edge.dst,type:'lattice',data:{relation:edge.type}}));
     const linked=new Set(nextEdges.map(edge=>edge.source+':'+edge.target));
-    for(const entity of entities) {
+    for(const entity of latticeEntities) {
       const parent=parentSource(entity);
       const resolved=entities.find(item=>item.source_id===parent);
       if(resolved&&!linked.has(resolved.id+':'+entity.id)) nextEdges.push({id:`legacy-${resolved.id}-${entity.id}`,source:resolved.id,target:entity.id,type:'lattice',data:{relation:'serves'}});
     }
     setFlowEdges(nextEdges);
-  },[entities,edges,setNodes,setFlowEdges,onFocus]);
+  },[latticeEntities,edges,setNodes,setFlowEdges,onFocus]);
   useEffect(()=>{const handler=()=>setZoom(getZoom());window.addEventListener('resize',handler);return()=>window.removeEventListener('resize',handler);},[getZoom]);
   const currentLevel=levelForZoom(zoom);
   useEffect(()=>{setNodes(current=>current.map(node=>node.data.level===currentLevel?node:{...node,data:{...node.data,level:currentLevel}}));},[currentLevel,setNodes]);
   const connect=useCallback((connection:Connection)=>{if(connection.source&&connection.target)onLink(connection.source,connection.target);},[onLink]);
-  const onNodeDragStart=useCallback((_event:MouseEvent|TouchEvent,_node:LatticeNode)=>{},[]);
+  const draggedNode=useRef<string|null>(null);
+  const onNodeDragStart=useCallback((_event:MouseEvent|TouchEvent,node:LatticeNode)=>{draggedNode.current=node.id;},[]);
   const onNodeDragStop=useCallback((event:MouseEvent|TouchEvent,node:LatticeNode)=>{
-    const touch='touches' in event ? event.changedTouches[0] : null;
+    const touch='changedTouches' in event ? event.changedTouches[0] : null;
     const clientX=touch?.clientX ?? ('clientX' in event ? event.clientX : 0);
     const clientY=touch?.clientY ?? ('clientY' in event ? event.clientY : 0);
-    const target=document.querySelector('.lattice-life-ring')?.getBoundingClientRect();
-    if(target&&clientX>=target.left&&clientX<=target.right&&clientY>=target.top&&clientY<=target.bottom&&entityKind(node.data.entity)==='task') {
-      const area=prompt('Mark this as intrinsic to which Life Ring area? Rest, Relationships, Recreation, Faith or Health');
-      if(area)onIntrinsic(node.id,area);
+    const hit=document.elementFromPoint(clientX,clientY);
+    const lifeSegment=hit?.closest('.lattice-life-ring__segment');
+    if(lifeSegment&&entityKind(node.data.entity)==='task') {
+      const area=(lifeSegment.textContent||'').trim();if(area)onIntrinsic(node.id,area);
+      draggedNode.current=null;return;
     }
-  },[onIntrinsic]);
+    const targetNode=hit?.closest<HTMLElement>('.react-flow__node[data-id]')?.dataset.id;
+    if(targetNode&&targetNode!==node.id&&node.data.orphan) onLink(targetNode,node.id);
+    draggedNode.current=null;
+  },[onIntrinsic,onLink]);
   const flyTo=useCallback((nodeId:string)=>{
     const node=getNode(nodeId);if(!node)return;
     const width=Number(node.width)||190,height=Number(node.height)||100;
@@ -163,7 +173,7 @@ function CanvasInner({entities,edges,onFocus,onLink,onIntrinsic,faithEnabled}:{e
     <div className="lattice-canvas__viewport">
       <ReactFlow nodes={nodes} edges={flowEdges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect} onNodeDoubleClick={(_event,node)=>flyTo(node.id)} onNodeDragStart={onNodeDragStart} onNodeDragStop={onNodeDragStop} onMove={(_event,viewport)=>setZoom(viewport.zoom)} minZoom={LATTICE_ZOOM.min} maxZoom={LATTICE_ZOOM.max} onlyRenderVisibleElements nodesDraggable nodesConnectable elementsSelectable fitView proOptions={{hideAttribution:true}} defaultEdgeOptions={{type:'lattice'}}>
         <Background variant={BackgroundVariant.Dots} gap={28} size={1}/>
-        <MiniMap position="bottom-left" pannable zoomable nodeColor={node=>node.data?.entity ? 'var(--am-accent-500)' : 'var(--am-tx-2)'} className="lattice-minimap"/>
+        <MiniMap position="bottom-left" pannable zoomable nodeColor={node=>Number((node.data as LatticeNodeData|undefined)?.attention||0)>3?'var(--am-danger)':Number((node.data as LatticeNodeData|undefined)?.attention||0)>1?'var(--am-warn)':'var(--am-accent-500)'} className="lattice-minimap"/>
         <Controls position="bottom-right" showInteractive={false}/>
       </ReactFlow>
       <LifeRing enabled={faithEnabled} onDrop={markIntrinsic}/>
@@ -183,10 +193,14 @@ export function LatticeCanvas({faithEnabled=false}:{faithEnabled?:boolean}) {
   useEffect(()=>{void loadGraph(supabase);},[loadGraph]);
   const focus=useCallback((entity:GraphEntity)=>{setSelectedEntity(entity.id);window.dispatchEvent(new CustomEvent('amstreem:lattice-focus',{detail:{entity}}));},[setSelectedEntity]);
   const link=useCallback(async(source:string,target:string)=>{
-    const known=new Set(entities.map(entity=>entity.id));
-    if(!known.has(source)||!known.has(target)){setLinkError('This legacy item is read-only until it is migrated into the graph kernel.');return;}
+    const byId=new Map(entities.map(entity=>[entity.id,entity]));
+    const sourceEntity=byId.get(source),targetEntity=byId.get(target);
+    if(!sourceEntity||!targetEntity){setLinkError('One of these items is no longer available. Refresh the Lattice and try again.');return;}
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){setLinkError('Sign in again to connect these items.');return;}
+    const materialized=[sourceEntity,targetEntity].map(entity=>({id:entity.id,user_id:user.id,kind:entity.kind,title:entity.title,body:entity.body,source_table:entity.source_table,source_id:entity.source_id}));
+    const {error:materializeError}=await (supabase as any).from('entities').upsert(materialized,{onConflict:'user_id,source_table,source_id',ignoreDuplicates:true});
+    if(materializeError){setLinkError(materializeError.message);return;}
     const {error}=await (supabase as any).from('edges').insert({user_id:user.id,src:source,dst:target,type:'serves',weight:1});
     if(error){setLinkError(error.message);return;}
     await loadGraph(supabase);setLinkError(null);
