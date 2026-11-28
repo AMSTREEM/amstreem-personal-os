@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { OmniCommand } from './OmniCommand';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, BookOpen, BrainCircuit, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Heart, House, ListChecks, MoonStar, MoreHorizontal, PanelRight, Pin, Settings2, ShieldCheck, Target, X } from 'lucide-react';
 import './v2-shell.css';
@@ -68,6 +70,11 @@ export function V2Shell() {
   const [orbCount, setOrbCount] = useState(0);
   const [omniPreview, setOmniPreview] = useState<{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null>(null);
   const [airlockProposal, setAirlockProposal] = useState<{verb:string;scope:string|null}|null>(null);
+  const pendingProposalCount = useQuery({queryKey:['airlock','pending-count'],queryFn:async()=>{
+    const {count,error}=await (supabase as any).from('proposals').select('id',{count:'exact',head:true}).eq('status','pending');
+    if(error)throw error;return count||0;
+  },refetchInterval:30000});
+  useEffect(()=>{if(pendingProposalCount.data!==undefined){setOrbCount(pendingProposalCount.data);setOrbState(pendingProposalCount.data>0?'proposal':'idle');}},[pendingProposalCount.data]);
   const handleOmniPreview = useCallback((value:{mode:'go'|'do'|'ask';query:string;title:string;detail:string;destructive:boolean}|null) => {
     setOmniPreview(value);
     if (value) { setContextOpen(true); setSnap(50); }
