@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelForZoom, LATTICE_ZOOM, attentionMass } from '../client/src/modules/lattice/zoom.ts';
+import { levelForZoom, LATTICE_ZOOM, attentionMass } from '../client/src/modules/lattice/zoom.js';
 
 test('semantic zoom thresholds match blueprint §4.1 and §16',()=>{
   assert.equal(levelForZoom(0.15),0);
