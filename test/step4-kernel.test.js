@@ -22,7 +22,7 @@ test('AI gateway allowlists only non-confirmed claim states and forwards user JW
 });
 test('database trigger rejects confirmed outside owning authenticated client',()=>{
  assert.match(migration,/jwt_role <> 'authenticated'/);
- assert.match(migration,/auth\.uid\(\) <> new\.user_id/);
+ assert.match(migration,/\(select auth\.uid\(\)\) <> new\.user_id/);
  assert.match(migration,/current_user = 'service_role'/);
  assert.match(migration,/before insert or update of state, user_id on public\.claims/i);
 });
