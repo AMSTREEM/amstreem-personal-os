@@ -34,7 +34,6 @@ export function IntelligencePage(){
  const nodes=nodesQuery.data||[];
  const activeId=newRoot?null:(selectedId&&nodes.some(n=>n.id===selectedId)?selectedId:nodes.at(-1)?.id||null);
  const path=useMemo(()=>activeId?getThreadPath(nodes,activeId):[],[nodes,activeId]);
- const leaf=path.at(-1)||null;
  const branchCount=(id:string)=>getBranches(nodes,id).length;
  const ask=useMutation({mutationFn:async()=>{
   const prompt=question.trim();if(!prompt)throw new Error('Write a question first.');
