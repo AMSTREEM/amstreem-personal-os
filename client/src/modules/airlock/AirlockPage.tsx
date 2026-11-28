@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { BookOpenCheck, History, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { PageHeader } from '../../components/ui';
 import { ProposalCard, type AirlockProposal } from './ProposalCard';
 import './airlock.css';
@@ -30,9 +31,7 @@ export function AirlockPage() {
     const {data,error}=await (supabase as any).from('ledger').select('*').order('created_at',{ascending:false}).limit(500);
     if(error)throw error;return (data||[]) as LedgerRow[];
   }});
-  const settings=useQuery({queryKey:['settings'],queryFn:async()=>{
-    const response=await fetch('/api/settings');if(!response.ok)throw new Error('Could not load approval policy.');return response.json() as Promise<Settings>;
-  }});
+  const settings=useQuery({queryKey:['settings'],queryFn:()=>api<Settings>('/settings')});
   const policies=useMemo(()=>{
     try {const value=JSON.parse(settings.data?.auto_approve_categories||'[]');return Array.isArray(value)?value as string[]:[];}catch{return [];}
   },[settings.data?.auto_approve_categories]);
