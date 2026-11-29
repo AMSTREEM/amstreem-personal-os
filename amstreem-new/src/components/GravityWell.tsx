@@ -1,7 +1,8 @@
 import { Clock3, Orbit } from 'lucide-react';
 import { Ink } from '../design/primitives';
+import type { LatticeItem } from '../modules/lattice/graph';
 
-type Task = { id: string; title: string; due_date: string | null; priority: 'low' | 'normal' | 'high'; status: string };
+type Task = LatticeItem;
 type Block = { id: string; title: string; start_time: string; end_time: string; category: string; recurring: boolean };
 const time = (value: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date('2000-01-01T' + value.slice(0, 5) + ':00'));
 const minutes = (value: string) => {
