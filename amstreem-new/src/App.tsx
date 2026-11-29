@@ -48,7 +48,7 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 }).format(timestamp);
 
 function Workspace({ user }: { user: User }) {
-  const [section, setSection] = useState<Section>('Today');
+  const [section, setSection] = useState<Section>(() => { const completed = sessionStorage.getItem('amstreem.onboarding.just-completed') === '1'; sessionStorage.removeItem('amstreem.onboarding.just-completed'); return completed ? 'Projects' : 'Today'; });
   const [contextOpen, setContextOpen] = useState(false);
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
