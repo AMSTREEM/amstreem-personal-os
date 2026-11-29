@@ -1175,3 +1175,20 @@ button,input,textarea,select{font-family:inherit}
 .gravity-orbit-actions{display:flex;gap:4px;margin-left:auto}.gravity-orbit-actions button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line-2);border-radius:50%;background:var(--bg-2);color:var(--tx-1)}.gravity-orbit-actions button:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:767px){.rail{display:none}.main-stage{margin-left:0}.topline{padding-inline:16px}.canvas{padding:30px 16px 110px}.command-theme-chip{min-height:44px}.rail-link,.command-trigger{min-height:44px}}
 @media(min-width:768px) and (max-width:1199px){.rail{width:220px}.main-stage{margin-left:220px}}
+
+/* Constellation HUD, orbital geometry and inspectable glass nodes */
+.lattice-shell{position:relative;border:1px solid var(--line-1);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,var(--gold-glow),transparent 52%),var(--bg-1);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx-0) 7%,transparent),0 22px 64px color-mix(in srgb,var(--bg-0) 28%,transparent)}
+.lattice-canvas{background-image:radial-gradient(var(--line-2) .7px,transparent .7px);background-size:22px 22px}
+.lattice-node{position:relative;min-width:176px;padding:13px 14px 11px;border:1px solid var(--line-2);border-radius:13px;background:color-mix(in srgb,var(--bg-2) 86%,transparent);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx-0) 8%,transparent),0 12px 30px color-mix(in srgb,var(--bg-0) 25%,transparent);transition:opacity 260ms cubic-bezier(.16,1,.3,1),transform 260ms cubic-bezier(.16,1,.3,1),border-color 260ms cubic-bezier(.16,1,.3,1),box-shadow 260ms cubic-bezier(.16,1,.3,1)}
+.lattice-node:hover,.lattice-node.lattice-spotlight{border-color:var(--accent-500);box-shadow:0 0 0 1px var(--gold-glow),0 0 32px var(--gold-glow),0 18px 40px color-mix(in srgb,var(--bg-0) 30%,transparent);transform:translateY(-2px)}
+.lattice-node.lattice-dimmed{opacity:.22;filter:saturate(.45)}
+.lattice-connection-count{display:inline-flex;margin-top:8px;padding:3px 6px;border:1px solid var(--line-1);border-radius:999px;color:var(--tx-2);font:8px 'DM Mono';letter-spacing:.7px}
+.lattice-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--line-1);border-radius:13px;background:color-mix(in srgb,var(--bg-1) 88%,transparent);backdrop-filter:blur(18px);box-shadow:0 12px 32px color-mix(in srgb,var(--bg-0) 25%,transparent)}
+.lattice-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg-2);color:var(--tx-1);font-size:10px}
+.lattice-toolbar button.active,.lattice-toolbar button[aria-pressed=true]{border-color:var(--accent-500);background:var(--gold-glow);color:var(--tx-0)}
+.lattice-toolbar button:hover{border-color:var(--accent-500);color:var(--tx-0)}
+.lattice-legend{color:var(--tx-2)}
+.lattice-shell .react-flow__controls,.lattice-shell .react-flow__minimap{border:1px solid var(--line-1);border-radius:11px;overflow:hidden;background:var(--bg-2);box-shadow:0 8px 24px color-mix(in srgb,var(--bg-0) 25%,transparent)}
+.lattice-shell .react-flow__controls-button{background:var(--bg-2);border-bottom:1px solid var(--line-1);fill:var(--tx-1)}
+.lattice-shell .react-flow__controls-button:hover{background:var(--bg-3)}
+@media(max-width:767px){.lattice-shell{border-radius:13px}.lattice-toolbar{max-width:calc(100vw - 54px);padding:6px}.lattice-toolbar button{min-height:44px;padding-inline:9px}.lattice-toolbar button span{font-size:9px}.lattice-shell .react-flow__minimap{display:none}.lattice-node{min-width:145px;padding:10px}.lattice-topline{display:grid;gap:12px}.lattice-legend{flex-wrap:wrap}}
