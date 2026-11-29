@@ -66,9 +66,17 @@ function LatticeCanvasInner({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const { fitView, zoomIn, zoomOut } = useReactFlow();
   const [nodeFilter, setNodeFilter] = useState<'all' | 'goal' | 'project' | 'task'>('all');
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const visibleNodes = useMemo(() => nodeFilter === 'all' ? nodes : nodes.filter(node => node.data.item.kind === nodeFilter), [nodes, nodeFilter]);
   const visibleIds = useMemo(() => new Set(visibleNodes.map(node => node.id)), [visibleNodes]);
-  const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target)), [edges, visibleIds]);
+  const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target)).map(edge => ({ ...edge, animated: true, style: { ...edge.style, opacity: hoveredNode && edge.source !== hoveredNode && edge.target !== hoveredNode ? 0.14 : 1 } })), [edges, visibleIds, hoveredNode]);
+  const neighborhood = useMemo(() => {
+    if (!hoveredNode) return new Set<string>();
+    const linked = new Set<string>([hoveredNode]);
+    edges.forEach(edge => { if (edge.source === hoveredNode) linked.add(edge.target); if (edge.target === hoveredNode) linked.add(edge.source); });
+    return linked;
+  }, [edges, hoveredNode]);
+  const spotlightNodes = useMemo(() => visibleNodes.map(node => ({ ...node, className: hoveredNode ? (neighborhood.has(node.id) ? 'lattice-spotlight' : 'lattice-dimmed') : '' })), [visibleNodes, hoveredNode, neighborhood]);
 
   useEffect(() => {
     setNodes(initial.nodes);
@@ -120,7 +128,7 @@ function LatticeCanvasInner({
       </div>
       <div className="lattice-canvas">
         <ReactFlow
-          nodes={visibleNodes}
+          nodes={spotlightNodes}
           edges={visibleEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -128,6 +136,8 @@ function LatticeCanvasInner({
           onEdgesChange={onEdgesChange}
           onConnect={connect}
           onNodeDoubleClick={flyToNode}
+          onNodeMouseEnter={(_event, node) => setHoveredNode(node.id)}
+          onNodeMouseLeave={() => setHoveredNode(null)}
           fitView
           minZoom={0.15}
           maxZoom={4}
@@ -157,7 +167,7 @@ function LatticeCanvasInner({
         </ReactFlow>
         {!items.length && <div className="lattice-empty">Add a goal to begin your map.</div>}
       </div>
-      <div className="lattice-footnote">Four semantic zoom levels: Ambitions → Goals → Projects → Tasks. Orphans stay visible on the outer rim until you connect them.</div>
+      <div className="lattice-footnote">Hover a node to illuminate its immediate connections. Four semantic zoom levels: Ambitions → Goals → Projects → Tasks. Orphans stay visible on the outer rim until you connect them.</div>
     </section>
   );
 }
