@@ -396,7 +396,7 @@ function Workspace({ user }: { user: User }) {
                 <div className="hero-index"><span>01</span><i /> A SPACE THAT EVOLVES WITH YOU</div>
               </section>
 
-              <TodayBrief onOpenPlans={() => setSection("Projects")} onQuickCapture={(value) => { setDraft(value || ""); setCaptureType("other"); setCaptureOpen(true); }} />
+              <TodayBrief userId={user.id} onOpenPlans={() => setSection("Projects")} onOpenInsights={() => setSection("Insights")} onQuickCapture={(value) => { setDraft(value || ""); setCaptureType("other"); setCaptureOpen(true); }} />
               <ContextOverview onOpen={() => setSection("Intelligence")} />
 
               <section className="start-strip">

@@ -1108,3 +1108,7 @@ button,input,textarea,select{font-family:inherit}
 .claim-suspected{color:var(--suspected);background:color-mix(in srgb,var(--suspected) 10%,var(--bg-2))}
 .claim-recommended{color:var(--recommended);background:color-mix(in srgb,var(--recommended) 10%,var(--bg-2))}
 .claim-known,.claim-confirmed{color:var(--accent-300);background:var(--gold-glow)}
+
+.signal-pending>span{color:var(--warn)}
+.today-cross-feature-link{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:7px 9px;border:1px solid var(--line-1);border-radius:7px;background:var(--bg-1);color:var(--accent-300);font-size:9px;transition:border-color .18s,transform .18s}
+.today-cross-feature-link:hover{border-color:var(--accent-500);transform:translateY(-1px)}

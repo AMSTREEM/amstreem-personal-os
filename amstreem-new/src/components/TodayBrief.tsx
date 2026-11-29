@@ -10,6 +10,8 @@ type Item = WorkspaceLifeItem;
 type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; recurring:boolean };
 type Habit = { id:string; title:string; weekdays:number[] };
 type HabitEntry = { habit_id:string };
+type AiClaim = { id:string; text:string; state:'observed'|'suspected'|'recommended'; confidence:number|null };
+type PendingAction = { id:string; target_title:string; explanation:string };
 
 const localDate = (date: Date) => {
   const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0');
@@ -18,7 +20,7 @@ const localDate = (date: Date) => {
 const labelDate = (value: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(value + 'T12:00:00'));
 const timeLabel = (value:string) => new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date('2000-01-01T'+value.slice(0,5)+':00'));
 
-export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlans: () => void; onQuickCapture?: (value?: string) => void }) {
+export default function TodayBrief({ userId, onOpenPlans, onOpenInsights, onQuickCapture }: { userId:string; onOpenPlans: () => void; onOpenInsights?: () => void; onQuickCapture?: (value?: string) => void }) {
   const lens = useLensTarget();
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => { const timer = window.setInterval(() => setClock(new Date()), 30000); return () => window.clearInterval(timer); }, []);
@@ -26,6 +28,8 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
   const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitEntries, setHabitEntries] = useState<HabitEntry[]>([]);
+  const [claims, setClaims] = useState<AiClaim[]>([]);
+  const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [energyLevel, setEnergyLevel] = useState<'low' | 'steady' | 'high'>('steady');
@@ -38,14 +42,16 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
     try {
-      const [lifeItems, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
+      const [lifeItems, blockResult, routineResult, habitResult, entryResult, claimResult, actionResult] = await Promise.all([
         fetchWorkspaceLifeItems(supabase),
         supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
         supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
         supabase.from('habits').select('id,title,weekdays').eq('active', true),
         supabase.from('habit_entries').select('habit_id').eq('entry_date', today),
+        supabase.from('claims').select('id,text,state,confidence').eq('user_id', userId).in('state', ['observed','suspected','recommended']).order('created_at', { ascending: false }).limit(6),
+        supabase.from('action_log').select('id,target_title,explanation').eq('user_id', userId).eq('status', 'awaiting_approval').order('created_at', { ascending: false }).limit(4),
       ]);
-      const firstError = blockResult.error || routineResult.error || habitResult.error || entryResult.error;
+      const firstError = blockResult.error || routineResult.error || habitResult.error || entryResult.error || claimResult.error || actionResult.error;
       if (firstError) setError('Some parts of your day could not be loaded: ' + firstError.message);
       else {
         setItems(lifeItems);
@@ -54,6 +60,8 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
         setSchedule([...blocks,...routines].sort((a,b)=>a.start_time.localeCompare(b.start_time)) as ScheduleEntry[]);
         setHabits((habitResult.data || []) as Habit[]);
         setHabitEntries((entryResult.data || []) as HabitEntry[]);
+        setClaims((claimResult.data || []) as AiClaim[]);
+        setPendingActions((actionResult.data || []) as PendingAction[]);
         setError('');
       }
     } catch (loadError) {
@@ -193,10 +201,12 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
           <section className="today-signal-strip" aria-label="Cross-feature workspace signals">
             <div className="today-signal-strip-head"><span className="kicker">SPATIAL OS · GRAPH PULSE</span><span>Signals from saved workspace data</span></div>
             <div className="today-signal-cards">
-              <article className="today-signal-card signal-observed"><span>OBSERVED</span><strong>{schedule.length} saved time blocks</strong><small>Recorded in your daily schedule</small></article>
-              <article className="today-signal-card signal-suspected"><span>SUSPECTED</span><strong>{overlaps.length ? overlaps.length + ' possible schedule overlaps' : 'No visible schedule overlaps'}</strong><small>Review prompts, not conclusions</small></article>
+              {claims.length ? claims.map(claim=><article className={'today-signal-card signal-'+claim.state} key={claim.id}><span>{claim.state.toUpperCase()}</span><strong>{claim.text}</strong><small>{claim.confidence !== null ? Math.round(claim.confidence*100)+'% recorded confidence · ' : ''}From your saved Intelligence claims</small></article>) : <article className="today-signal-card signal-observed"><span>OBSERVED</span><strong>{schedule.length} saved time blocks</strong><small>No AI claims are attached to this view yet; this is recorded schedule data.</small></article>}
+              <article className="today-signal-card signal-suspected"><span>SCHEDULE REVIEW</span><strong>{overlaps.length ? overlaps.length + ' possible schedule overlaps' : 'No visible schedule overlaps'}</strong><small>Planning prompts, not conclusions</small></article>
               <article className="today-signal-card signal-recommended"><span>RECOMMENDED</span><strong>{focusTasks[0]?.title || 'Keep your day open'}</strong><small>{focusTasks.length ? 'Highest-ranked next step from your chosen priorities' : 'No active task is currently ranked'}</small></article>
+              {pendingActions.length>0&&<article className="today-signal-card signal-pending"><span>AWAITING APPROVAL</span><strong>{pendingActions.length} prepared action{pendingActions.length===1?'':'s'}</strong><small>{pendingActions[0]?.target_title || 'Open Actions to review'}</small></article>}
             </div>
+            {onOpenInsights && <button className="today-cross-feature-link" onClick={onOpenInsights}>Explore cross-feature understanding <ArrowRight size={13}/></button>}
           </section>
           <div className="today-focus">
             <div className="today-focus-title"><div><span className="kicker">YOUR ATTENTION</span><h3>{sectionTitle}</h3></div><span className="today-count">{focusTasks.length} {focusTasks.length === 1 ? 'NEXT STEP' : 'NEXT STEPS'}</span></div>
