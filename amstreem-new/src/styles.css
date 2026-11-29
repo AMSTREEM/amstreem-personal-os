@@ -930,3 +930,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .claim-audit-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ivory);padding:7px 9px;font-size:10px}
 .claim-audit-actions button:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:560px){.onboarding-panel{padding:22px 17px}.onboarding-theme-grid,.onboarding-module-list{grid-template-columns:1fr}.onboarding-actions{align-items:stretch}.onboarding-actions>*{flex:1;justify-content:center}}
+
+.onboarding-finish-orb{animation:constellation-collapse 1.2s cubic-bezier(.2,.75,.25,1) both}
+@keyframes constellation-collapse{0%{transform:scale(1);opacity:1}70%{transform:scale(.42);opacity:.8}100%{transform:scale(.08);opacity:0}}
+@media(prefers-reduced-motion:reduce){.onboarding-finish-orb{animation:none;opacity:1}}

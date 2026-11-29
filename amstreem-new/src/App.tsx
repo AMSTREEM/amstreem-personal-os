@@ -48,7 +48,7 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 }).format(timestamp);
 
 function Workspace({ user }: { user: User }) {
-  const [section, setSection] = useState<Section>('Today');
+  const [section, setSection] = useState<Section>(() => { const completed = sessionStorage.getItem('amstreem.onboarding.just-completed') === '1'; sessionStorage.removeItem('amstreem.onboarding.just-completed'); return completed ? 'Projects' : 'Today'; });
   const [contextOpen, setContextOpen] = useState(false);
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
@@ -419,8 +419,7 @@ export default function App() {
     let active = true;
     if (!session || !supabase) { setOnboardingRequired(null); return; }
     void supabase.schema('public').from('entities').select('id')
-      .eq('user_id', session.user.id).eq('kind', 'goal')
-      .contains('body', { onboarding_version: 1 }).limit(1)
+      .eq('user_id', session.user.id).eq('kind', 'goal').limit(1)
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {
