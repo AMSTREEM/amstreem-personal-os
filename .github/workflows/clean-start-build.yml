@@ -24,7 +24,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
 
@@ -33,6 +32,8 @@ jobs:
           else
             BASE="$PUSH_BEFORE"
           fi
+
+          HEAD_SHA="$(git rev-parse HEAD)"
 
           if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
             CHANGED="$(git diff-tree --root --no-commit-id --name-only -r "$HEAD_SHA")"
