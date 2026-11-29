@@ -67,33 +67,11 @@ function parentSource(row: EntityViewRow): string | null {
   return null;
 }
 
-/**
- * Read the canonical workspace projection plus user-authored graph edges.
- * entities_v is a security-invoker view, so the caller's RLS session remains
- * in force while both legacy snapshot rows and relational rows are combined.
- */
-export async function fetchWorkspaceLifeItems(client: SupabaseClient): Promise<WorkspaceLifeItem[]> {
-  const { data, error } = await client
-    .schema('public')
-    .from('entities_v')
-    .select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at')
-    .in('kind', ['goal', 'project', 'task']);
-
-  if (error) throw error;
-
-  const rows = (data ?? []) as EntityViewRow[];
+export function mapWorkspaceLifeRows(rows: EntityViewRow[], edges: EntityEdgeRow[]): WorkspaceLifeItem[] {
   const idBySource = new Map(rows.map((row) => [row.source_table + ':' + row.source_id, row.id]));
-  const { data: edgeData, error: edgeError } = await client
-    .schema('public')
-    .from('edges')
-    .select('src,dst,type')
-    .eq('type', 'serves');
-
-  if (edgeError) throw edgeError;
-
   const edgeParentByChild = new Map<string, string>();
-  for (const edge of (edgeData ?? []) as EntityEdgeRow[]) {
-    edgeParentByChild.set(edge.dst, edge.src);
+  for (const edge of edges) {
+    if (edge.type === 'serves') edgeParentByChild.set(edge.dst, edge.src);
   }
 
   return rows.map((row) => {
@@ -124,4 +102,28 @@ export async function fetchWorkspaceLifeItems(client: SupabaseClient): Promise<W
       updated_at: stringValue(body.updated_at) ?? row.created_at,
     };
   });
+}
+
+/**
+ * Read the canonical workspace projection plus user-authored graph edges.
+ * entities_v is a security-invoker view, so the caller's RLS session remains
+ * in force while both legacy snapshot rows and relational rows are combined.
+ */
+export async function fetchWorkspaceLifeItems(client: SupabaseClient): Promise<WorkspaceLifeItem[]> {
+  const { data, error } = await client
+    .schema('public')
+    .from('entities_v')
+    .select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at')
+    .in('kind', ['goal', 'project', 'task']);
+
+  if (error) throw error;
+
+  const { data: edgeData, error: edgeError } = await client
+    .schema('public')
+    .from('edges')
+    .select('src,dst,type')
+    .eq('type', 'serves');
+
+  if (edgeError) throw edgeError;
+  return mapWorkspaceLifeRows((data ?? []) as EntityViewRow[], (edgeData ?? []) as EntityEdgeRow[]);
 }
