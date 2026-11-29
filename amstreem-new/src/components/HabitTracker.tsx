@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Pause, Play, Plus, RefreshCw, Sprout, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { createAirlockProposal } from '../lib/airlock';
 
 type Habit = { id: string; user_id: string; title: string; intention: string; weekdays: number[]; active: boolean; created_at:string; updated_at:string };
 type Entry = { id: string; habit_id: string; user_id: string; entry_date: string; note:string; completed_at: string; created_at:string };
