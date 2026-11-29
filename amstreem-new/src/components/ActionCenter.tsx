@@ -77,7 +77,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
     setBusyId('');
   };
 
-  const reject = async (proposal: Proposal) => {
+  const reject = async (proposal: AirlockProposal) => {
     if (!supabase || busyId) return;
     setBusyId(proposal.id);
     try {
