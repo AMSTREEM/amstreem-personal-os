@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { createAirlockProposal } from '../lib/airlock';
 import LatticeCanvas from './LatticeCanvas';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
@@ -73,28 +74,16 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       delete after.project_id;
     }
 
-    const { error: proposalError } = await supabase
-      .schema('public')
-      .from('proposals')
-      .insert({
-        user_id: userId,
-        kind: 'link_entity',
-        payload: {
-          table,
-          entity_id: child.source_id,
-          before: child.body,
-          after,
-          relationship: { parent_entity_id: parent.id, parent_kind: parent.kind, parent_source_id: parent.source_id },
-        },
-        diff: {
-          summary: 'Attach ' + child.kind + ' “' + child.title + '” to ' + parent.kind + ' “' + parent.title + '”.',
-          before: { parent_id: child.parent_id },
-          after: { parent_id: parent.id },
-        },
-        risk: 'low',
-        status: 'pending',
-      });
-    if (proposalError) throw new Error('The link proposal could not be sent to Airlock. ' + proposalError.message);
+    await createAirlockProposal({
+      userId, kind: 'link_entity', table, entityId: child.source_id,
+      before: child.body, after,
+      diff: {
+        summary: 'Attach ' + child.kind + ' “' + child.title + '” to ' + parent.kind + ' “' + parent.title + '”.',
+        before: { parent_id: child.parent_id }, after: { parent_id: parent.id },
+      },
+      risk: 'low',
+      payloadExtras: { relationship: { parent_entity_id: parent.id, parent_kind: parent.kind, parent_source_id: parent.source_id } },
+    });
     return false;
   };
 
@@ -104,22 +93,16 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       throw new Error('Intrinsic-area proposals are currently supported for workspace tasks only.');
     }
     const after = { ...item.body, intrinsic_area: area };
-    const { error: proposalError } = await supabase
-      .schema('public')
-      .from('proposals')
-      .insert({
-        user_id: userId,
-        kind: 'mark_intrinsic',
-        payload: { table: 'tasks', entity_id: item.source_id, before: item.body, after },
-        diff: {
-          summary: 'Mark “' + item.title + '” as intrinsic to ' + area + '.',
-          before: { intrinsic_area: item.body.intrinsic_area ?? null },
-          after: { intrinsic_area: area },
-        },
-        risk: 'low',
-        status: 'pending',
-      });
-    if (proposalError) throw new Error('The intrinsic-life proposal could not be sent to Airlock. ' + proposalError.message);
+    await createAirlockProposal({
+      userId, kind: 'mark_intrinsic', table: 'tasks', entityId: item.source_id,
+      before: item.body, after,
+      diff: {
+        summary: 'Mark “' + item.title + '” as intrinsic to ' + area + '.',
+        before: { intrinsic_area: item.body.intrinsic_area ?? null },
+        after: { intrinsic_area: area },
+      },
+      risk: 'low',
+    });
   };
 
   return (
