@@ -59,6 +59,9 @@ export function mapEntitiesToLatticeItems(rows: EntityViewRow[]): LatticeItem[] 
     if (row.source_table === 'amstreem.life_items') {
       parentSource = text(body.parent_id);
       parentTable = 'amstreem.life_items';
+    } else if (row.kind === 'goal') {
+      parentSource = text(body.parent_id);
+      parentTable = 'learning_paths';
     } else if (row.kind === 'project') {
       parentSource = text(body.goal_id);
       parentTable = 'goals';
