@@ -83,8 +83,9 @@ async function runLedgerRpc(name: 'apply_airlock_proposal' | 'reject_airlock_pro
   const args = name === 'undo_airlock_entry' ? { p_ledger_id: id } : { p_proposal_id: id };
   const { data, error } = await supabase.schema('public').rpc(name, args);
   if (error) throw new Error(error.message);
-  if (!isAirlockLedgerEntry(data)) throw new Error('The Ledger response was incomplete or invalid.');
-  return data;
+  const entry = Array.isArray(data) ? data[0] : data;
+  if (!isAirlockLedgerEntry(entry)) throw new Error('The Ledger response was incomplete or invalid.');
+  return entry;
 }
 
 export const applyAirlockProposal = (proposalId: string) =>
