@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { priorityScore } from '../modules/today/priority';
+import { priorityScore, rankByPriority } from '../modules/today/priority';
 import GravityWell from './GravityWell';
 
 type Item = {
   id: string; kind: 'goal' | 'project' | 'task'; title: string;
   status: 'active' | 'completed' | 'archived'; priority: 'low' | 'normal' | 'high';
-  due_date: string | null; parent_id: string | null; created_at:string;
+  due_date: string | null; parent_id: string | null; created_at:string; updated_at:string;
 };
 type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; recurring:boolean };
 type Habit = { id:string; title:string; weekdays:number[] };
@@ -27,6 +27,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const [habitEntries, setHabitEntries] = useState<HabitEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [energyLevel, setEnergyLevel] = useState<'low' | 'steady' | 'high'>('steady');
 
   const today = localDate(new Date());
   const weekday = new Date().getDay();
@@ -35,7 +36,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
     const [lifeResult, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
-      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id,created_at').neq('status', 'archived'),
+      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id,created_at,updated_at').neq('status', 'archived'),
       supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
       supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
       supabase.from('habits').select('id,title,weekdays').eq('active', true),
@@ -64,7 +65,24 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const dueToday = activeTasks.filter(item => item.due_date === today);
   const comingUp = activeTasks.filter(item => item.due_date && item.due_date > today && item.due_date <= weekEnd).sort((a,b) => a.due_date!.localeCompare(b.due_date!));
   const undated = activeTasks.filter(item => !item.due_date);
-  const focusTasks = [...overdue, ...dueToday, ...comingUp, ...undated].sort((a,b)=>priorityScore({dueDate:b.due_date,priority:b.priority,goalWeight:b.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(b.created_at).getTime())/86400000))})-priorityScore({dueDate:a.due_date,priority:a.priority,goalWeight:a.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(a.created_at).getTime())/86400000))})).slice(0,5);
+  const itemById = new Map(items.map(item => [item.id, item]));
+  const goalWeightFor = (item: Item) => {
+    let parent = item.parent_id ? itemById.get(item.parent_id) : undefined;
+    while (parent) {
+      if (parent.kind === 'goal') return parent.priority === 'high' ? 1 : parent.priority === 'normal' ? 0.7 : 0.4;
+      parent = parent.parent_id ? itemById.get(parent.parent_id) : undefined;
+    }
+    return 0.45;
+  };
+  const energyFit = energyLevel === 'low' ? 0.25 : energyLevel === 'high' ? 1 : 0.6;
+  const scoreFor = (item: Item) => priorityScore({
+    dueDate: item.due_date,
+    priority: item.priority,
+    goalWeight: goalWeightFor(item),
+    neglectDays: Math.max(0, Math.floor((Date.now() - new Date(item.updated_at || item.created_at).getTime()) / 86400000)),
+    energyFit,
+  });
+  const focusTasks = rankByPriority([...overdue, ...dueToday, ...comingUp, ...undated], scoreFor).slice(0, 5);
   const goals = items.filter(item => item.kind === 'goal' && item.status === 'active');
   const projects = items.filter(item => item.kind === 'project' && item.status === 'active');
   const completedTasks = items.filter(item => item.kind === 'task' && item.status === 'completed').length;
@@ -109,6 +127,13 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
             <div><Flag size={16}/><strong>{projects.length}</strong><span>PROJECTS</span></div>
             <div><ListTodo size={16}/><strong>{activeTasks.length}</strong><span>OPEN TASKS</span></div>
             <div><Check size={16}/><strong>{completedTasks}</strong><span>DONE SO FAR</span></div>
+          </div>
+          <div className="today-energy-control" aria-label="State your available energy for today">
+            <span className="kicker">YOUR STATED ENERGY · TODAY</span>
+            <div role="group" aria-label="Available energy">
+              {(['low', 'steady', 'high'] as const).map(level => <button type="button" key={level} aria-pressed={energyLevel === level} className={energyLevel === level ? 'selected' : ''} onClick={() => setEnergyLevel(level)}>{level === 'low' ? 'Low' : level === 'steady' ? 'Steady' : 'High'}</button>)}
+            </div>
+            <small>Only the level you choose is used; Amstreem does not infer it.</small>
           </div>
           <GravityWell tasks={focusTasks} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0]?.title || "No schedule collisions are currently visible in your saved plans."} />
           <div className="today-rhythm">
