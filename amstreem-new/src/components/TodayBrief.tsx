@@ -88,9 +88,10 @@ export default function TodayBrief({ onOpenPlans, userId }: { onOpenPlans: () =>
     if (!supabase) return;
     const table = item.source_table === 'tasks' ? 'tasks' : item.source_table === 'amstreem.life_items' ? 'life_items' : null;
     if (!table) { setError('This task source cannot be sent to Airlock safely yet.'); return; }
+    const now = new Date().toISOString();
     const after = item.source_table === 'tasks'
-      ? { ...item.body, done: true, status: 'completed' }
-      : { ...item.body, status: 'completed' };
+      ? { ...item.body, done: true, status: 'completed', updated_at: now }
+      : { ...item.body, status: 'completed', completed_at: now, updated_at: now };
     const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
       user_id: userId,
       kind: 'complete_task',
