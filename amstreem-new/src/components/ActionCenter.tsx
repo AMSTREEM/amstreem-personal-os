@@ -64,7 +64,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
 
   useEffect(() => { void load(); }, [userId]);
 
-  const apply = async (proposal: Proposal) => {
+  const apply = async (proposal: AirlockProposal) => {
     if (!supabase) return;
     setBusyId(proposal.id);
     try {
@@ -90,7 +90,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
     setBusyId('');
   };
 
-  const undo = async (entry: LedgerEntry) => {
+  const undo = async (entry: AirlockLedgerEntry) => {
     if (!supabase || busyId) return;
     setBusyId(entry.id);
     try {
@@ -123,7 +123,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
       });
       setSelectedTask('');
       const canAutoApprove = permissions.task_updates === 'allow' && table === 'tasks' && data.risk === 'low';
-      if (canAutoApprove) await apply(data as Proposal);
+      if (canAutoApprove) await apply(data as AirlockProposal);
       else { setMessage('Proposal created. No task data changes until you approve it.'); await load(); }
     } catch (error) {
       setMessage('Could not prepare this action. ' + (error instanceof Error ? error.message : 'Unknown error'));
