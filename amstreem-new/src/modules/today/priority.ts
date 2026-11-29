@@ -9,3 +9,9 @@ export function priorityScore(input:PriorityInput):number{
  const energy=Math.max(0,Math.min(1,input.energyFit??0.5))*12;
  return Math.round(Math.min(100,deadline+priority+goal+neglect+energy)*100)/100;
 }
+
+
+/** Return a new, highest-score-first list without mutating the source array. */
+export function rankByPriority<T>(items: T[], score: (item: T) => number): T[] {
+  return [...items].sort((a, b) => score(b) - score(a));
+}
