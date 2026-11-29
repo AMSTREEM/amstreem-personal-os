@@ -13,6 +13,7 @@ const InsightsDashboard = lazy(() => import('./components/InsightsDashboard'));
 const MemoryHistory = lazy(() => import('./components/MemoryHistory'));
 const PersonalTimeline = lazy(() => import('./components/PersonalTimeline'));
 const PrivacySettings = lazy(() => import('./components/PrivacySettings'));
+const Onboarding = lazy(() => import('./components/Onboarding'));
 const ActionCenter = lazy(() => import('./components/ActionCenter'));
 const IntelligenceActionBridge = lazy(() => import('./components/IntelligenceActionBridge'));
 import { isSupabaseConfigured, supabase, type MemoryRow } from './lib/supabase';
@@ -407,15 +408,35 @@ function Workspace({ user }: { user: User }) {
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [onboardingRequired, setOnboardingRequired] = useState<boolean | null>(null);
   useEffect(() => {
     if (!supabase) { setReady(true); return; }
     void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
     return () => listener.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    let active = true;
+    if (!session || !supabase) { setOnboardingRequired(null); return; }
+    void supabase.schema('public').from('entities').select('id')
+      .eq('user_id', session.user.id).eq('kind', 'goal')
+      .contains('body', { onboarding_version: 1 }).limit(1)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('Could not check onboarding status:', error.message);
+          setOnboardingRequired(false);
+        } else setOnboardingRequired(!(data && data.length > 0));
+      });
+    return () => { active = false; };
+  }, [session?.user.id]);
 
   if (!isSupabaseConfigured || !supabase) return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><span className="wordmark-symbol">a<span>.</span></span><span className="wordmark-name">amstreem</span></div><h1>Connection <em>needed.</em></h1><p className="auth-copy">The secure account connection is not configured yet. Add the Supabase URL and publishable key to the Render environment to continue.</p></section></main>;
   if (!ready) return <main className="auth-screen"><section className="auth-card"><div className="auth-orb"><Sparkles size={25}/></div><p className="auth-copy">Preparing your private space…</p></section></main>;
   if (!session) return <AuthScreen client={supabase} />;
+  if (onboardingRequired === null) {
+    return <main className="auth-screen"><section className="auth-card"><div className="auth-orb"><Sparkles size={25}/></div><p className="auth-copy">Preparing your constellation…</p></section></main>;
+  }
+  if (onboardingRequired) return <Suspense fallback={<main className="auth-screen"><p className="auth-copy">Preparing your space…</p></main>}><Onboarding userId={session.user.id} onComplete={() => setOnboardingRequired(false)} /></Suspense>;
   return <ContextLensProvider><Workspace user={session.user} /></ContextLensProvider>;
 }
