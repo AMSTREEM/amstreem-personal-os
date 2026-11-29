@@ -30,6 +30,8 @@ export type WorkspaceLifeItem = {
   status: LifeStatus;
   priority: LifePriority;
   due_date: string | null;
+  scheduled_start_at: string | null;
+  estimated_effort_minutes: number | null;
   parent_id: string | null;
   created_at: string;
   updated_at: string;
@@ -97,6 +99,10 @@ export function mapWorkspaceLifeRows(rows: EntityViewRow[], edges: EntityEdgeRow
       status: archived ? 'archived' : completed ? 'completed' : 'active',
       priority: priorityValue(body.priority),
       due_date: dueDate,
+      scheduled_start_at: stringValue(body.scheduled_start_at),
+      estimated_effort_minutes: typeof body.estimated_effort_minutes === 'number' && Number.isFinite(body.estimated_effort_minutes)
+        ? Math.min(480, Math.max(15, Math.round(body.estimated_effort_minutes / 15) * 15))
+        : null,
       parent_id: parentId,
       created_at: row.created_at,
       updated_at: stringValue(body.updated_at) ?? row.created_at,
@@ -159,4 +165,42 @@ export async function proposeLegacyTaskChange(
 
   if (error) throw error;
   return data.id as string;
+}
+
+
+/**
+ * Persist a task's start time and effort. Snapshot-backed legacy tasks are
+ * proposed to Airlock; relational life_items are updated through the caller's
+ * authenticated Supabase session and existing RLS policies.
+ */
+export async function saveTaskSchedule(
+  client: SupabaseClient<any, any, any, any, any>,
+  item: WorkspaceLifeItem,
+  userId: string,
+  scheduledStartAt: string | null,
+  estimatedEffortMinutes: number,
+): Promise<void> {
+  const effort = Math.min(480, Math.max(15, Math.round(estimatedEffortMinutes / 15) * 15));
+  if (item.source_table === 'tasks' && item.kind === 'task') {
+    await proposeLegacyTaskChange(
+      client,
+      item,
+      userId,
+      { ...item.body, scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort },
+      {
+        scheduled_start_at: { from: item.scheduled_start_at, to: scheduledStartAt },
+        estimated_effort_minutes: { from: item.estimated_effort_minutes, to: effort },
+      },
+      'task_schedule_change',
+    );
+    return;
+  }
+  if (item.source_table !== 'amstreem.life_items' || item.kind !== 'task') {
+    throw new Error('This item cannot be scheduled from its current source.');
+  }
+  const { error } = await client.from('life_items')
+    .update({ scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort })
+    .eq('id', item.source_id)
+    .eq('user_id', userId);
+  if (error) throw error;
 }
