@@ -89,7 +89,7 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
   };
 
   const renderTask = (task: Task) => (
-    <article className={`plan-task ${task.status === 'completed' ? 'is-complete' : ''}`} key={task.id}>
+    <article className={`plan-task ${task.status === 'completed' ? 'is-complete' : ''}`} key={task.id} data-lens-target={task.id} data-lens-parent={task.parent_id || ""} data-lens-kind="task">
       <button className="plan-task-check" onClick={() => void toggleTask(task)} disabled={busyId === task.id} aria-label={task.status === 'completed' ? 'Reopen task' : 'Complete task'}>
         {task.status === 'completed' ? <Check size={15}/> : <Circle size={16}/>}
       </button>

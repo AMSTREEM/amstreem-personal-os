@@ -130,7 +130,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
             {focusTasks.length ? <div className="today-task-list">{focusTasks.map(item => {
               const dueLabel = item.due_date ? item.due_date < today ? 'Overdue · ' + labelDate(item.due_date) : item.due_date === today ? 'Due today' : labelDate(item.due_date) : 'No date set';
               const parent = item.parent_id ? items.find(row => row.id === item.parent_id) : null;
-              return <article className="today-task" key={item.id}>
+              return <article className="today-task" key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ""} data-lens-kind={item.kind}>
                 <button className="today-task-check" onClick={() => void markDone(item)} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
                 <div className="today-task-copy"><strong>{item.title}</strong><span>{dueLabel}{parent ? ' · ' + parent.title : ''}</span></div>
                 {item.priority === 'high' && <span className="today-priority">HIGH</span>}

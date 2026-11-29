@@ -126,7 +126,7 @@ export default function DailySchedule({ userId }: { userId: string }) {
       {error&&<div className="life-error" role="alert">{error}</div>}{notice&&<div className="daily-notice">{notice}</div>}
       <div className="daily-summary"><span><Clock3 size={14}/>{entries.length} {entries.length===1?'block':'blocks'} today</span><span>{Math.floor(totalMinutes/60)}h {totalMinutes%60}m planned</span></div>
       {loading?<div className="life-empty">Opening your day…</div>:entries.length?(
-        <div className="daily-timeline">{entries.map((block,index)=><article className="daily-block" key={block.id}>
+        <div className="daily-timeline">{entries.map((block,index)=><article className="daily-block" key={block.id} data-lens-target={block.id} data-lens-kind="schedule">
           <div className="daily-block-time"><strong>{prettyTime(block.start_time)}</strong><span>{prettyTime(block.end_time)}</span></div>
           <div className="daily-block-track"><span className={`daily-track-dot category-${block.category}`}/>{index<entries.length-1&&<span className="daily-track-line"/>}</div>
           <div className="daily-block-content"><div><span className={`daily-category category-${block.category}`}>{block.category}{block.recurring&&<em className="daily-recurring-label"><Repeat2 size={10}/> ROUTINE</em>}</span><h4>{block.title}</h4>{block.notes&&<p>{block.notes}</p>}</div>
