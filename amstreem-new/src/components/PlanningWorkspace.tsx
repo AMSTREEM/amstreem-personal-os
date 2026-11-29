@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, Circle, RefreshCw } from 'l
 import { supabase } from '../lib/supabase';
 import DailySchedule from './DailySchedule';
 import StreamRiver from './StreamRiver';
-import { fetchWorkspaceLifeItems, type WorkspaceLifeItem } from '../data/life-items';
+import { fetchWorkspaceLifeItems, proposeLegacyTaskChange, type WorkspaceLifeItem } from '../data/life-items';
 
 type Task = WorkspaceLifeItem;
 
@@ -67,8 +67,19 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
 
   const moveTask = async (task: Task, nextDate: string) => {
     if (!supabase || busyId) return;
+    if (task.source_table === 'tasks') {
+      try {
+        await proposeLegacyTaskChange(supabase, task, userId, { ...task.body, due_date: nextDate || null }, {
+          due_date: { from: task.due_date, to: nextDate || null },
+        }, 'task_schedule_change');
+        setError('Date change prepared in Airlock. The plan updates only after you approve it in Actions.');
+      } catch (proposalError) {
+        setError('Could not prepare this date change. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
+      }
+      return;
+    }
     if (task.source_table !== 'amstreem.life_items') {
-      setError('This existing workspace task will be rescheduled through the Airlock review flow in Step 10. No change was made.');
+      setError('This task cannot be rescheduled from this source. No change was made.');
       return;
     }
     setBusyId(task.id);
@@ -80,12 +91,23 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
 
   const toggleTask = async (task: Task) => {
     if (!supabase || busyId) return;
+    const status = task.status === 'completed' ? 'active' : 'completed';
+    if (task.source_table === 'tasks') {
+      try {
+        await proposeLegacyTaskChange(supabase, task, userId, { ...task.body, done: status === 'completed' }, {
+          done: { from: task.status === 'completed', to: status === 'completed' },
+        }, 'task_status_change');
+        setError('Task change prepared in Airlock. It will apply after approval.');
+      } catch (proposalError) {
+        setError('Could not prepare the task change. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
+      }
+      return;
+    }
     if (task.source_table !== 'amstreem.life_items') {
-      setError('This existing workspace task will be changed through the Airlock review flow in Step 10. No change was made.');
+      setError('This task cannot be changed from this source. No change was made.');
       return;
     }
     setBusyId(task.id);
-    const status = task.status === 'completed' ? 'active' : 'completed';
     const { error: updateError } = await supabase.from('life_items').update({ status }).eq('id', task.source_id).eq('user_id', userId);
     if (updateError) setError('Could not update that task. ' + updateError.message);
     else { await load(); setError(''); }
@@ -94,12 +116,12 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
 
   const renderTask = (task: Task) => (
     <article className={`plan-task ${task.status === 'completed' ? 'is-complete' : ''}`} key={task.id} data-lens-target={task.id} data-lens-parent={task.parent_id || ""} data-lens-kind="task">
-      <button className="plan-task-check" onClick={() => void toggleTask(task)} disabled={busyId === task.id || task.source_table !== 'amstreem.life_items'} title={task.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be managed through Airlock in Step 10' : undefined} aria-label={task.status === 'completed' ? 'Reopen task' : 'Complete task'}>
+      <button className="plan-task-check" onClick={() => void toggleTask(task)} disabled={busyId === task.id || (task.source_table !== 'amstreem.life_items' && task.source_table !== 'tasks')} title={task.source_table !== 'amstreem.life_items' && task.source_table !== 'tasks' ? 'This task source is read-only' : undefined} aria-label={task.status === 'completed' ? 'Reopen task' : 'Complete task'}>
         {task.status === 'completed' ? <Check size={15}/> : <Circle size={16}/>}
       </button>
       <div className="plan-task-main"><strong>{task.title}</strong>{task.description && <span>{task.description}</span>}</div>
       {task.priority === 'high' && <span className="plan-priority">HIGH</span>}
-      <input aria-label={`Schedule ${task.title}`} type="date" value={task.due_date || ''} disabled={busyId === task.id || task.source_table !== 'amstreem.life_items'} title={task.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be scheduled through Airlock in Step 10' : undefined} onChange={event => void moveTask(task, event.target.value)} />
+      <input aria-label={`Schedule ${task.title}`} type="date" value={task.due_date || ''} disabled={busyId === task.id || (task.source_table !== 'amstreem.life_items' && task.source_table !== 'tasks')} title={task.source_table !== 'amstreem.life_items' && task.source_table !== 'tasks' ? 'This task source is read-only' : undefined} onChange={event => void moveTask(task, event.target.value)} />
     </article>
   );
 
