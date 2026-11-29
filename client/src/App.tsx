@@ -40,8 +40,6 @@ export function App() {
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<ValuesPage />} />
       <Route path="/quran" element={<QuranPage />} />
-      <Route path="/values" element={<ValuesPage />} />
-      <Route path="/quran" element={<QuranPage />} />
       <Route path="/actions" element={<LegacyRedirect to="/focus" />} />
       <Route path="/habits" element={<LegacyRedirect to="/values" />} />
       <Route path="/execution" element={<LegacyRedirect to="/focus" />} />
