@@ -61,3 +61,41 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .context-panel-preview{margin:var(--space-3) 0;padding:var(--space-3);border:1px solid var(--line-2);border-radius:var(--radius-2);background:var(--bg-2)}.context-panel-preview>span{font:var(--type-9) 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--accent-300)}.context-panel-preview p{margin:var(--space-2) 0 0;color:var(--tx-1);font-size:var(--type-11);line-height:1.5}
 
 .orb-paused i,.orb-paused:after{animation-play-state:paused!important}
+
+/* Blueprint Step 7 · Lattice interaction states */
+.lattice-workspace{margin:var(--space-4) 0}
+.lattice-workspace-toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-4);margin-bottom:var(--space-3)}
+.lattice-workspace-toolbar h2{font-size:var(--type-display);line-height:1.15;margin:var(--space-2) 0;color:var(--tx-0)}
+.lattice-workspace-toolbar p{max-width:var(--content-max);font-size:var(--type-11);line-height:1.6;color:var(--tx-1)}
+.lattice-load-error,.lattice-link-error{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--danger);border-radius:var(--radius-1);color:var(--danger);font-size:var(--type-10)}
+.lattice-node{transition:opacity var(--motion-base) ease,transform var(--motion-base) ease}
+.lattice-node.orphan{border-style:dashed;border-color:var(--accent-500)}
+.lattice-attach-hint{color:var(--accent-500)!important;font:8px 'JetBrains Mono'!important;letter-spacing:.5px}
+.lattice-blocker{color:var(--danger)!important}
+.lattice-progress-ring{width:var(--space-8);height:var(--space-8);position:absolute;right:var(--space-2);top:var(--space-2);transform:rotate(-90deg)}
+.lattice-progress-ring circle{fill:none;stroke-width:3}
+.lattice-progress-track{stroke:var(--line-2)}
+.lattice-progress-value{stroke:var(--accent-500);stroke-linecap:round}
+.lattice-focus-panel{position:relative;margin-top:var(--space-3);padding:var(--space-4);border:1px solid var(--line-2);border-radius:var(--radius-2);background:var(--bg-2);color:var(--tx-0)}
+.lattice-focus-panel h3{font-size:var(--type-15);margin:var(--space-2) 0}
+.lattice-focus-panel p{font-size:var(--type-11);color:var(--tx-1);line-height:1.6}
+.lattice-focus-panel>div{display:flex;gap:var(--space-3);font-size:var(--type-10);margin-top:var(--space-2)}
+.lattice-focus-panel>div span{color:var(--tx-2);min-width:var(--control-min-width)}
+.lattice-focus-close{position:absolute;right:var(--space-2);top:var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-1);background:var(--bg-1);color:var(--tx-1);padding:var(--space-1) var(--space-2)}
+@media(max-width:760px){.lattice-workspace-toolbar{align-items:flex-start}.lattice-workspace-toolbar h2{font-size:var(--type-15)}}
+
+.life-ring-drop-zone{width:var(--lattice-ring-size);padding:var(--space-3);display:grid;justify-items:center;gap:var(--space-2);border:1px dashed var(--accent-500);border-radius:var(--radius-2);background:color-mix(in srgb,var(--bg-2) 94%,transparent);color:var(--tx-1);text-align:center}
+.life-ring-title{font:8px 'JetBrains Mono';letter-spacing:1px;color:var(--accent-500)}
+.life-ring-graphic{width:var(--lattice-ring-graphic);height:var(--lattice-ring-graphic);transform:rotate(-90deg)}
+.life-ring-graphic circle{fill:none;stroke-width:7}
+.life-ring-track{stroke:var(--line-2)}
+.life-ring-segment{stroke-dasharray:38 176;stroke-linecap:round}
+.life-ring-rest{stroke:var(--accent-500);stroke-dashoffset:0}
+.life-ring-relationships{stroke:var(--observed);stroke-dashoffset:-43}
+.life-ring-recreation{stroke:var(--recommended);stroke-dashoffset:-86}
+.life-ring-health{stroke:var(--accent-300);stroke-dashoffset:-129}
+.life-ring-faith{stroke:var(--accent-700);stroke-dashoffset:-172}
+.life-ring-areas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1)}
+.life-ring-areas button{padding:var(--space-1) var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--tx-1);font-size:var(--type-9)}
+.life-ring-areas button.selected{border-color:var(--accent-500);color:var(--accent-300);background:var(--bg-2)}
+.life-ring-drop-zone small{font-size:var(--type-9);line-height:1.5;color:var(--tx-2)}
