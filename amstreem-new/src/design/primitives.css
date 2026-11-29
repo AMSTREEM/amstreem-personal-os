@@ -134,3 +134,14 @@ html[data-motion="reduced"] .river-day.will-overload .river-channel,html[data-mo
 .river-fixed-commitments{z-index:1}
 .river-channel>i{position:relative;z-index:0}
 .river-eddy{z-index:2}
+
+/* Blueprint Step 10 · Airlock and immutable Ledger */
+.action-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-3) 0}
+.action-permission{display:grid;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line-2);border-radius:var(--radius-2);background:var(--bg-1)}
+.action-permission p{font-size:var(--type-10);color:var(--tx-1);line-height:1.5}
+.action-diff-details{margin:var(--space-2) 0}
+.action-diff-details summary{cursor:pointer;color:var(--accent-300);font-size:var(--type-9)}
+.action-diff-details pre{max-height:var(--panel-max-height);overflow:auto;margin-top:var(--space-2);padding:var(--space-2);border:1px solid var(--line-1);border-radius:var(--radius-1);background:var(--bg-0);color:var(--tx-1);font:var(--type-9) 'JetBrains Mono';white-space:pre-wrap;overflow-wrap:anywhere}
+.action-undo-button{display:flex;align-items:center;gap:var(--space-1);padding:var(--space-2);border:1px solid var(--accent-700);border-radius:var(--radius-1);background:var(--bg-2);color:var(--accent-300);font-size:var(--type-9)}
+.action-row-buttons button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.action-permission-grid{grid-template-columns:1fr}}
