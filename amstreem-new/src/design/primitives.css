@@ -99,3 +99,15 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .life-ring-areas button{padding:var(--space-1) var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--tx-1);font-size:var(--type-9)}
 .life-ring-areas button.selected{border-color:var(--accent-500);color:var(--accent-300);background:var(--bg-2)}
 .life-ring-drop-zone small{font-size:var(--type-9);line-height:1.5;color:var(--tx-2)}
+
+/* Blueprint Step 8 · scheduled attention budget */
+.budget-ring .budget-track{stroke:var(--line-2);stroke-width:7}
+.budget-ring .budget-segment{stroke-width:7;stroke-linecap:butt;transition:stroke-dashoffset var(--motion-base) ease}
+.budget-ring .budget-segment-0{stroke:var(--accent-500)}
+.budget-ring .budget-segment-1{stroke:var(--observed)}
+.budget-ring .budget-segment-2{stroke:var(--recommended)}
+.budget-ring .budget-segment-3{stroke:var(--accent-300)}
+.budget-ring .budget-overflow{stroke:var(--danger);stroke-width:2;stroke-linecap:round}
+.gravity-orbit button{justify-self:start;padding:var(--space-1) var(--space-2);border:1px solid var(--accent-700);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--accent-300);font-size:var(--type-9)}
+.gravity-empty{font-size:var(--type-10);color:var(--tx-2)}
+.today-proposal-notice{padding:var(--space-2) var(--space-3);border:1px solid var(--observed);border-radius:var(--radius-1);color:var(--observed);font-size:var(--type-10)}
