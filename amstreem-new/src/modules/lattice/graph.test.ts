@@ -22,6 +22,14 @@ describe('Lattice graph builder', () => {
     expect(mapped.find((row) => row.id === 't1')?.parent_id).toBe('p1');
   });
 
+  it('maps legacy relational parent IDs without changing their source records', () => {
+    const rows = [
+      entity('goal-view', 'goal', 'amstreem.life_items', 'goal-row'),
+      entity('task-view', 'task', 'amstreem.life_items', 'task-row', { parent_id: 'goal-row' }),
+    ];
+    expect(mapEntitiesToLatticeItems(rows).find((row) => row.id === 'task-view')?.parent_id).toBe('goal-view');
+  });
+
   it('keeps orphan nodes visible without inventing an edge', () => {
     const graph = buildLatticeGraph([item(1, 'task')]);
     expect(graph.nodes).toHaveLength(1);
