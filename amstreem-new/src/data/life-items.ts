@@ -109,7 +109,7 @@ export function mapWorkspaceLifeRows(rows: EntityViewRow[], edges: EntityEdgeRow
  * entities_v is a security-invoker view, so the caller's RLS session remains
  * in force while both legacy snapshot rows and relational rows are combined.
  */
-export async function fetchWorkspaceLifeItems(client: SupabaseClient): Promise<WorkspaceLifeItem[]> {
+export async function fetchWorkspaceLifeItems(client: SupabaseClient<any, any, any, any, any>): Promise<WorkspaceLifeItem[]> {
   const { data, error } = await client
     .schema('public')
     .from('entities_v')
