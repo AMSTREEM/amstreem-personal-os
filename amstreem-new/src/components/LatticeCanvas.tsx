@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
+import type { MouseEvent } from 'react';
 import {
   addEdge,
   Background,
@@ -90,7 +91,7 @@ function LatticeCanvasInner({
     );
   }, [items, onLink, setEdges]);
 
-  const flyToNode = useCallback((_event: React.MouseEvent, node: Node<NodeData>) => {
+  const flyToNode = useCallback((_event: MouseEvent, node: Node<NodeData>) => {
     void fitView({ nodes: [{ id: node.id }], duration: 200, padding: 0.65 });
   }, [fitView]);
 
