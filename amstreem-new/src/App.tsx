@@ -73,6 +73,46 @@ function Workspace({ user }: { user: User }) {
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
+  const [lensRelations, setLensRelations] = useState<{
+    memories: Note[];
+    items: { id: string; title: string; kind: string }[];
+    claims: { id: string; text: string; state: string; confidence: number | null }[];
+  }>({ memories: [], items: [], claims: [] });
+  useEffect(() => {
+    if (!lens.selected || !supabase) {
+      setLensRelations({ memories: [], items: [], claims: [] });
+      return;
+    }
+    let active = true;
+    const loadRelations = async () => {
+      const target = document.querySelector<HTMLElement>('[data-lens-target="' + CSS.escape(lens.selected!) + '"]');
+      const kind = target?.dataset.lensKind || '';
+      if (kind === 'memory') {
+        const { data: links } = await supabase.from('memory_links').select('life_item_id')
+          .eq('user_id', user.id).eq('memory_id', lens.selected);
+        const ids = (links || []).map(link => link.life_item_id);
+        const { data: relatedItems } = ids.length
+          ? await supabase.from('life_items').select('id,title,kind').eq('user_id', user.id).in('id', ids)
+          : { data: [] };
+        if (active) setLensRelations({ memories: [], items: (relatedItems || []) as { id: string; title: string; kind: string }[], claims: [] });
+      } else {
+        const [linkResult, claimResult] = await Promise.all([
+          supabase.from('memory_links').select('memory_id').eq('user_id', user.id).eq('life_item_id', lens.selected),
+          supabase.from('claims').select('id,text,state,confidence').eq('user_id', user.id).eq('entity_id', lens.selected).limit(5),
+        ]);
+        const linkedIds = (linkResult.data || []).map(link => link.memory_id);
+        const linkedMemories = notes.filter(note => linkedIds.includes(note.id));
+        if (active) setLensRelations({
+          memories: linkedMemories,
+          items: [],
+          claims: (claimResult.data || []) as { id: string; text: string; state: string; confidence: number | null }[],
+        });
+      }
+    };
+    void loadRelations();
+    return () => { active = false; };
+  }, [lens.selected, notes, user.id]);
+
   const [localNotes, setLocalNotes] = useState<Note[]>(() => { 
     try {
       const saved = window.localStorage.getItem('amstreem.captures.v1');
@@ -442,11 +482,15 @@ function Workspace({ user }: { user: User }) {
           <div className="inspector-selected-kind">{lensSelection.kind.toUpperCase()} <span>SELECTED</span></div>
           <p className="inspector-selected-id">{lensSelection.id}</p>
           <div className="inspector-section"><span className="kicker">LINKED CONTEXT</span>
-            {notes.slice(0,3).map(note=><article className="inspector-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
-            {!notes.length && <p className="context-panel-copy">Saved memories will appear here when available.</p>}
+            {lensRelations.memories.map(note=><article className="inspector-memory" key={note.id}><span>{note.memoryType.toUpperCase()} · LINKED</span><p>{note.text}</p></article>)}
+            {lensRelations.items.map(item=><article className="inspector-memory" key={item.id}><span>{item.kind.toUpperCase()} · LINKED</span><p>{item.title}</p></article>)}
+            {!lensRelations.memories.length && !lensRelations.items.length && <p className="context-panel-copy">No saved memory or life-item links are recorded for this selection yet.</p>}
           </div>
-          <div className="inspector-section"><span className="kicker">SPATIAL RELATIONSHIPS</span><p>Related items are highlighted in the workspace. Parent and child links are shown by the Context Lens.</p></div>
-          <div className="inspector-section"><span className="kicker">CLAIM INTEGRITY</span><p>Only recorded and user-confirmed information is presented as fact. Suggestions remain visibly provisional.</p></div>
+          <div className="inspector-section"><span className="kicker">SPATIAL RELATIONSHIPS</span><p>Parent and child relationships are highlighted in the workspace when their links are present. No relationship is invented for an unlinked item.</p></div>
+          <div className="inspector-section"><span className="kicker">AI OBSERVATIONS & CLAIMS</span>
+            {lensRelations.claims.map(claim=><article className="inspector-claim" key={claim.id}><span className={'claim-state claim-' + claim.state}>{claim.state.toUpperCase()}</span><p>{claim.text}</p>{claim.confidence !== null && <small>{Math.round(claim.confidence*100)}% recorded confidence</small>}</article>)}
+            {!lensRelations.claims.length && <p className="context-panel-copy">No AI claim is attached to this item. Amstreem will not invent an observation to fill the space.</p>}
+          </div>
         </> : <>
           <p className="context-panel-copy">Hold Alt over a workspace item or choose “Inspect in Context Lens” to trace its visible relationships.</p>
           <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>

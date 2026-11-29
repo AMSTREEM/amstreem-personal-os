@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#eeece5;background:#0d0f0d;font-synthesis:none;text-rendering:optimizeLegibility;--bg:#0d0f0d;--panel:#151814;--line:#292d27;--muted:#85897f;--gold:#d6bd83;--ivory:#eeece5;--sage:#aeb99d}
 *{box-sizing:border-box}html{min-width:320px;background:var(--bg)}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 76% 2%,#29291e 0,transparent 28%),radial-gradient(ellipse at 4% 88%,#19211b 0,transparent 25%),var(--bg)}button,textarea{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .app-shell{min-height:100vh}.rail{position:fixed;inset:0 auto 0 0;width:238px;padding:27px 18px 19px;border-right:1px solid #272b25;background:rgba(13,15,13,.94);display:flex;flex-direction:column;z-index:8;backdrop-filter:blur(18px)}
@@ -1099,3 +1099,12 @@ button,input,textarea,select{font-family:inherit}
 .today-habit-ring circle.today-habit-ring-progress{stroke:var(--recommended);stroke-linecap:round;transition:stroke-dashoffset .35s}
 .today-habit-ring strong{font:8px var(--mono);color:var(--tx-0)}
 @media(max-width:767px){.today-capture-form{min-width:0;width:100%}.today-head-actions{display:flex}.today-time-needle span{display:none}}
+
+.inspector-claim{padding:10px;border:1px solid var(--line-1);border-radius:9px;background:var(--bg-2)}
+.inspector-claim p{margin:7px 0 0;color:var(--tx-1);font-size:10px;line-height:1.6}
+.inspector-claim small{display:block;margin-top:6px;color:var(--tx-2);font:8px var(--mono)}
+.claim-state{display:inline-flex;padding:3px 6px;border-radius:5px;font:8px var(--mono);letter-spacing:.8px}
+.claim-observed{color:var(--observed);background:color-mix(in srgb,var(--observed) 10%,var(--bg-2))}
+.claim-suspected{color:var(--suspected);background:color-mix(in srgb,var(--suspected) 10%,var(--bg-2))}
+.claim-recommended{color:var(--recommended);background:color-mix(in srgb,var(--recommended) 10%,var(--bg-2))}
+.claim-known,.claim-confirmed{color:var(--accent-300);background:var(--gold-glow)}
