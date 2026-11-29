@@ -82,7 +82,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
   useEffect(() => { void load(); }, [userId]);
 
   const apply = async (proposal: Proposal) => {
-    if (!supabase || busyId) return;
+    if (!supabase) return;
     setBusyId(proposal.id);
     const { error } = await supabase.schema('public').rpc('apply_airlock_proposal', { p_proposal_id: proposal.id });
     if (error) setMessage('Airlock refused this action. Nothing was marked complete. ' + error.message);
@@ -156,7 +156,6 @@ export default function ActionCenter({ userId }: { userId: string }) {
   };
 
   const pending = proposals.filter((proposal) => proposal.status === 'pending');
-  const approvedLedgerIds = new Set(ledger.filter((entry) => entry.result.status === 'approved').map((entry) => entry.id));
   const undoneLedgerIds = new Set(ledger.map((entry) => entry.result.undo_of).filter((value): value is string => typeof value === 'string'));
   const formatProposal = (proposal: Proposal) => typeof proposal.diff.summary === 'string' ? proposal.diff.summary : proposal.kind.replace(/_/g, ' ');
 
