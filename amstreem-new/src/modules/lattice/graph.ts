@@ -89,12 +89,16 @@ export function mapEntitiesToLatticeItems(rows: EntityViewRow[]): LatticeItem[] 
 export function buildLatticeGraph(items: LatticeItem[]) {
   const visible = items.filter((item) => item.status !== 'archived');
   const counts = new Map<string, number>();
+  const childrenByParent = new Map<string, LatticeItem[]>();
+  for (const item of visible) {
+    if (item.parent_id) childrenByParent.set(item.parent_id, [...(childrenByParent.get(item.parent_id) ?? []), item]);
+  }
   const nodes: Node<LatticeNodeData>[] = visible.map((item) => {
     const row = counts.get(item.kind) ?? 0;
     counts.set(item.kind, row + 1);
     const isOrphan = (item.kind === 'project' || item.kind === 'task') && !item.parent_id;
     const x = isOrphan ? 980 : item.kind === 'ambition' ? 30 : item.kind === 'goal' ? 250 : item.kind === 'project' ? 520 : 800;
-    const children = visible.filter((candidate) => candidate.parent_id === item.id);
+    const children = childrenByParent.get(item.id) ?? [];
     const completedChildren = children.filter((child) => child.status === 'completed').length;
     const progress = children.length ? completedChildren / children.length : item.status === 'completed' ? 1 : 0;
     const nextAction = children.find((child) => child.kind === 'task' && child.status !== 'completed')?.title ?? null;
