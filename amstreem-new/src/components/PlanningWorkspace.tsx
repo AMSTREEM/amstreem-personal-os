@@ -101,11 +101,12 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
     const table = task.source_table === 'tasks' ? 'tasks' : task.source_table === 'amstreem.life_items' ? 'life_items' : null;
     if (!table) { setError('This task source cannot be prepared for Airlock safely.'); return; }
     setBusyId(task.id);
+    const next = { ...after, updated_at: new Date().toISOString() };
     const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
       user_id: userId,
       kind: 'update_task',
-      payload: { table, entity_id: task.source_id, before: task.body, after: { ...after, updated_at: new Date().toISOString() } },
-      diff: { summary, before: task.body, after },
+      payload: { table, entity_id: task.source_id, before: task.body, after: next },
+      diff: { summary, before: task.body, after: next },
       risk,
       status: 'pending',
     });
