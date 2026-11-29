@@ -118,9 +118,10 @@ export default function ActionCenter({ userId }: { userId: string }) {
     const table = task.source_table === 'tasks' ? 'tasks' : task.source_table === 'amstreem.life_items' ? 'life_items' : null;
     if (!table) { setMessage('This task source does not have an Airlock adapter yet.'); return; }
     const nextStatus = taskAction === 'complete_task' ? 'completed' : 'active';
+    const now = new Date().toISOString();
     const after = task.source_table === 'tasks'
-      ? { ...task.body, done: nextStatus === 'completed', status: nextStatus }
-      : { ...task.body, status: nextStatus };
+      ? { ...task.body, done: nextStatus === 'completed', status: nextStatus, updated_at: now }
+      : { ...task.body, status: nextStatus, completed_at: nextStatus === 'completed' ? now : null, updated_at: now };
     setBusyId(task.id);
     const { data, error } = await supabase.schema('public').from('proposals').insert({
       user_id: userId,
