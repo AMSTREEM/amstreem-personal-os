@@ -94,6 +94,30 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
     return false;
   };
 
+  const markIntrinsic = async (item: LatticeItem, area: string) => {
+    if (!supabase) throw new Error('Your secure account connection is unavailable.');
+    if (item.kind !== 'task' || item.source_table !== 'tasks') {
+      throw new Error('Intrinsic-area proposals are currently supported for workspace tasks only.');
+    }
+    const after = { ...item.body, intrinsic_area: area };
+    const { error: proposalError } = await supabase
+      .schema('public')
+      .from('proposals')
+      .insert({
+        user_id: userId,
+        kind: 'mark_intrinsic',
+        payload: { table: 'tasks', entity_id: item.source_id, before: item.body, after },
+        diff: {
+          summary: 'Mark “' + item.title + '” as intrinsic to ' + area + '.',
+          before: { intrinsic_area: item.body.intrinsic_area ?? null },
+          after: { intrinsic_area: area },
+        },
+        risk: 'low',
+        status: 'pending',
+      });
+    if (proposalError) throw new Error('The intrinsic-life proposal could not be sent to Airlock. ' + proposalError.message);
+  };
+
   return (
     <section className="lattice-workspace">
       <div className="lattice-workspace-toolbar">
@@ -108,7 +132,7 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <p className="lattice-load-error" role="alert"><AlertCircle size={14} />{error}</p>}
       {loading ? <div className="life-empty">Loading your Lattice…</div> : (
-        <LatticeCanvas items={items} onLink={linkItem} onFocus={setFocusedItem} />
+        <LatticeCanvas items={items} onLink={linkItem} onFocus={setFocusedItem} onMarkIntrinsic={markIntrinsic} />
         {focusedItem && <aside className="lattice-focus-panel"><button type="button" className="lattice-focus-close" onClick={() => setFocusedItem(null)} aria-label="Close item details">×</button><span className="kicker">{focusedItem.kind.toUpperCase()} · CONTEXT</span><h3>{focusedItem.title}</h3>{focusedItem.description && <p>{focusedItem.description}</p>}<div><span>STATUS</span><strong>{focusedItem.status}</strong></div><div><span>PRIORITY</span><strong>{focusedItem.priority}</strong></div>{focusedItem.due_date && <div><span>DUE</span><strong>{focusedItem.due_date}</strong></div>}</aside>}
       )}
     </section>
