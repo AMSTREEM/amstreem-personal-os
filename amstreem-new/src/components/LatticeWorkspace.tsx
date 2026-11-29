@@ -132,8 +132,10 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <p className="lattice-load-error" role="alert"><AlertCircle size={14} />{error}</p>}
       {loading ? <div className="life-empty">Loading your Lattice…</div> : (
+        <>
         <LatticeCanvas items={items} onLink={linkItem} onFocus={setFocusedItem} onMarkIntrinsic={markIntrinsic} />
         {focusedItem && <aside className="lattice-focus-panel"><button type="button" className="lattice-focus-close" onClick={() => setFocusedItem(null)} aria-label="Close item details">×</button><span className="kicker">{focusedItem.kind.toUpperCase()} · CONTEXT</span><h3>{focusedItem.title}</h3>{focusedItem.description && <p>{focusedItem.description}</p>}<div><span>STATUS</span><strong>{focusedItem.status}</strong></div><div><span>PRIORITY</span><strong>{focusedItem.priority}</strong></div>{focusedItem.due_date && <div><span>DUE</span><strong>{focusedItem.due_date}</strong></div>}</aside>}
+        </>
       )}
     </section>
   );
