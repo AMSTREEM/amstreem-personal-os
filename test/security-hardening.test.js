@@ -130,7 +130,7 @@ test('Room 3 records focus completion once and derives linked work metrics from 
   assert.match(server, /parent_task_id INTEGER REFERENCES tasks\(id\) ON DELETE CASCADE/);
   assert.match(server, /goal_id INTEGER REFERENCES goals\(id\) ON DELETE SET NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP\);/);
   assert.match(execution, /ACTIONS \/ DAILY EXECUTION/);
-  assert.match(execution, /\['25','25m'\],\['50','50m'\],\['80','80m'\]/);
+  assert.match(execution, /\['15','Sprint · 15m'\],\['25','Pomodoro · 25m'\],\['50','Deep · 50m'\]/);
   assert.match(execution, /session_key:timer\.sessionKey/);
   assert.match(execution, /savedKeys\.current\.has\(timer\.sessionKey\)/);
   assert.match(execution, /distractions:timer\.distractions/);
