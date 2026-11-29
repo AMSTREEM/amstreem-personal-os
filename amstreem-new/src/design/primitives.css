@@ -36,3 +36,5 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .ink-feedback-confirmed{animation:ink-confirm-wipe 240ms cubic-bezier(.16,1,.3,1)}.ink-feedback-rejected{animation:ink-reject-dissolve 320ms cubic-bezier(.4,0,1,1)}
 @keyframes ink-reject-dissolve{0%{opacity:1;filter:blur(0);transform:translateY(0)}65%{opacity:.35;filter:blur(1px)}100%{opacity:0;filter:blur(3px);transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.ink-feedback-confirmed,.ink-feedback-rejected{animation:none!important}}
+
+.omni-scope-chip{display:inline-flex;align-items:center;gap:8px}.omni-scope-chip button{border:1px solid var(--line-2);border-radius:4px;background:var(--bg-2);color:var(--accent-300);padding:4px 7px;font:8px 'JetBrains Mono';cursor:pointer}.omni-scope-chip button:focus-visible{outline:2px solid var(--accent-500);outline-offset:2px}
