@@ -11,8 +11,9 @@ type LensLine = {
   tone: 'ambition' | 'conflict' | 'related';
 };
 
-type LensState = { active: boolean; selected: string | null };
-const LensContext = createContext<LensState>({ active: false, selected: null });
+type LensState = { active: boolean; selected: string | null; clearTarget: () => void; selectTarget: (id: string) => void };
+const noop = () => {};
+const LensContext = createContext<LensState>({ active: false, selected: null, clearTarget: noop, selectTarget: noop });
 
 const targetFromPoint = (x: number, y: number) =>
   document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-lens-target]') ?? null;
@@ -26,6 +27,12 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
   const touchTimer = useRef<number | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const touchTarget = useRef<string | null>(null);
+
+  const selectTarget = useCallback((id: string) => {
+    activeRef.current = true;
+    setSelected(id);
+    setActive(true);
+  }, []);
 
   const clearLens = useCallback(() => {
     if (altTimer.current !== null) window.clearTimeout(altTimer.current);
@@ -159,7 +166,7 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
   }, [active, selected]);
 
   return (
-    <LensContext.Provider value={{ active, selected }}>
+    <LensContext.Provider value={{ active, selected, clearTarget: clearLens, selectTarget }}>
       {children}
       {active && <div className="lens-dim" aria-hidden="true" />}
       {active && (

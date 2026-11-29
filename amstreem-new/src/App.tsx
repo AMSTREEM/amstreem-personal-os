@@ -18,7 +18,7 @@ const ActionCenter = lazy(() => import('./components/ActionCenter'));
 const IntelligenceActionBridge = lazy(() => import('./components/IntelligenceActionBridge'));
 import { isSupabaseConfigured, supabase, type MemoryRow } from './lib/supabase';
 import { Orb } from './design/primitives';
-import { ContextLensProvider } from './design/ContextLens';
+import { ContextLensProvider, useLensTarget } from './design/ContextLens';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Bookmark, CalendarDays,
   Check, CheckCircle2, ChevronDown, CircleHelp, Command, Compass, Feather, Folder,
@@ -48,6 +48,16 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 }).format(timestamp);
 
 function Workspace({ user }: { user: User }) {
+  const lens = useLensTarget();
+  const [lensSelection, setLensSelection] = useState<{ id: string; kind: string; title: string } | null>(null);
+  useEffect(() => {
+    if (!lens.selected) { setLensSelection(null); return; }
+    const target = document.querySelector<HTMLElement>('[data-lens-target="' + CSS.escape(lens.selected) + '"]');
+    if (!target) { setLensSelection({ id: lens.selected, kind: 'linked context', title: 'Selected workspace item' }); return; }
+    const title = target.querySelector('strong, h2, h3, h4, p')?.textContent?.trim() || target.dataset.lensKind || 'Workspace item';
+    setLensSelection({ id: lens.selected, kind: target.dataset.lensKind || 'workspace item', title });
+  }, [lens.selected]);
+  useEffect(() => { if (lens.selected) setContextOpen(true); }, [lens.selected]);
   const [section, setSection] = useState<Section>(() => { const completed = sessionStorage.getItem('amstreem.onboarding.just-completed') === '1'; sessionStorage.removeItem('amstreem.onboarding.just-completed'); return completed ? 'Projects' : 'Today'; });
   const [enabledModules, setEnabledModules] = useState<string[]>(() => {
     try { const stored = JSON.parse(localStorage.getItem('amstreem.modules.v1') || 'null'); return Array.isArray(stored) ? stored : ['Intelligence', 'Planning', 'Memory Rewind']; }
@@ -132,6 +142,10 @@ function Workspace({ user }: { user: User }) {
         setCommandQuery('');
       }
       if (event.key === 'Escape') setCommandOpen(false);
+      if ((event.metaKey || event.ctrlKey) && /^[1-9]$/.test(event.key)) {
+        const target = navigation[Number(event.key) - 1];
+        if (target) { event.preventDefault(); setSection(target.label); setMenuOpen(false); }
+      }
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
@@ -246,18 +260,36 @@ function Workspace({ user }: { user: User }) {
           <span className="wordmark-symbol">a<span>.</span></span>
           <span className="wordmark-name">amstreem</span>
         </button>
-        <div className="mobile-sheet-snaps"><span>YOUR SPACE</span><div><button onClick={()=>setSheetSnap("peek")}>18%</button><button onClick={()=>setSheetSnap("half")}>50%</button><button onClick={()=>setSheetSnap("full")}>92%</button></div></div>\n        <div className="rail-caption">NAVIGATION</div>
-        <nav className="rail-nav" aria-label="Main navigation">
-          <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (visibleNavigation.findIndex(item => item.label === section) * 49) + "px)" }} />
-          {visibleNavigation.map(({ label, icon: Icon }, index) => (
-            <button key={label} title={label} aria-label={label} className={section === label ? 'rail-link selected' : 'rail-link'} onClick={() => changeSection(label)}>
-              <Icon size={17} strokeWidth={1.7} />
-              <span>{label}</span>
-              {label === 'My world' && notes.length > 0 && <span className="nav-count">{notes.length}</span>}
-              {index === 0 && <span className="active-indicator" />}
-            </button>
-          ))}
-        </nav>
+        <div className="mobile-sheet-snaps"><span>YOUR SPACE</span><div><button onClick={()=>setSheetSnap("peek")}>18%</button><button onClick={()=>setSheetSnap("half")}>50%</button><button onClick={()=>setSheetSnap("full")}>92%</button></div></div>\n        <div className="workspace-identity">
+          <span className="workspace-sync-dot" />
+          <span>PRIVATE WORKSPACE</span>
+          <span className="workspace-theme-chip">THEME ACTIVE</span>
+        </div>
+        {[
+          { title: 'COMMAND', items: ['Today', 'Intelligence', 'Actions'] as Section[] },
+          { title: 'SPATIAL OS', items: ['My world', 'Projects', 'Plan', 'Habits'] as Section[] },
+          { title: 'TELEMETRY', items: ['Insights', 'Activity', 'Settings'] as Section[] },
+        ].map(group => {
+          const groupItems = visibleNavigation.filter(item => group.items.includes(item.label));
+          if (!groupItems.length) return null;
+          return <section className="rail-group" key={group.title}>
+            <div className="rail-caption">{group.title}</div>
+            <nav className="rail-nav" aria-label={group.title + ' navigation'}>
+              {groupItems.map(({ label, icon: Icon }) => {
+                const shortcut = navigation.findIndex(item => item.label === label);
+                return <button key={label} title={label} aria-label={label}
+                  aria-keyshortcuts={shortcut < 9 ? 'Meta+' + (shortcut + 1) : undefined}
+                  className={section === label ? 'rail-link selected' : 'rail-link'}
+                  onClick={() => changeSection(label)}>
+                  <Icon size={17} strokeWidth={1.7} />
+                  <span>{label === 'My world' ? 'My World / Lattice' : label}</span>
+                  {label === 'My world' && notes.length > 0 && <span className="nav-count">{notes.length}</span>}
+                  {shortcut < 9 && <kbd className="rail-shortcut">⌘{shortcut + 1}</kbd>}
+                </button>;
+              })}
+            </nav>
+          </section>;
+        })}
         <div className="rail-bottom">
           <div className="rail-note">
             <div className="rail-note-icon"><Sparkles size={15} /></div>
@@ -323,7 +355,7 @@ function Workspace({ user }: { user: User }) {
                 <div className="hero-index"><span>01</span><i /> A SPACE THAT EVOLVES WITH YOU</div>
               </section>
 
-              <TodayBrief onOpenPlans={() => setSection("Projects")} />
+              <TodayBrief onOpenPlans={() => setSection("Projects")} onQuickCapture={() => { setDraft(""); setCaptureType("other"); setCaptureOpen(true); }} />
               <ContextOverview onOpen={() => setSection("Intelligence")} />
 
               <section className="start-strip">
@@ -399,6 +431,28 @@ function Workspace({ user }: { user: User }) {
         {notes.slice(0,5).map(note=><article className="context-panel-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
         {!notes.length&&<p className="context-panel-copy">Your context panel will fill as you save thoughts and details in My world.</p>}
         <button className="context-panel-action" onClick={()=>{setSection("My world");setContextOpen(false);}}>Open My world <ArrowUpRight size={13}/></button>
+      </aside>
+      <aside className={lens.selected ? "spatial-inspector is-docked is-active" : contextOpen ? "spatial-inspector is-docked" : "spatial-inspector"}
+        aria-label="Spatial context inspector" aria-hidden={!lens.selected && !contextOpen}>
+        <div className="spatial-inspector-head">
+          <div><span className="kicker">CONTEXT LENS · LIVE</span><h2>{lensSelection?.title || "Workspace context"}</h2></div>
+          <button type="button" onClick={() => { lens.clearTarget(); setContextOpen(false); }} aria-label="Close context inspector"><X size={16}/></button>
+        </div>
+        {lensSelection ? <>
+          <div className="inspector-selected-kind">{lensSelection.kind.toUpperCase()} <span>SELECTED</span></div>
+          <p className="inspector-selected-id">{lensSelection.id}</p>
+          <div className="inspector-section"><span className="kicker">LINKED CONTEXT</span>
+            {notes.slice(0,3).map(note=><article className="inspector-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
+            {!notes.length && <p className="context-panel-copy">Saved memories will appear here when available.</p>}
+          </div>
+          <div className="inspector-section"><span className="kicker">SPATIAL RELATIONSHIPS</span><p>Related items are highlighted in the workspace. Parent and child links are shown by the Context Lens.</p></div>
+          <div className="inspector-section"><span className="kicker">CLAIM INTEGRITY</span><p>Only recorded and user-confirmed information is presented as fact. Suggestions remain visibly provisional.</p></div>
+        </> : <>
+          <p className="context-panel-copy">Hold Alt over a workspace item or choose “Inspect in Context Lens” to trace its visible relationships.</p>
+          <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>
+          {notes.slice(0,4).map(note=><article className="inspector-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
+        </>}
+        <button className="context-panel-action" onClick={()=>{setSection("My world");setContextOpen(false);}}>Open My World <ArrowUpRight size={13}/></button>
       </aside>
 
       {editingId !== null && <div className="modal-layer" onMouseDown={e => { if (e.target === e.currentTarget) setEditingId(null); }}><section className="capture-modal"><button className="modal-x" onClick={() => setEditingId(null)} aria-label="Close"><X size={18} /></button><div className="modal-symbol"><Pencil size={18} /></div><span className="kicker">EDIT YOUR CAPTURE</span><h2>Keep it <em>accurate.</em></h2><textarea autoFocus rows={5} value={editDraft} onChange={e => setEditDraft(e.target.value)} /><label className="memory-type-select-label">MEMORY CATEGORY<select value={editType} onChange={e => setEditType(e.target.value as MemoryType)}>{memoryTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label><div className="modal-bottom"><span>Changes sync to your Amstreem account.</span><button onClick={saveEdit} disabled={!editDraft.trim()}>Save changes <Check size={15} /></button></div></section></div>}

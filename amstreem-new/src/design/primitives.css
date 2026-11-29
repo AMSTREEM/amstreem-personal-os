@@ -77,3 +77,11 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .river-duration{font:var(--type-9) 'JetBrains Mono';color:var(--tx-2)}
 .river-stone[aria-disabled=true]{opacity:.7;cursor:not-allowed}
 @media(max-width:760px){.river-stone{width:100%}.river-start-label input{font-size:var(--type-10)}}
+
+
+/* Flagship semantic surfaces and accessible ink treatments */
+:where(.zoom-card,.ink-popover,.hold-button){box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx-0) 7%,transparent),0 12px 28px rgba(0,0,0,.10)}
+.epistemic-ink{font-variant-numeric:tabular-nums}
+.ink-observed{color:var(--observed)}
+.ink-suspected{color:var(--suspected)}
+.ink-recommended{color:var(--recommended)}
