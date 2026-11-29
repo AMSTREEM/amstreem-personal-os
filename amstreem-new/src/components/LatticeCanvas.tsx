@@ -120,20 +120,18 @@ function LatticeCanvasInner({
   }, [fitView]);
 
   const toggleOrbital = useCallback(() => {
-    setOrbitalLayout(current => {
-      const next = !current;
-      setNodes(currentNodes => currentNodes.map(node => {
-        const group = node.data.item.kind;
-        const peers = currentNodes.filter(candidate => candidate.data.item.kind === group);
-        const peerIndex = peers.findIndex(candidate => candidate.id === node.id);
-        const radius = group === 'goal' ? 105 : group === 'project' ? 255 : 405;
-        const angle = (Math.PI * 2 * peerIndex / Math.max(1, peers.length)) - Math.PI / 2;
-        return { ...node, position: next ? { x: 560 + Math.cos(angle) * radius, y: 360 + Math.sin(angle) * radius } : initial.nodes.find(original => original.id === node.id)?.position || node.position };
-      }));
-      return next;
-    });
+    const next = !orbitalLayout;
+    setOrbitalLayout(next);
+    setNodes(currentNodes => currentNodes.map(node => {
+      const group = node.data.item.kind;
+      const peers = currentNodes.filter(candidate => candidate.data.item.kind === group);
+      const peerIndex = peers.findIndex(candidate => candidate.id === node.id);
+      const radius = group === 'goal' ? 105 : group === 'project' ? 255 : 405;
+      const angle = (Math.PI * 2 * peerIndex / Math.max(1, peers.length)) - Math.PI / 2;
+      return { ...node, position: next ? { x: 560 + Math.cos(angle) * radius, y: 360 + Math.sin(angle) * radius } : initial.nodes.find(original => original.id === node.id)?.position || node.position };
+    }));
     window.setTimeout(() => void fitView({ duration: 420, padding: 0.18 }), 30);
-  }, [fitView, setNodes, initial.nodes]);
+  }, [fitView, setNodes, initial.nodes, orbitalLayout]);
 
   return (
     <section className="lattice-shell">
