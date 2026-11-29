@@ -104,10 +104,13 @@ export default function TodayBrief({ userId, onOpenPlans, onOpenInsights, onQuic
   const plannedHabits = habits.filter(habit=>habit.weekdays.includes(weekday));
   const completedHabitIds = new Set(habitEntries.map(entry=>entry.habit_id));
   const habitCompletion = plannedHabits.length ? plannedHabits.filter(habit=>completedHabitIds.has(habit.id)).length / plannedHabits.length : 0;
-  const nextBlock = schedule.find(block=>block.end_time.slice(0,5)>new Date().toTimeString().slice(0,5));
   const toMinutes = (value:string) => { const [h,m]=value.slice(0,5).split(':').map(Number); return h*60+m; };
   const nowMinutes=new Date().getHours()*60+new Date().getMinutes();
+  const nextBlock = schedule.find(block=>toMinutes(block.start_time)>nowMinutes);
+  const nextBlockMinutes = nextBlock ? toMinutes(nextBlock.start_time)-nowMinutes : null;
   const timelinePosition = Math.max(0, Math.min(100, ((nowMinutes - 360) / 960) * 100));
+  const lagosHour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',hour:'2-digit',hour12:false}).format(clock));
+  const lagosGreeting = lagosHour < 12 ? 'Good morning' : lagosHour < 18 ? 'Good afternoon' : 'Good evening';
   const nextThreeHours=schedule.filter(block=>toMinutes(block.start_time)<nowMinutes+180&&toMinutes(block.end_time)>nowMinutes);
   const overlaps = schedule.flatMap((block,index) => schedule.slice(index+1).flatMap(other =>
     toMinutes(other.start_time)<toMinutes(block.end_time) && toMinutes(other.end_time)>toMinutes(block.start_time)
@@ -149,7 +152,7 @@ export default function TodayBrief({ userId, onOpenPlans, onOpenInsights, onQuic
   return (
     <section className="today-brief">
       <div className="today-brief-head">
-        <div className="today-executive-copy"><span className="kicker">EXECUTIVE TELEMETRY · LAGOS LOCAL</span><h2>What matters <em>right now.</em></h2><p>A live view of the plans and intentions you've chosen to keep.</p>
+        <div className="today-executive-copy"><span className="kicker">{lagosGreeting} · EXECUTIVE TELEMETRY · LAGOS LOCAL</span><h2>What matters <em>right now.</em></h2><p>A live view of the plans and intentions you've chosen to keep.</p>
           <div className="today-executive-meta"><span className="today-live-clock">{new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit',hour12:true}).format(clock)} <small>WAT · LAGOS</small></span><span className="today-energy-pill">FOCUS MODE · {energyLevel.toUpperCase()}</span></div>
         </div>
         <div className="today-head-actions">
@@ -189,7 +192,7 @@ export default function TodayBrief({ userId, onOpenPlans, onOpenInsights, onQuic
             <div className="today-rhythm-grid">
               <div className="today-rhythm-column"><div className="today-rhythm-label"><Clock3 size={13}/> SCHEDULE</div>
                 {schedule.length ? schedule.slice(0,4).map(block=><div className="today-rhythm-item" key={block.id}><strong>{block.title}</strong><span>{timeLabel(block.start_time)} – {timeLabel(block.end_time)}{block.recurring?' · ROUTINE':''}</span></div>):<p className="today-rhythm-empty">No time blocks or routines planned today.</p>}
-                {nextBlock&&<p className="today-rhythm-next">Next upcoming: <strong>{nextBlock.title}</strong></p>}
+                {nextBlock&&<p className="today-rhythm-next">Next up in <strong>{nextBlockMinutes} min</strong>: {nextBlock.title}</p>}
               </div>
               <div className="today-rhythm-column"><div className="today-rhythm-label"><Sprout size={13}/> HABITS</div>
                 {plannedHabits.length ? <><div className="today-habit-count"><div className="today-habit-ring"><svg viewBox="0 0 48 48" role="img" aria-label={Math.round(habitCompletion*100) + ' percent of planned habits recorded'}><circle cx="24" cy="24" r="19"/><circle className="today-habit-ring-progress" cx="24" cy="24" r="19" style={{strokeDasharray:119.4,strokeDashoffset:119.4*(1-habitCompletion)}}/></svg><strong>{Math.round(habitCompletion*100)}%</strong></div><span>{plannedHabits.filter(h=>completedHabitIds.has(h.id)).length} of {plannedHabits.length} planned check-ins recorded</span></div><div className="today-habit-list">{plannedHabits.slice(0,4).map(h=><span key={h.id} className={completedHabitIds.has(h.id)?'recorded':''}>{completedHabitIds.has(h.id)?'✓':'○'} {h.title}</span>)}</div></>:<p className="today-rhythm-empty">No habits scheduled for today.</p>}
@@ -215,7 +218,7 @@ export default function TodayBrief({ userId, onOpenPlans, onOpenInsights, onQuic
               const parent = item.parent_id ? items.find(row => row.id === item.parent_id) : null;
               return <article className="today-task" key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ""} data-lens-kind={item.kind}>
                 <button className="today-task-check" onClick={() => void markDone(item)} disabled={item.source_table !== 'amstreem.life_items' && item.source_table !== 'tasks'} title={item.source_table !== 'amstreem.life_items' && item.source_table !== 'tasks' ? 'This item cannot be completed here yet' : undefined} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
-                <div className="today-task-copy"><strong>{item.title}</strong><span>{dueLabel}{parent ? ' · ' + parent.title : ''}</span><small className="today-life-area">{parent?.title || item.kind.toUpperCase()} · {item.priority.toUpperCase()} PRIORITY</small></div>
+                <div className="today-task-copy"><strong>{item.title}</strong><span>{dueLabel}{parent ? ' · ' + parent.title : ''}</span><small className={"today-life-area area-"+item.kind}>{parent?.title || item.kind.toUpperCase()} · {item.priority.toUpperCase()} PRIORITY</small></div>
                 {item.priority === 'high' && <span className="today-priority">HIGH</span>}
                 <button className="today-inspect-button" onClick={() => lens.selectTarget(item.id)} aria-label={`Inspect ${item.title} in Context Lens`}>Inspect <ArrowRight size={12}/></button>
               </article>;
