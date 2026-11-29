@@ -1,9 +1,10 @@
 import { memo, useEffect, useMemo, useState } from 'react';
+import type { MouseEvent } from 'react';
 import {
   addEdge, Background, BackgroundVariant, Controls, Handle, MiniMap, Panel, Position,
   ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow, useViewport,
 } from '@xyflow/react';
-import type { Connection, MouseEvent, Node, NodeProps } from '@xyflow/react';
+import type { Connection, Node, NodeProps } from '@xyflow/react';
 import { levelForZoom } from '../kernel/graph.store';
 import { buildLatticeGraph, type LatticeItem, type LatticeNodeData } from '../modules/lattice/graph';
 
