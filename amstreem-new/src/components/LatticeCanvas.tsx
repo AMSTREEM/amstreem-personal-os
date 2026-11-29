@@ -46,7 +46,9 @@ function SemanticNode({ data }: NodeProps<Node<NodeData>>) {
 
 function LineageEdge(props: EdgeProps<Edge>) {
   const [path] = getSmoothStepPath(props);
-  return <BaseEdge path={path} markerEnd={props.markerEnd} style={props.style} />;
+  const relation = String(props.data?.relation || 'lineage');
+  const stroke = relation === 'goal-project' ? 'var(--observed)' : relation === 'project-task' ? 'var(--recommended)' : 'var(--accent-500)';
+  return <BaseEdge path={path} markerEnd={props.markerEnd} style={{ ...props.style, stroke, strokeWidth: 1.8, filter: 'drop-shadow(0 0 4px color-mix(in srgb, ' + stroke + ' 35%, transparent))' }} />;
 }
 
 const nodeTypes = { semantic: SemanticNode };

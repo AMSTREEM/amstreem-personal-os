@@ -57,7 +57,8 @@ export function buildLatticeGraph(items: LatticeItem[]) {
       target: item.id,
       type: 'lineage',
       animated: false,
-      style: { stroke: 'var(--accent-700)', strokeWidth: 1.5 },
+      data: { relation: item.kind === 'project' ? 'goal-project' : 'project-task' },
+      style: { stroke: item.kind === 'project' ? 'var(--observed)' : 'var(--recommended)', strokeWidth: 1.7 },
     }));
 
   return { nodes, edges };
