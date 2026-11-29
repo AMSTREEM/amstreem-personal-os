@@ -47,7 +47,7 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
     const [entityResult, blockResult, routineResult] = await Promise.all([
       supabase.schema('public').from('entities_v')
         .select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at')
-        .eq('user_id', userId).eq('kind', 'task').is('archived_at', null),
+        .eq('user_id', userId).in('kind', ['goal', 'project', 'task']).is('archived_at', null),
       supabase.from('time_blocks')
         .select('id,title,block_date,start_time,end_time')
         .gte('block_date', startKey).lte('block_date', endKey),
