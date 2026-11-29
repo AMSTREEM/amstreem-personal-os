@@ -76,7 +76,9 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       ) as SnapshotItem | undefined;
       if (!row) throw new Error('This item changed in another session. Refresh and try again.');
 
-      if (child.kind === 'project' && parent.kind === 'goal') {
+      if (child.kind === 'goal' && parent.kind === 'ambition') {
+        row.parent_id = parent.source_id;
+      } else if (child.kind === 'project' && parent.kind === 'goal') {
         row.goal_id = parent.source_id;
       } else if (child.kind === 'task' && parent.kind === 'project') {
         row.project_id = parent.source_id;
