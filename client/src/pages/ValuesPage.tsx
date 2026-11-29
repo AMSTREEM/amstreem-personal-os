@@ -9,6 +9,7 @@ import { Cascade } from '../components/Cascade';
 import { playAtlasFeedback } from '../lib/microFeedback';
 import { RhythmConstellation } from '../components/fx/RhythmConstellation';
 import { triggerSparkBurst } from '../components/fx/SparkBurst';
+import { HabitsSelfControlView, LearningLibraryView } from './ConsolidatedViews';
 
 type Settings = Record<string, string>;
 type Prayer = { prayer: string; completed: number; on_time: number };
@@ -25,6 +26,7 @@ export function ValuesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const date = dateKey();
   const [faithWorkspace, setFaithWorkspace] = useState<'primary'|'secondary'|'tertiary'|'all'>('primary');
+  const [sanctuaryWorkspace, setSanctuaryWorkspace] = useState<'faith'|'habits'|'library'>('faith');
   const [quickTitle, setQuickTitle] = useState('');
   const [quickDetail, setQuickDetail] = useState('');
   const [quickStatus, setQuickStatus] = useState<'planned'|'completed'>('planned');
@@ -72,7 +74,11 @@ export function ValuesPage() {
   const recordRow = (item: RhythmRecord, answerable = false) => <div className="rhythm-record-row" key={item.id}><span className={'rhythm-record-status rhythm-record-status--' + item.status}>{item.status === 'completed' ? <Check size={13}/> : item.status === 'answered' ? <HeartHandshake size={13}/> : null}</span><div><b>{item.title}</b>{item.detail && <small>{item.detail}</small>}</div>{answerable && item.status === 'active' ? <button type="button" className="text-link" onClick={() => updateRecord.mutate({id:item.id,status:'answered'})}>Mark answered</button> : ['planned','completed'].includes(item.status) && ['sunnah','adhkar','jumuah','prayer_rhythm','daily_intention'].includes(item.record_type) ? <button type="button" className="text-link" onClick={() => updateRecord.mutate({id:item.id,status:item.status==='completed'?'planned':'completed'})}>{item.status==='completed'?'Return to plan':'Mark complete'}</button> : <span className="rhythm-record-label">{item.status}</span>}</div>;
 
   return <Cascade className="stack rhythm-page daily-rhythm-sanctuary">
-    <PageHeader eyebrow={tradition === 'islam' ? 'FAITH / DEEN & QUR’AN' : tradition === 'christianity' ? 'FAITH & REFLECTION' : 'PERSONAL REFLECTION'} title={tradition === 'islam' ? 'Deen & Qur’an' : tradition === 'christianity' ? 'Faith & Reflection' : 'Clarity & Reflection'} description="A calm space for daily practice, reading and reflection." action={<div className="atlas-segmented-switcher deen-tradition-switcher" role="group" aria-label="Choose your tradition">{(['islam','christianity','general'] as const).map(value => <button key={value} type="button" className={tradition===value?'is-active':''} aria-pressed={tradition===value} disabled={traditionMutation.isPending} onClick={() => { if(adminPreview) setSearchParams(value==='general'?{}:{tradition:value}); else traditionMutation.mutate(value); }}>{value==='islam'?'Islam':value==='christianity'?'Christianity':'General'}</button>)}</div>}/>
+    <PageHeader eyebrow={tradition === 'islam' ? 'FAITH / DAILY RHYTHM' : tradition === 'christianity' ? 'FAITH & REFLECTION' : 'PERSONAL REFLECTION'} title={tradition === 'islam' ? 'Faith & Rhythm' : tradition === 'christianity' ? 'Faith & Reflection' : 'Clarity & Reflection'} description="A calm space for daily practice, reading and reflection." action={<div className="atlas-segmented-switcher deen-tradition-switcher" role="group" aria-label="Choose your tradition">{(['islam','christianity','general'] as const).map(value => <button key={value} type="button" className={tradition===value?'is-active':''} aria-pressed={tradition===value} disabled={traditionMutation.isPending} onClick={() => { if(adminPreview) setSearchParams(value==='general'?{}:{tradition:value}); else traditionMutation.mutate(value); }}>{value==='islam'?'Islam':value==='christianity'?'Christianity':'General'}</button>)}</div>}/>
+    <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Sanctuary sections">
+      {([{id:'faith',label:'Faith & Rhythm'},{id:'habits',label:'Habits & Self-Control'},{id:'library',label:'Private Library'}] as const).map(tab=><button key={tab.id} type="button" className={sanctuaryWorkspace===tab.id?'is-active':''} aria-pressed={sanctuaryWorkspace===tab.id} onClick={()=>setSanctuaryWorkspace(tab.id)}>{tab.label}</button>)}
+    </nav>
+    {sanctuaryWorkspace === 'faith' && <>
     <RhythmConstellation/>
     {tradition === 'islam' && <div className="rhythm-branch" data-faith-workspace={faithWorkspace}>
       <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Choose faith workspace">{["Salah & Adhkar","Qur'an & Hifz","Jumu'ah & Muhasabah","Show All"].map((label,index)=><button key={label} type="button" className={faithWorkspace===(['primary','secondary','tertiary','all'][index])?'is-active':''} aria-pressed={faithWorkspace===(['primary','secondary','tertiary','all'][index])} onClick={()=>setFaithWorkspace(['primary','secondary','tertiary','all'][index] as 'primary'|'secondary'|'tertiary'|'all')}>{label}</button>)}</nav>
@@ -130,6 +136,9 @@ export function ValuesPage() {
     </div>}
     {createRecord.isError && <p className="inline-error">{createRecord.error.message}</p>}
     {prayer.isError && <p className="inline-error">{prayer.error.message}</p>}
+    </>}
+    {sanctuaryWorkspace === 'habits' && <HabitsSelfControlView />}
+    {sanctuaryWorkspace === 'library' && <LearningLibraryView />}
     <style>{deenPageStyles}</style>
   </Cascade>;
 }
