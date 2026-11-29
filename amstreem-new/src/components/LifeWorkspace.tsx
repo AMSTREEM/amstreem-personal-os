@@ -62,14 +62,15 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
 
   const queueItemProposal = async (id: string, before: unknown, after: unknown, kind: string, summary: string, risk: 'low' | 'medium') => {
     if (!supabase) return false;
-    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
-      user_id: userId, kind, payload: { table: 'life_items', entity_id: id, before, after },
-      diff: { summary, before, after }, risk, status: 'pending',
-    });
-    if (proposalError) { setError('Could not prepare this item change for Airlock. ' + proposalError.message); return false; }
-    setError('');
-    setNotice('Change proposal sent to Airlock. Your workspace updates after approval.');
-    return true;
+    try {
+      await createAirlockProposal({ userId, kind, table: 'life_items', entityId: id, before, after, diff: { summary, before, after }, risk });
+      setError('');
+      setNotice('Change proposal sent to Airlock. Your workspace updates after approval.');
+      return true;
+    } catch (proposalError) {
+      setError('Could not prepare this item change for Airlock. ' + (proposalError instanceof Error ? proposalError.message : 'Unknown error'));
+      return false;
+    }
   };
 
   const createItem = async (event: FormEvent) => {
