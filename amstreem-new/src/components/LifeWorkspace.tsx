@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Archive, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 type Kind = 'goal' | 'project' | 'task';
@@ -17,6 +17,8 @@ type LifeItem = {
   priority: Priority;
   due_date: string | null;
   created_at: string;
+  updated_at: string;
+  completed_at: string | null;
 };
 
 const kindLabel: Record<Kind, string> = { goal: 'Goal', project: 'Project', task: 'Task' };
@@ -27,6 +29,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [kind, setKind] = useState<Kind>('goal');
   const [title, setTitle] = useState('');
@@ -38,7 +41,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
   const load = async () => {
     if (!supabase) return;
     setLoading(true);
-    const { data, error: queryError } = await supabase.from('life_items').select('*').order('created_at', { ascending: false });
+    const { data, error: queryError } = await supabase.from('life_items').select('*').eq('user_id', userId).order('created_at', { ascending: false });
     if (queryError) setError('Your items could not be loaded. ' + queryError.message);
     else { setItems((data || []) as LifeItem[]); setError(''); }
     setLoading(false);
@@ -57,39 +60,52 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     setPriority('normal'); setShowForm(true);
   };
 
-  const createItem = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!supabase || !title.trim()) return;
-    setSaving(true); setError('');
-    const { error: insertError } = await supabase.from('life_items').insert({
-      user_id: userId,
-      kind,
-      title: title.trim(),
-      description: description.trim(),
-      parent_id: parentId || null,
-      due_date: dueDate || null,
-      priority,
+  const queueItemProposal = async (id: string, before: unknown, after: unknown, kind: string, summary: string, risk: 'low' | 'medium') => {
+    if (!supabase) return false;
+    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
+      user_id: userId, kind, payload: { table: 'life_items', entity_id: id, before, after },
+      diff: { summary, before, after }, risk, status: 'pending',
     });
-    setSaving(false);
-    if (insertError) { setError('Could not save this item. ' + insertError.message); return; }
-    setShowForm(false);
-    await load();
+    if (proposalError) { setError('Could not prepare this item change for Airlock. ' + proposalError.message); return false; }
+    setError('');
+    setNotice('Change proposal sent to Airlock. Your workspace updates after approval.');
+    return true;
   };
 
+  const createItem = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!supabase || !title.trim() || saving) return;
+    setSaving(true); setError('');
+    const now = new Date().toISOString();
+    const id = crypto.randomUUID();
+    const after = {
+      id, user_id: userId, kind, title: title.trim(), description: description.trim(),
+      parent_id: parentId || null, due_date: dueDate || null, priority,
+      status: 'active', completed_at: null, created_at: now, updated_at: now,
+    };
+    const queued = await queueItemProposal(id, null, after, 'create_life_item', 'Create ' + kind + ' “' + title.trim() + '”.', 'low');
+    if (queued) setShowForm(false);
+    setSaving(false);
+  };
 
   const changeStatus = async (item: LifeItem) => {
-    if (!supabase) return;
+    if (!supabase || saving) return;
     const status: Status = item.status === 'completed' ? 'active' : 'completed';
-    const { error: updateError } = await supabase.from('life_items').update({ status }).eq('id', item.id);
-    if (updateError) { setError('Could not update this item. ' + updateError.message); return; }
-    setItems(current => current.map(row => row.id === item.id ? { ...row, status } : row));
+    setSaving(true);
+    await queueItemProposal(item.id, item, {
+      ...item, status, completed_at: status === 'completed' ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    }, 'change_life_item_status', (status === 'completed' ? 'Complete ' : 'Reopen ') + '“' + item.title + '”.', 'low');
+    setSaving(false);
   };
 
   const removeItem = async (item: LifeItem) => {
-    if (!supabase || !window.confirm(`Delete this ${item.kind.toLowerCase()}? Any items inside it will also be deleted.`)) return;
-    const { error: deleteError } = await supabase.from('life_items').delete().eq('id', item.id);
-    if (deleteError) { setError('Could not delete this item. ' + deleteError.message); return; }
-    await load();
+    if (!supabase || saving) return;
+    setSaving(true);
+    await queueItemProposal(item.id, item, {
+      ...item, status: 'archived', updated_at: new Date().toISOString(),
+    }, 'archive_life_item', 'Archive “' + item.title + '”.', 'medium');
+    setSaving(false);
   };
 
   const activeItems = items.filter(item => item.status !== 'archived');
@@ -120,7 +136,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
             {children.length > 0 && <span>{doneChildren}/{children.length} complete</span>}
           </div>
         </div>
-        <button className="life-delete" onClick={() => void removeItem(item)} aria-label={`Delete ${item.title}`}><Trash2 size={14} /></button>
+        <button className="life-delete" onClick={() => void removeItem(item)} aria-label={`Archive ${item.title}`} title="Archive item"><Archive size={14} /></button>
       </article>
     );
   };
@@ -131,13 +147,13 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
         <div><span className="kicker">YOUR DIRECTION, MADE PRACTICAL</span><h2>What are you moving toward?</h2><p>Connect the bigger things you care about to the projects and next steps that move them forward.</p></div>
         <div className="life-stats"><div><strong>{goals.length}</strong><span>GOALS</span></div><div><strong>{projects.length}</strong><span>PROJECTS</span></div><div><strong>{tasks.length}</strong><span>TASKS</span></div><div><strong>{completed}</strong><span>COMPLETED</span></div></div>
       </div>
-      <div className="life-toolbar">
+      <div className="life-toolbar"><button className="life-refresh" onClick={() => void load()} aria-label="Refresh goals, projects and tasks"><RefreshCw size={14}/></button>
         <div className="life-filters">
           {(['all', 'goal', 'project', 'task'] as const).map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value === 'all' ? 'Everything' : kindLabel[value] + 's'}</button>)}
         </div>
         <div className="life-add-actions"><button onClick={() => openForm('goal')}><Plus size={14} /> Goal</button><button onClick={() => openForm('project')}><Plus size={14} /> Project</button><button onClick={() => openForm('task')}><Plus size={14} /> Task</button></div>
       </div>
-      {error && <div className="life-error" role="alert">{error}</div>}
+      {error && <div className="life-error" role="alert">{error}</div>}{notice && <div className="life-notice" role="status">{notice}</div>}
       {loading ? <div className="life-empty"><LoaderCircle size={18} /> Bringing your plans together…</div> : visibleItems.length ? (
         <>
         <div className="life-list">{visibleItems.sort((a,b) => {
