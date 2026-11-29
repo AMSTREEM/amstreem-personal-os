@@ -49,13 +49,15 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       (parent.kind === 'project' && child.kind === 'task');
     if (!valid) throw new Error('Connect ambitions to goals, goals to projects or tasks, and projects to tasks.');
 
-    const table = child.source_table === 'tasks' ? 'tasks'
-      : child.source_table === 'projects' ? 'projects'
-        : child.source_table === 'goals' ? 'goals'
-          : null;
+    const table = child.source_table === 'amstreem.life_items' ? 'life_items'
+      : child.source_table === 'tasks' ? 'tasks'
+        : child.source_table === 'projects' ? 'projects'
+          : child.source_table === 'goals' ? 'goals'
+            : null;
     if (!table) throw new Error('This source needs an Airlock adapter before it can be linked safely.');
+    if (table === 'life_items' && parent.source_table !== 'amstreem.life_items') throw new Error('Relational life items can only be linked to another item from the same source.');
 
-    const after: Record<string, unknown> = { ...child.body };
+    const after: Record<string, unknown> = { ...child.body, updated_at: new Date().toISOString() };
     if (child.kind === 'goal' && parent.kind === 'ambition') {
       after.parent_id = parent.source_id;
     } else if (child.kind === 'project' && parent.kind === 'goal') {
