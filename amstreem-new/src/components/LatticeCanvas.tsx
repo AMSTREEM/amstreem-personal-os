@@ -14,6 +14,8 @@ type Props = {
   items: Item[];
   onLink: (childId: string, parentId: string) => Promise<boolean>;
   onFocus?: (item: Item) => void;
+  onMarkIntrinsic?: (item: Item, area: string) => Promise<void>;
+  faithEnabled?: boolean;
 };
 
 const SemanticNode = memo(function SemanticNode({ data }: NodeProps<Node<NodeData>>) {
@@ -44,11 +46,13 @@ const SemanticNode = memo(function SemanticNode({ data }: NodeProps<Node<NodeDat
 
 const nodeTypes = { semantic: SemanticNode };
 
-function LatticeFlow({ items, onLink, onFocus }: Props) {
+function LatticeFlow({ items, onLink, onFocus, onMarkIntrinsic, faithEnabled = false }: Props) {
   const initial = useMemo(() => buildLatticeGraph(items), [items]);
   const [nodes, setNodes, onNodesChange] = useNodesState(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const [linkError, setLinkError] = useState('');
+  const [lifeArea, setLifeArea] = useState('Rest');
+  const [lifeRingNotice, setLifeRingNotice] = useState('Choose an area, then drop a task into the ring.');
   const flow = useReactFlow();
 
   useEffect(() => {
@@ -86,6 +90,20 @@ function LatticeFlow({ items, onLink, onFocus }: Props) {
     }
   };
 
+  const markIntrinsic = async (event: MouseEvent, node: Node<NodeData>) => {
+    if (node.data.item.kind !== 'task' || !onMarkIntrinsic) return;
+    const ring = document.querySelector<HTMLElement>('[data-life-ring-drop-zone]');
+    if (!ring) return;
+    const bounds = ring.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+    try {
+      await onMarkIntrinsic(node.data.item, lifeArea);
+      setLifeRingNotice('Intrinsic-life proposal sent to Airlock for approval.');
+    } catch (error) {
+      setLifeRingNotice(error instanceof Error ? error.message : 'The proposal could not be created.');
+    }
+  };
+
   const focusNode = (_event: MouseEvent, node: Node<NodeData>) => {
     flow.setCenter(node.position.x + 100, node.position.y + 50, { zoom: 1.8, duration: 700 });
     onFocus?.(node.data.item);
@@ -110,6 +128,7 @@ function LatticeFlow({ items, onLink, onFocus }: Props) {
           onEdgesChange={onEdgesChange}
           onConnect={(connection) => void connect(connection)}
           onNodeDoubleClick={focusNode}
+          onNodeDragStop={markIntrinsic}
           fitView
           minZoom={0.15}
           maxZoom={4}
@@ -129,9 +148,22 @@ function LatticeFlow({ items, onLink, onFocus }: Props) {
             }}
           />
           <Panel position="top-right">
-            <div className="life-ring-label" aria-label="Life Ring areas">
-              <span>LIFE RING</span>
-              <i>Rest</i><i>Relationships</i><i>Recreation</i><i>Health</i>
+            <div className="life-ring-drop-zone" data-life-ring-drop-zone>
+              <span className="life-ring-title">LIFE RING</span>
+              <svg className="life-ring-graphic" viewBox="0 0 96 96" aria-hidden="true">
+                <circle cx="48" cy="48" r="34" className="life-ring-track" />
+                <circle cx="48" cy="48" r="34" className="life-ring-segment life-ring-rest" />
+                <circle cx="48" cy="48" r="34" className="life-ring-segment life-ring-relationships" />
+                <circle cx="48" cy="48" r="34" className="life-ring-segment life-ring-recreation" />
+                <circle cx="48" cy="48" r="34" className="life-ring-segment life-ring-health" />
+                {faithEnabled && <circle cx="48" cy="48" r="34" className="life-ring-segment life-ring-faith" />}
+              </svg>
+              <div className="life-ring-areas">
+                {['Rest', 'Relationships', 'Recreation', ...(faithEnabled ? ['Faith'] : []), 'Health'].map((area) => (
+                  <button type="button" key={area} className={lifeArea === area ? 'selected' : ''} onClick={() => setLifeArea(area)}>{area}</button>
+                ))}
+              </div>
+              <small>{lifeRingNotice}</small>
             </div>
           </Panel>
         </ReactFlow>
