@@ -12,7 +12,7 @@ type Item = LatticeItem;
 type NodeData = LatticeNodeData;
 type Props = {
   items: Item[];
-  onLink: (childId: string, parentId: string) => Promise<void>;
+  onLink: (childId: string, parentId: string) => Promise<boolean>;
   onFocus?: (item: Item) => void;
 };
 
@@ -70,7 +70,11 @@ function LatticeFlow({ items, onLink, onFocus }: Props) {
       return;
     }
     try {
-      await onLink(child.id, parent.id);
+      const applied = await onLink(child.id, parent.id);
+      if (!applied) {
+        setLinkError('Link proposal sent to Airlock. It will appear in the Lattice after approval.');
+        return;
+      }
       setEdges((current) => addEdge({
         ...connection,
         type: 'smoothstep',
