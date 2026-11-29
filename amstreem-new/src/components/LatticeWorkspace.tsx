@@ -58,7 +58,9 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
     if (table === 'life_items' && parent.source_table !== 'amstreem.life_items') throw new Error('Relational life items can only be linked to another item from the same source.');
 
     const after: Record<string, unknown> = { ...child.body, updated_at: new Date().toISOString() };
-    if (child.kind === 'goal' && parent.kind === 'ambition') {
+    if (table === 'life_items') {
+      after.parent_id = parent.source_id;
+    } else if (child.kind === 'goal' && parent.kind === 'ambition') {
       after.parent_id = parent.source_id;
     } else if (child.kind === 'project' && parent.kind === 'goal') {
       after.goal_id = parent.source_id;
