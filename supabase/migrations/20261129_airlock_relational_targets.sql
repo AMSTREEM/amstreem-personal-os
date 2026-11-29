@@ -44,10 +44,11 @@ begin
     end if;
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_life := jsonb_populate_record(null::amstreem.life_items, v_replacement);
+    if v_life.parent_id is not null and not exists (select 1 from amstreem.life_items p where p.id=v_life.parent_id and p.user_id=p_user_id) then raise exception 'Parent item is not owned by this account'; end if;
     if v_current = 'null'::jsonb then
-      insert into amstreem.life_items (id,user_id,parent_id,kind,title,description,status,priority,due_date,completed_at,created_at,updated_at)
+      insert into amstreem.life_items as t (id,user_id,parent_id,kind,title,description,status,priority,due_date,completed_at,created_at,updated_at)
       values (p_entity_id,p_user_id,v_life.parent_id,v_life.kind,v_life.title,coalesce(v_life.description,''),coalesce(v_life.status,'active'),coalesce(v_life.priority,'normal'),v_life.due_date,v_life.completed_at,coalesce(v_life.created_at,now()),coalesce(v_life.updated_at,now()))
-      returning to_jsonb(amstreem.life_items.*) into v_result;
+      returning to_jsonb(t) into v_result;
     else
       update amstreem.life_items as t set
         parent_id=v_life.parent_id, kind=v_life.kind, title=v_life.title,
@@ -71,9 +72,9 @@ begin
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_time := jsonb_populate_record(null::amstreem.time_blocks, v_replacement);
     if v_current = 'null'::jsonb then
-      insert into amstreem.time_blocks (id,user_id,block_date,title,category,start_time,end_time,notes,created_at,updated_at)
+      insert into amstreem.time_blocks as t (id,user_id,block_date,title,category,start_time,end_time,notes,created_at,updated_at)
       values (p_entity_id,p_user_id,v_time.block_date,v_time.title,coalesce(v_time.category,'personal'),v_time.start_time,v_time.end_time,coalesce(v_time.notes,''),coalesce(v_time.created_at,now()),coalesce(v_time.updated_at,now()))
-      returning to_jsonb(amstreem.time_blocks.*) into v_result;
+      returning to_jsonb(t) into v_result;
     else
       update amstreem.time_blocks as t set
         block_date=v_time.block_date,title=v_time.title,category=coalesce(v_time.category,'personal'),
@@ -96,9 +97,9 @@ begin
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_routine := jsonb_populate_record(null::amstreem.routine_templates, v_replacement);
     if v_current = 'null'::jsonb then
-      insert into amstreem.routine_templates (id,user_id,title,category,weekdays,start_time,end_time,notes,active,created_at,updated_at)
+      insert into amstreem.routine_templates as t (id,user_id,title,category,weekdays,start_time,end_time,notes,active,created_at,updated_at)
       values (p_entity_id,p_user_id,v_routine.title,coalesce(v_routine.category,'personal'),v_routine.weekdays,v_routine.start_time,v_routine.end_time,coalesce(v_routine.notes,''),coalesce(v_routine.active,true),coalesce(v_routine.created_at,now()),coalesce(v_routine.updated_at,now()))
-      returning to_jsonb(amstreem.routine_templates.*) into v_result;
+      returning to_jsonb(t) into v_result;
     else
       update amstreem.routine_templates as t set
         title=v_routine.title,category=coalesce(v_routine.category,'personal'),weekdays=v_routine.weekdays,
@@ -121,9 +122,9 @@ begin
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_habit := jsonb_populate_record(null::amstreem.habits, v_replacement);
     if v_current = 'null'::jsonb then
-      insert into amstreem.habits (id,user_id,title,intention,weekdays,active,created_at,updated_at)
+      insert into amstreem.habits as t (id,user_id,title,intention,weekdays,active,created_at,updated_at)
       values (p_entity_id,p_user_id,v_habit.title,coalesce(v_habit.intention,''),v_habit.weekdays,coalesce(v_habit.active,true),coalesce(v_habit.created_at,now()),coalesce(v_habit.updated_at,now()))
-      returning to_jsonb(amstreem.habits.*) into v_result;
+      returning to_jsonb(t) into v_result;
     else
       update amstreem.habits as t set
         title=v_habit.title,intention=coalesce(v_habit.intention,''),weekdays=v_habit.weekdays,
@@ -144,10 +145,11 @@ begin
     end if;
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_entry := jsonb_populate_record(null::amstreem.habit_entries, v_replacement);
+    if not exists (select 1 from amstreem.habits h where h.id=v_entry.habit_id and h.user_id=p_user_id) then raise exception 'Habit is not owned by this account'; end if;
     if v_current = 'null'::jsonb then
-      insert into amstreem.habit_entries (id,habit_id,user_id,entry_date,note,completed_at,created_at)
+      insert into amstreem.habit_entries as t (id,habit_id,user_id,entry_date,note,completed_at,created_at)
       values (p_entity_id,v_entry.habit_id,p_user_id,v_entry.entry_date,coalesce(v_entry.note,''),coalesce(v_entry.completed_at,now()),coalesce(v_entry.created_at,now()))
-      returning to_jsonb(amstreem.habit_entries.*) into v_result;
+      returning to_jsonb(t) into v_result;
     else
       update amstreem.habit_entries as t set
         habit_id=v_entry.habit_id,entry_date=v_entry.entry_date,note=coalesce(v_entry.note,''),
