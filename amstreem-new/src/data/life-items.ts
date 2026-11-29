@@ -127,3 +127,36 @@ export async function fetchWorkspaceLifeItems(client: SupabaseClient<any, any, a
   if (edgeError) throw edgeError;
   return mapWorkspaceLifeRows((data ?? []) as EntityViewRow[], (edgeData ?? []) as EntityEdgeRow[]);
 }
+
+
+export async function proposeLegacyTaskChange(
+  client: SupabaseClient<any, any, any, any, any>,
+  item: WorkspaceLifeItem,
+  userId: string,
+  after: Record<string, unknown> | null,
+  changes: Record<string, unknown>,
+  kind: string,
+): Promise<string> {
+  if (item.kind !== 'task' || item.source_table !== 'tasks') {
+    throw new Error('Airlock snapshot changes currently support legacy workspace tasks only.');
+  }
+  const { data, error } = await client.schema('public').from('proposals').insert({
+    user_id: userId,
+    kind,
+    payload: {
+      table: 'tasks',
+      entity_id: item.source_id,
+      before: item.body,
+      after,
+    },
+    diff: {
+      item: item.title,
+      changes,
+    },
+    risk: 'low',
+    status: 'pending',
+  }).select('id').single();
+
+  if (error) throw error;
+  return data.id as string;
+}

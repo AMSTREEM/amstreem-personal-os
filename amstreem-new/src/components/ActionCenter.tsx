@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, CheckCircle2, Clock3, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { HoldButton } from '../design/primitives';
+import AirlockPanel from './AirlockPanel';
 
 type Task = { id: string; title: string; status: 'active' | 'completed' | 'archived' };
 type Action = {
@@ -134,6 +135,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
   const formatDate = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
   return <section className="action-center">
+    <AirlockPanel userId={userId} />
     <div className="action-intro">
       <div><span className="kicker">CONTROLLED INITIATIVE</span><h2>Useful action, <em>on your terms.</em></h2><p>Amstreem can prepare actions for your review. You decide what it may do, and every completed action is recorded here.</p></div>
       <div className="action-shield"><ShieldCheck size={23}/></div>
