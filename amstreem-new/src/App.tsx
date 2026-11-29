@@ -77,6 +77,7 @@ function Workspace({ user }: { user: User }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [commandMode, setCommandMode] = useState<'Go'|'Do'|'Ask'>('Go');
+  const [commandScope, setCommandScope] = useState<Section | null>(null);
   const [notice, setNotice] = useState('');
   const refreshNotes = async () => {
     if (!supabase) return;
@@ -103,6 +104,7 @@ function Workspace({ user }: { user: User }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setCommandOpen(open => !open);
+        setContextOpen(true);
         setCommandQuery('');
       }
       if (event.key === 'Escape') setCommandOpen(false);
@@ -188,7 +190,8 @@ function Workspace({ user }: { user: User }) {
       setNotice('Choose a clear action such as new task, new habit or capture a memory.');
       return;
     }
-    const match = navigation.find(item => item.label.toLowerCase() === query.toLowerCase()) || navigation.find(item => item.label.toLowerCase().includes(query.toLowerCase()));
+    const scopedNavigation = commandScope ? navigation.filter(item => item.label === commandScope) : navigation;
+    const match = scopedNavigation.find(item => item.label.toLowerCase() === query.toLowerCase()) || scopedNavigation.find(item => item.label.toLowerCase().includes(query.toLowerCase()));
     if (match) { setSection(match.label); setCommandOpen(false); }
   };
 
@@ -259,7 +262,7 @@ function Workspace({ user }: { user: User }) {
           </div>
           <div className="topline-right">
             <div className="environment-status"><i /> EARLY EXPERIENCE</div>
-            <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
+            <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandScope(section); setContextOpen(true); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
             <button className="context-toggle" onClick={()=>setContextOpen(v=>!v)} aria-expanded={contextOpen} aria-label="Toggle context panel"><Layers3 size={15}/></button>
             <div className="top-avatar">A</div>
           </div>
@@ -367,6 +370,7 @@ function Workspace({ user }: { user: User }) {
       <aside className={contextOpen?"context-panel context-panel-open":"context-panel"} aria-hidden={!contextOpen}>
         <div className="context-panel-head"><div><span className="kicker">CONTEXT LENS</span><h2>Your current space</h2></div><button onClick={()=>setContextOpen(false)} aria-label="Close context panel"><X size={17}/></button></div>
         <p className="context-panel-copy">A quick view of the context you have chosen to keep.</p>
+         {commandOpen&&<div className="context-panel-preview" aria-live="polite"><span>OMNI · LIVE PREVIEW</span><p>{commandMode==='Go'?'Navigate to the closest matching part of your space.':commandMode==='Ask'?'Start an Intelligence thread with the current workspace context.':/^(delete|remove|move|reschedule|complete|archive)\b/i.test(commandQuery)?'This is a destructive action. It must be reviewed in Actions; nothing changes before approval.':'Prepare a workspace action. Nothing is saved until you confirm a destination.'}</p></div>}
         <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>
         {notes.slice(0,5).map(note=><article className="context-panel-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
         {!notes.length&&<p className="context-panel-copy">Your context panel will fill as you save thoughts and details in My world.</p>}
@@ -387,11 +391,11 @@ function Workspace({ user }: { user: User }) {
       </div>}
       {commandOpen && <div className="command-layer" onMouseDown={event => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
         <section className="command-panel" role="dialog" aria-modal="true" aria-label="Omni command menu">
-          <div className="omni-modes">{(['Go','Do','Ask'] as const).map(mode=><button key={mode} className={commandMode===mode?'active':''} onClick={()=>setCommandMode(mode)}>{mode}</button>)}<span>SCOPED TO · {section.toUpperCase()}</span></div>
+          <div className="omni-modes">{(['Go','Do','Ask'] as const).map(mode=><button key={mode} className={commandMode===mode?'active':''} onClick={()=>setCommandMode(mode)}>{mode}</button>)}<span className="omni-scope-chip">{commandScope ? `SCOPED TO · ${commandScope.toUpperCase()}` : 'ALL MODULES'}{commandScope&&<button type="button" aria-label="Clear command scope" onClick={()=>setCommandScope(null)}>Clear</button>}</span></div>
           <div className="command-search"><Search size={17}/><input autoFocus value={commandQuery} onChange={event=>{const value=event.target.value;setCommandQuery(value);if(/^(ask|why|help|think)\b/i.test(value))setCommandMode('Ask');else if(/^(new|create|move|delete|remove|complete|reschedule)\b/i.test(value))setCommandMode('Do');}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();runOmni();}}} placeholder={commandMode==='Go'?'Go to a module or saved item…':commandMode==='Do'?'Try “new task” or “new habit”…':'Ask Amstreem anything…'} /><kbd>ESC</kbd></div>
           <div className="omni-preview"><span className="kicker">LIVE PREVIEW</span><p>{commandMode==='Go'?'Jump to the closest matching part of your space.':commandMode==='Ask'?'Open an Intelligence thread with this question and your current workspace context.':/^(delete|remove|move|reschedule|complete|archive)\b/i.test(commandQuery)?'This changes existing data. It must become a proposal for review; nothing is changed from Omni.':'Prepare a workspace action. Nothing is saved until you choose a destination.'}</p></div>
           <div className="command-section-label">{commandMode==='Go'?'GO TO':commandMode==='Do'?'SUGGESTED ACTIONS':'ASK INTELLIGENCE'}</div>
-          <div className="command-results">{commandMode==='Go'?navigation.filter(item=>item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>):<button onClick={runOmni} disabled={!commandQuery.trim()}><Sparkles size={16}/><span>{commandMode==='Ask'?'Start an Intelligence thread': 'Continue with this action'}</span><ArrowUpRight size={13}/></button>}</div>
+          <div className="command-results">{commandMode==='Go'?navigation.filter(item=>(!commandScope||item.label===commandScope)&&item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>):<button onClick={runOmni} disabled={!commandQuery.trim()}><Sparkles size={16}/><span>{commandMode==='Ask'?'Start an Intelligence thread': 'Continue with this action'}</span><ArrowUpRight size={13}/></button>}</div>
           <div className="command-foot"><span>Go · Do · Ask</span><span><kbd>ENTER</kbd> to continue</span></div>
         </section>
       </div>}
