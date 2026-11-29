@@ -1,20 +1,30 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
 import { AuthPage } from './components/AuthPage';
 import { AppShell } from './components/AppShell';
-import { TodayPage } from './pages/TodayPage';
-import { GoalsPage } from './pages/GoalsPage';
-import { FocusWorkspace } from './components/FocusWorkspace';
-import { CalendarPage } from './pages/CalendarPage';
-import { ValuesPage } from './pages/ValuesPage';
-import { QuranPage } from './pages/QuranPage';
-import { HabitsSelfControlView, LearningLibraryView, ReviewsInsightsView } from './pages/ConsolidatedViews';
-import { SettingsPage } from './pages/SettingsPage';
-import { AdminPage } from './pages/AdminPage';
+
+
+
+
+
+
+
+
+
 import { PasswordRecoveryPage } from './pages/PasswordRecoveryPage';
 import { SignupThankYouPage } from './components/SignupThankYouPage';
+
+const TodayPage = lazy(() => import('./pages/TodayPage').then(module => ({ default: module.TodayPage })));
+const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ default: module.GoalsPage })));
+const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
+const ValuesPage = lazy(() => import('./pages/ValuesPage').then(module => ({ default: module.ValuesPage })));
+const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
+const ReviewsInsightsView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.ReviewsInsightsView })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then(module => ({ default: module.SettingsPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })));
+
 
 function LegacyRedirect({ to }: { to: string }) {
   const location = useLocation();
@@ -31,7 +41,7 @@ export function App() {
   if (hashType === 'recovery' || queryType === 'recovery') return <PasswordRecoveryPage />;
   if (!session) return <AuthPage />;
   if (signupConfirmationPending) return <SignupThankYouPage onContinue={continueAfterSignup} />;
-  return <Routes>
+  return <Suspense fallback={<div className="app-loading app-loading--skeleton"><img className="brand-symbol" src="/assets/brand/amstreem-symbol.svg" alt="" /><div className="atlas-skeleton-block"/><div className="atlas-skeleton-block atlas-skeleton-block--short"/><div className="atlas-skeleton-block atlas-skeleton-block--wide"/></div>}><Routes>
     <Route element={<AppShell />}>
       <Route index element={<Navigate to="/residence" replace />} />
       {/* Canonical eight-view destinations */}
@@ -62,5 +72,5 @@ export function App() {
       <Route path="/admin" element={role === "admin" ? <AdminPage /> : <Navigate to="/today" replace />} />
       <Route path="*" element={<Navigate to="/today" replace />} />
     </Route>
-  </Routes>;
+  </Routes></Suspense>;
 }
