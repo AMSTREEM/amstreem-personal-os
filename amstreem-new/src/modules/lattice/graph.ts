@@ -91,7 +91,10 @@ export function buildLatticeGraph(items: LatticeItem[]) {
   const counts = new Map<string, number>();
   const childrenByParent = new Map<string, LatticeItem[]>();
   for (const item of visible) {
-    if (item.parent_id) childrenByParent.set(item.parent_id, [...(childrenByParent.get(item.parent_id) ?? []), item]);
+    if (!item.parent_id) continue;
+    const siblings = childrenByParent.get(item.parent_id) ?? [];
+    siblings.push(item);
+    childrenByParent.set(item.parent_id, siblings);
   }
   const nodes: Node<LatticeNodeData>[] = visible.map((item) => {
     const row = counts.get(item.kind) ?? 0;
