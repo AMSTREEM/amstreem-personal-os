@@ -49,5 +49,9 @@ jobs:
       - name: Fail on high or critical dependency vulnerabilities
         run: npm audit --audit-level=high
       - run: npm run typecheck
+      - name: Verify theme contrast across the palette
+        run: node scripts/check-theme-contrast.mjs
+      - name: Verify AI semantic ink contrast
+        run: node scripts/check-ai-ink.mjs
       - run: npm run build
       - run: npm test
