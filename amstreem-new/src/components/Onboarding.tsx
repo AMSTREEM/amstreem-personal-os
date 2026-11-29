@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Sparkles, Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -14,6 +14,32 @@ export default function Onboarding({ userId, onComplete }: { userId: string; onC
   const extracted=useMemo(()=>story.split(/[.!?\n]+/).map(v=>v.trim()).filter(v=>v.length>8).slice(0,5),[story]);
   const toggle=(name:string)=>setModules(current=>current.includes(name)?current.filter(v=>v!==name):[...current,name]);
   const review=()=>{setReviewed(extracted.map((text,id)=>({id,text,confirmed:false})));setStep(2);};
+  useEffect(()=>{
+    let active=true;
+    const restore=async()=>{
+      if(!supabase)return;
+      const db=supabase.schema('public');
+      const {data:birth,error}=await db.from('entities').select('id,title,body')
+        .eq('user_id',userId).eq('kind','goal')
+        .filter('body->>created_from','eq','constellation_birth').maybeSingle();
+      if(!active||error||!birth)return;
+      const savedBody=birth.body as {theme?:string;optional_modules?:string[];never_do?:string[]};
+      setDirection(birth.title||'');
+      if(savedBody.theme&&themes.includes(savedBody.theme))setTheme(savedBody.theme);
+      if(Array.isArray(savedBody.optional_modules))setModules(savedBody.optional_modules.filter(value=>optionalModules.includes(value)));
+      if(Array.isArray(savedBody.never_do))setRules(savedBody.never_do.join('\n'));
+      const {data:priorClaims}=await db.from('claims').select('text,state')
+        .eq('user_id',userId).eq('entity_id',birth.id).is('deleted_at',null)
+        .filter('source->>type','eq','user_onboarding');
+      if(!active)return;
+      if(priorClaims?.length){
+        setReviewed(priorClaims.map((claim,id)=>({id,text:claim.text,confirmed:claim.state==='confirmed'})));
+        setStep(2);
+      }else setStep(1);
+    };
+    void restore();
+    return()=>{active=false;};
+  },[userId]);
   const finish=async()=>{
     if(!supabase||busy)return;
     if(!direction.trim()){setError('Add one direction before continuing.');setStep(1);return;}
