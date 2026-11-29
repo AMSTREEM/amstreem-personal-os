@@ -43,14 +43,15 @@ export default function HabitTracker({ userId }: { userId: string }) {
 
   const queueHabitProposal = async (table: 'habit_records' | 'habit_entries', kind: string, id: string, before: unknown, after: unknown, summary: string, risk: 'low' | 'medium') => {
     if (!supabase) return false;
-    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
-      user_id: userId, kind, payload: { table, entity_id: id, before, after },
-      diff: { summary, before, after }, risk, status: 'pending',
-    });
-    if (proposalError) { setError('Could not prepare this habit change for Airlock. ' + proposalError.message); return false; }
-    setError('');
-    setNotice('Change proposal sent to Airlock. Your habit record changes after approval.');
-    return true;
+    try {
+      await createAirlockProposal({ userId, kind, table, entityId: id, before, after, diff: { summary, before, after }, risk });
+      setError('');
+      setNotice('Change proposal sent to Airlock. Your habit record changes after approval.');
+      return true;
+    } catch (proposalError) {
+      setError('Could not prepare this habit change for Airlock. ' + (proposalError instanceof Error ? proposalError.message : 'Unknown error'));
+      return false;
+    }
   };
 
   const toggleEntry=async(habit:Habit,dateKey:string)=>{
