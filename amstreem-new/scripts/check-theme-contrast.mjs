@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../src/design/tokens.css', import.meta.url), 'utf8');
-const blocks = [...source.matchAll(/([^{}]+)\\{([^{}]*)\\}/g)];
+const blocks = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 const base = {};
 const themes = {};
 for (const [, selector, body] of blocks) {
   const values = {};
-  for (const match of body.matchAll(/--([\\w-]+):\\s*(#[0-9a-f]{6})/gi)) values[match[1]] = match[2];
-  const theme = selector.match(/\\[data-theme="([^"]+)"\\]/)?.[1];
+  for (const match of body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)) values[match[1]] = match[2];
+  const theme = selector.match(/\[data-theme="([^"]+)"\]/)?.[1];
   if (selector.trim().startsWith(':root') || theme === 'aurum') Object.assign(base, values);
   if (theme) themes[theme] = { ...base, ...values };
 }
@@ -38,7 +38,7 @@ for (const [name, values] of Object.entries(themes)) {
   }
 }
 if (failures.length) {
-  console.error('Theme token guard failed:\\n- ' + failures.join('\\n- '));
+  console.error('Theme token guard failed:\n- ' + failures.join('\n- '));
   process.exitCode = 1;
 } else {
   console.log('Theme token guard passed: 11 theme modes; text contrast >= 4.5:1; semantic colour ΔE >= 20.');
