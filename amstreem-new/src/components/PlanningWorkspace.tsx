@@ -3,16 +3,9 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, Circle, RefreshCw } from 'l
 import { supabase } from '../lib/supabase';
 import DailySchedule from './DailySchedule';
 import StreamRiver from './StreamRiver';
+import { fetchWorkspaceLifeItems, type WorkspaceLifeItem } from '../data/life-items';
 
-type Task = {
-  id: string;
-  title: string;
-  description: string;
-  status: 'active' | 'completed' | 'archived';
-  priority: 'low' | 'normal' | 'high';
-  due_date: string | null;
-  parent_id: string | null;
-};
+type Task = WorkspaceLifeItem;
 
 const toDateKey = (date: Date) => {
   const y = date.getFullYear();
@@ -33,12 +26,15 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
   const load = async () => {
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
-    const { data, error: queryError } = await supabase.from('life_items')
-      .select('id,title,description,status,priority,due_date,parent_id')
-      .eq('kind', 'task').neq('status', 'archived');
-    if (queryError) setError('Your plan could not be loaded. ' + queryError.message);
-    else { setTasks((data || []) as Task[]); setError(''); }
-    setLoading(false);
+    try {
+      const items = await fetchWorkspaceLifeItems(supabase);
+      setTasks(items.filter(item => item.kind === 'task' && item.status !== 'archived'));
+      setError('');
+    } catch (queryError) {
+      setError('Your plan could not be loaded. ' + (queryError instanceof Error ? queryError.message : 'Please try again.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { void load(); }, []);
@@ -71,31 +67,39 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
 
   const moveTask = async (task: Task, nextDate: string) => {
     if (!supabase || busyId) return;
+    if (task.source_table !== 'amstreem.life_items') {
+      setError('This existing workspace task will be rescheduled through the Airlock review flow in Step 10. No change was made.');
+      return;
+    }
     setBusyId(task.id);
-    const { error: updateError } = await supabase.from('life_items').update({ due_date: nextDate || null }).eq('id', task.id);
+    const { error: updateError } = await supabase.from('life_items').update({ due_date: nextDate || null }).eq('id', task.source_id).eq('user_id', userId);
     if (updateError) setError('Could not move that task. ' + updateError.message);
-    else { setTasks(current => current.map(row => row.id === task.id ? { ...row, due_date: nextDate || null } : row)); setError(''); }
+    else { await load(); setError(''); }
     setBusyId('');
   };
 
   const toggleTask = async (task: Task) => {
     if (!supabase || busyId) return;
+    if (task.source_table !== 'amstreem.life_items') {
+      setError('This existing workspace task will be changed through the Airlock review flow in Step 10. No change was made.');
+      return;
+    }
     setBusyId(task.id);
     const status = task.status === 'completed' ? 'active' : 'completed';
-    const { error: updateError } = await supabase.from('life_items').update({ status }).eq('id', task.id);
+    const { error: updateError } = await supabase.from('life_items').update({ status }).eq('id', task.source_id).eq('user_id', userId);
     if (updateError) setError('Could not update that task. ' + updateError.message);
-    else { setTasks(current => current.map(row => row.id === task.id ? { ...row, status } : row)); setError(''); }
+    else { await load(); setError(''); }
     setBusyId('');
   };
 
   const renderTask = (task: Task) => (
     <article className={`plan-task ${task.status === 'completed' ? 'is-complete' : ''}`} key={task.id} data-lens-target={task.id} data-lens-parent={task.parent_id || ""} data-lens-kind="task">
-      <button className="plan-task-check" onClick={() => void toggleTask(task)} disabled={busyId === task.id} aria-label={task.status === 'completed' ? 'Reopen task' : 'Complete task'}>
+      <button className="plan-task-check" onClick={() => void toggleTask(task)} disabled={busyId === task.id || task.source_table !== 'amstreem.life_items'} title={task.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be managed through Airlock in Step 10' : undefined} aria-label={task.status === 'completed' ? 'Reopen task' : 'Complete task'}>
         {task.status === 'completed' ? <Check size={15}/> : <Circle size={16}/>}
       </button>
       <div className="plan-task-main"><strong>{task.title}</strong>{task.description && <span>{task.description}</span>}</div>
       {task.priority === 'high' && <span className="plan-priority">HIGH</span>}
-      <input aria-label={`Schedule ${task.title}`} type="date" value={task.due_date || ''} disabled={busyId === task.id} onChange={event => void moveTask(task, event.target.value)} />
+      <input aria-label={`Schedule ${task.title}`} type="date" value={task.due_date || ''} disabled={busyId === task.id || task.source_table !== 'amstreem.life_items'} title={task.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be scheduled through Airlock in Step 10' : undefined} onChange={event => void moveTask(task, event.target.value)} />
     </article>
   );
 

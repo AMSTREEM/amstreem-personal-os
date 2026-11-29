@@ -2,13 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { priorityScore, rankByPriority } from '../modules/today/priority';
+import { fetchWorkspaceLifeItems, type WorkspaceLifeItem } from '../data/life-items';
 import GravityWell from './GravityWell';
 
-type Item = {
-  id: string; kind: 'goal' | 'project' | 'task'; title: string;
-  status: 'active' | 'completed' | 'archived'; priority: 'low' | 'normal' | 'high';
-  due_date: string | null; parent_id: string | null; created_at:string; updated_at:string;
-};
+type Item = WorkspaceLifeItem;
 type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; recurring:boolean };
 type Habit = { id:string; title:string; weekdays:number[] };
 type HabitEntry = { habit_id:string };
@@ -35,25 +32,30 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const load = async () => {
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
-    const [lifeResult, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
-      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id,created_at,updated_at').neq('status', 'archived'),
-      supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
-      supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
-      supabase.from('habits').select('id,title,weekdays').eq('active', true),
-      supabase.from('habit_entries').select('habit_id').eq('entry_date', today),
-    ]);
-    const firstError = lifeResult.error || blockResult.error || routineResult.error || habitResult.error || entryResult.error;
-    if (firstError) setError('Some parts of your day could not be loaded: ' + firstError.message);
-    else {
-      setItems((lifeResult.data || []) as Item[]);
-      const blocks = (blockResult.data || []).map((b:any)=>({...b,recurring:false}));
-      const routines = (routineResult.data || []).filter((r:any)=>r.weekdays.includes(weekday)).map((r:any)=>({...r,recurring:true}));
-      setSchedule([...blocks,...routines].sort((a,b)=>a.start_time.localeCompare(b.start_time)) as ScheduleEntry[]);
-      setHabits((habitResult.data || []) as Habit[]);
-      setHabitEntries((entryResult.data || []) as HabitEntry[]);
-      setError('');
+    try {
+      const [lifeItems, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
+        fetchWorkspaceLifeItems(supabase),
+        supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
+        supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
+        supabase.from('habits').select('id,title,weekdays').eq('active', true),
+        supabase.from('habit_entries').select('habit_id').eq('entry_date', today),
+      ]);
+      const firstError = blockResult.error || routineResult.error || habitResult.error || entryResult.error;
+      if (firstError) setError('Some parts of your day could not be loaded: ' + firstError.message);
+      else {
+        setItems(lifeItems);
+        const blocks = (blockResult.data || []).map((b:any)=>({...b,recurring:false}));
+        const routines = (routineResult.data || []).filter((r:any)=>r.weekdays.includes(weekday)).map((r:any)=>({...r,recurring:true}));
+        setSchedule([...blocks,...routines].sort((a,b)=>a.start_time.localeCompare(b.start_time)) as ScheduleEntry[]);
+        setHabits((habitResult.data || []) as Habit[]);
+        setHabitEntries((entryResult.data || []) as HabitEntry[]);
+        setError('');
+      }
+    } catch (loadError) {
+      setError('Your workspace items could not be loaded: ' + (loadError instanceof Error ? loadError.message : 'Please try again.'));
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => { void load(); }, []);
@@ -106,9 +108,13 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
 
   const markDone = async (item: Item) => {
     if (!supabase) return;
-    const { error: updateError } = await supabase.from('life_items').update({ status: 'completed' }).eq('id', item.id);
+    if (item.source_table !== 'amstreem.life_items') {
+      setError('This existing workspace task will be completed through the Airlock review flow in Step 10. No change was made.');
+      return;
+    }
+    const { error: updateError } = await supabase.from('life_items').update({ status: 'completed' }).eq('id', item.source_id).eq('user_id', item.user_id);
     if (updateError) { setError('Could not complete that task: ' + updateError.message); return; }
-    setItems(current => current.map(row => row.id === item.id ? { ...row, status: 'completed' } : row));
+    await load();
     setError('');
   };
 
@@ -156,7 +162,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
               const dueLabel = item.due_date ? item.due_date < today ? 'Overdue · ' + labelDate(item.due_date) : item.due_date === today ? 'Due today' : labelDate(item.due_date) : 'No date set';
               const parent = item.parent_id ? items.find(row => row.id === item.parent_id) : null;
               return <article className="today-task" key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ""} data-lens-kind={item.kind}>
-                <button className="today-task-check" onClick={() => void markDone(item)} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
+                <button className="today-task-check" onClick={() => void markDone(item)} disabled={item.source_table !== 'amstreem.life_items'} title={item.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be completed through Airlock in Step 10' : undefined} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
                 <div className="today-task-copy"><strong>{item.title}</strong><span>{dueLabel}{parent ? ' · ' + parent.title : ''}</span></div>
                 {item.priority === 'high' && <span className="today-priority">HIGH</span>}
               </article>;
