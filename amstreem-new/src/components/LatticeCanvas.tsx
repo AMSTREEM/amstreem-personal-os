@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { CheckCircle2, Layers3, Target, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import { CheckCircle2, Layers3, Target, ZoomIn, ZoomOut, Maximize2, Orbit, Plus } from 'lucide-react';
 import {
   addEdge,
   Background,
   BackgroundVariant,
   BaseEdge,
   Controls,
-  getSmoothStepPath,
+  getBezierPath,
   Handle,
   MiniMap,
   Panel,
@@ -39,13 +39,14 @@ function SemanticNode({ data }: NodeProps<Node<NodeData>>) {
       {level >= 2 && item.description && <small>{item.description}</small>}
       {level === 3 && <small>{item.status} · {item.due_date || 'No date'}</small>}
       {data.isOrphan && level >= 2 && <small className="lattice-orphan-label">UNLINKED · ON THE RIM</small>}
+      <span className="lattice-connection-count" title={(Number(data.connectionCount)||0)+' connected items'}>{Number(data.connectionCount)||0} LINKS</span>
       <Handle type="source" position={Position.Bottom} />
     </div>
   );
 }
 
 function LineageEdge(props: EdgeProps<Edge>) {
-  const [path] = getSmoothStepPath(props);
+  const [path] = getBezierPath(props);
   const relation = String(props.data?.relation || 'lineage');
   const stroke = relation === 'goal-project' ? 'var(--observed)' : relation === 'project-task' ? 'var(--recommended)' : 'var(--accent-500)';
   return <BaseEdge path={path} markerEnd={props.markerEnd} style={{ ...props.style, stroke, strokeWidth: 1.8, filter: 'drop-shadow(0 0 4px color-mix(in srgb, ' + stroke + ' 35%, transparent))' }} />;
@@ -66,7 +67,7 @@ function LatticeCanvasInner({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const { fitView, zoomIn, zoomOut } = useReactFlow();
   const [nodeFilter, setNodeFilter] = useState<'all' | 'goal' | 'project' | 'task'>('all');
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);\n  const [orbitalLayout, setOrbitalLayout] = useState(false);
   const visibleNodes = useMemo(() => nodeFilter === 'all' ? nodes : nodes.filter(node => node.data.item.kind === nodeFilter), [nodes, nodeFilter]);
   const visibleIds = useMemo(() => new Set(visibleNodes.map(node => node.id)), [visibleNodes]);
   const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target)).map(edge => ({ ...edge, animated: true, style: { ...edge.style, opacity: hoveredNode && edge.source !== hoveredNode && edge.target !== hoveredNode ? 0.14 : 1 } })), [edges, visibleIds, hoveredNode]);
@@ -76,7 +77,7 @@ function LatticeCanvasInner({
     edges.forEach(edge => { if (edge.source === hoveredNode) linked.add(edge.target); if (edge.target === hoveredNode) linked.add(edge.source); });
     return linked;
   }, [edges, hoveredNode]);
-  const spotlightNodes = useMemo(() => visibleNodes.map(node => ({ ...node, className: hoveredNode ? (neighborhood.has(node.id) ? 'lattice-spotlight' : 'lattice-dimmed') : '' })), [visibleNodes, hoveredNode, neighborhood]);
+  const spotlightNodes = useMemo(() => visibleNodes.map(node => ({ ...node, data: { ...node.data, connectionCount: edges.filter(edge => edge.source === node.id || edge.target === node.id).length }, className: hoveredNode ? (neighborhood.has(node.id) ? 'lattice-spotlight' : 'lattice-dimmed') : '' })), [visibleNodes, hoveredNode, neighborhood, edges]);
 
   useEffect(() => {
     setNodes(initial.nodes);
@@ -153,7 +154,7 @@ function LatticeCanvasInner({
               <span className="lattice-toolbar-divider"/>
               <button type="button" onClick={()=>void zoomOut({duration:160})} aria-label="Zoom out"><ZoomOut size={14}/></button>
               <button type="button" onClick={()=>void zoomIn({duration:160})} aria-label="Zoom in"><ZoomIn size={14}/></button>
-              <button type="button" onClick={flyToAll} aria-label="Fit view"><Maximize2 size={14}/></button>
+              <button type="button" onClick={toggleOrbital} aria-pressed={orbitalLayout}><Orbit size={14}/><span>{orbitalLayout?'Lattice':'Orbital Layout'}</span></button>\n              <button type="button" onClick={flyToAll} aria-label="Fit constellation"><Maximize2 size={14}/><span>Fit</span></button>\n              {onCreateNode && <button type="button" onClick={onCreateNode}><Plus size={14}/><span>New Node</span></button>}
             </div>
           </Panel>
           <MiniMap pannable zoomable nodeColor={() => 'var(--accent-700)'} />
