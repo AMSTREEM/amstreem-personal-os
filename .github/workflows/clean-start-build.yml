@@ -1,50 +1,72 @@
-name: Clean Start build and frozen-module guard
+name: Clean Start build and frozen Qur'an guard
+
 on:
   pull_request:
     branches: [amstreem-clean-start]
-    paths:
-      - 'amstreem-new/**'
-      - 'client/src/components/QuranMushafReader.tsx'
-      - 'src/modules/quran/**'
-      - '.github/workflows/clean-start-build.yml'
   push:
-    branches: [clean-start-blueprint-0-13]
-    paths:
-      - 'amstreem-new/**'
-      - 'client/src/components/QuranMushafReader.tsx'
-      - 'src/modules/quran/**'
-      - '.github/workflows/clean-start-build.yml'
+    branches: [amstreem-clean-start]
+
 permissions:
   contents: read
+
 jobs:
   protect-quran:
+    name: Protect every Qur'an-related path
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Reject changes to frozen Qur'an source
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Reject changes to frozen Qur'an paths
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
-          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
-          HEAD="${{ github.event.pull_request.head.sha || github.sha }}"
-          CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
-          if echo "$CHANGED" | grep -E '^(client/src/components/QuranMushafReader\.tsx|src/modules/quran/)'; then
-            echo "The Qur'an module is frozen. This workflow does not permit changes to it."
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE="$PR_BASE"
+          else
+            BASE="$PUSH_BEFORE"
+          fi
+
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            CHANGED="$(git diff-tree --root --no-commit-id --name-only -r "$HEAD_SHA")"
+          else
+            CHANGED="$(git diff --name-only "$BASE" "$HEAD_SHA")"
+          fi
+
+          echo "Changed paths:"
+          printf '%s\\n' "$CHANGED"
+
+          QURAN_CHANGES="$(printf '%s\\n' "$CHANGED" | grep -Ei 'qur.?an' || true)"
+          if [[ -n "$QURAN_CHANGES" ]]; then
+            echo "::error::The Qur'an module is frozen. These paths changed:"
+            printf '%s\\n' "$QURAN_CHANGES"
             exit 1
           fi
+
+          echo "Qur'an path guard passed: no Qur'an-related paths changed."
+
   build-clean-start:
+    name: Build and unit tests
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: amstreem-new
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: amstreem-new/package.json
-      - run: npm install
+          cache-dependency-path: amstreem-new/package-lock.json
+      - run: npm ci
       - run: npm run build
       - run: npm test
