@@ -49,6 +49,16 @@ const timeLabel = (timestamp: number) => new Intl.DateTimeFormat(undefined, {
 
 function Workspace({ user }: { user: User }) {
   const [section, setSection] = useState<Section>(() => { const completed = sessionStorage.getItem('amstreem.onboarding.just-completed') === '1'; sessionStorage.removeItem('amstreem.onboarding.just-completed'); return completed ? 'Projects' : 'Today'; });
+  const [enabledModules, setEnabledModules] = useState<string[]>(() => {
+    try { const stored = JSON.parse(localStorage.getItem('amstreem.modules.v1') || 'null'); return Array.isArray(stored) ? stored : ['Intelligence', 'Planning', 'Memory Rewind']; }
+    catch { return ['Intelligence', 'Planning', 'Memory Rewind']; }
+  });
+  const visibleNavigation = useMemo(() => navigation.filter(item => {
+    const moduleBySection: Partial<Record<Section, string>> = { Intelligence: 'Intelligence', Plan: 'Planning', Habits: 'Habits', Insights: 'Insights', Activity: 'Memory Rewind' };
+    const module = moduleBySection[item.label];
+    return !module || enabledModules.includes(module);
+  }), [enabledModules]);
+  useEffect(() => { if (!visibleNavigation.some(item => item.label === section)) setSection('Today'); }, [visibleNavigation, section]);
   const [contextOpen, setContextOpen] = useState(false);
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
@@ -88,6 +98,19 @@ function Workspace({ user }: { user: User }) {
   };
   useEffect(() => {
     let active = true;
+    const loadSettings = async () => {
+      if (!supabase) return;
+      const { data } = await supabase.schema('public').from('user_settings').select('optional_modules').eq('user_id', user.id).maybeSingle();
+      if (!active || !data || !Array.isArray(data.optional_modules)) return;
+      setEnabledModules(data.optional_modules);
+      localStorage.setItem('amstreem.modules.v1', JSON.stringify(data.optional_modules));
+    };
+    const onModulesUpdated = (event: Event) => {
+      const next = (event as CustomEvent<string[]>).detail;
+      if (Array.isArray(next)) setEnabledModules(next);
+    };
+    window.addEventListener('amstreem:modules-updated', onModulesUpdated);
+    void loadSettings();
     const load = async () => {
       const client = supabase;
       if (!client) return;
@@ -97,7 +120,7 @@ function Workspace({ user }: { user: User }) {
       setNotes((data as MemoryRow[]).map(row => ({ id: row.id, text: row.content, createdAt: new Date(row.created_at).getTime(), reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).getTime() : null, memoryType: row.memory_type, source: row.source })));
     };
     void load();
-    return () => { active = false; };
+    return () => { active = false; window.removeEventListener('amstreem:modules-updated', onModulesUpdated); };
   }, [user.id]);
 
   useEffect(() => {
@@ -191,7 +214,7 @@ function Workspace({ user }: { user: User }) {
       setNotice('Choose a clear action such as new task, new habit or capture a memory.');
       return;
     }
-    const scopedNavigation = commandScope ? navigation.filter(item => item.label === commandScope) : navigation;
+    const scopedNavigation = commandScope ? visibleNavigation.filter(item => item.label === commandScope) : visibleNavigation;
     const match = scopedNavigation.find(item => item.label.toLowerCase() === query.toLowerCase()) || scopedNavigation.find(item => item.label.toLowerCase().includes(query.toLowerCase()));
     if (match) { setSection(match.label); setCommandOpen(false); }
   };
@@ -225,8 +248,8 @@ function Workspace({ user }: { user: User }) {
         </button>
         <div className="mobile-sheet-snaps"><span>YOUR SPACE</span><div><button onClick={()=>setSheetSnap("peek")}>18%</button><button onClick={()=>setSheetSnap("half")}>50%</button><button onClick={()=>setSheetSnap("full")}>92%</button></div></div>\n        <div className="rail-caption">NAVIGATION</div>
         <nav className="rail-nav" aria-label="Main navigation">
-          <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (navigation.findIndex(item => item.label === section) * 49) + "px)" }} />
-          {navigation.map(({ label, icon: Icon }, index) => (
+          <i className="spine-thread" aria-hidden="true" style={{ transform: "translateY(" + (visibleNavigation.findIndex(item => item.label === section) * 49) + "px)" }} />
+          {visibleNavigation.map(({ label, icon: Icon }, index) => (
             <button key={label} title={label} aria-label={label} className={section === label ? 'rail-link selected' : 'rail-link'} onClick={() => changeSection(label)}>
               <Icon size={17} strokeWidth={1.7} />
               <span>{label}</span>
@@ -251,7 +274,7 @@ function Workspace({ user }: { user: User }) {
 
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <nav className="mobile-dock" aria-label="Quick navigation">
-        {([{label:"Today" as Section,icon:Compass},{label:"Projects" as Section,icon:Folder},{label:"Intelligence" as Section,icon:Atom},{label:"Plan" as Section,icon:CalendarDays}] as const).map(({label,icon:Icon})=><button key={label} className={section===label?"active":""} onClick={()=>changeSection(label)}><Icon size={18}/><span>{label}</span></button>)}
+        {visibleNavigation.filter(item => ['Today','Projects','Intelligence','Plan'].includes(item.label)).map(({label,icon:Icon})=><button key={label} className={section===label?"active":""} onClick={()=>changeSection(label)}><Icon size={18}/><span>{label}</span></button>)}
         <button onClick={()=>setMenuOpen(true)}><Menu size={18}/><span>More</span></button>
       </nav>
 
