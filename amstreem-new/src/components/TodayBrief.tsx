@@ -18,7 +18,7 @@ const localDate = (date: Date) => {
 const labelDate = (value: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(value + 'T12:00:00'));
 const timeLabel = (value:string) => new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date('2000-01-01T'+value.slice(0,5)+':00'));
 
-export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlans: () => void; onQuickCapture?: () => void }) {
+export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlans: () => void; onQuickCapture?: (value?: string) => void }) {
   const lens = useLensTarget();
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => { const timer = window.setInterval(() => setClock(new Date()), 30000); return () => window.clearInterval(timer); }, []);
@@ -29,6 +29,7 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [energyLevel, setEnergyLevel] = useState<'low' | 'steady' | 'high'>('steady');
+  const [quickCapture, setQuickCapture] = useState('');
 
   const today = localDate(new Date());
   const weekday = new Date().getDay();
@@ -94,9 +95,11 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
   const completedTasks = items.filter(item => item.kind === 'task' && item.status === 'completed').length;
   const plannedHabits = habits.filter(habit=>habit.weekdays.includes(weekday));
   const completedHabitIds = new Set(habitEntries.map(entry=>entry.habit_id));
+  const habitCompletion = plannedHabits.length ? plannedHabits.filter(habit=>completedHabitIds.has(habit.id)).length / plannedHabits.length : 0;
   const nextBlock = schedule.find(block=>block.end_time.slice(0,5)>new Date().toTimeString().slice(0,5));
   const toMinutes = (value:string) => { const [h,m]=value.slice(0,5).split(':').map(Number); return h*60+m; };
   const nowMinutes=new Date().getHours()*60+new Date().getMinutes();
+  const timelinePosition = Math.max(0, Math.min(100, ((nowMinutes - 360) / 960) * 100));
   const nextThreeHours=schedule.filter(block=>toMinutes(block.start_time)<nowMinutes+180&&toMinutes(block.end_time)>nowMinutes);
   const overlaps = schedule.flatMap((block,index) => schedule.slice(index+1).flatMap(other =>
     toMinutes(other.start_time)<toMinutes(block.end_time) && toMinutes(other.end_time)>toMinutes(block.start_time)
@@ -142,7 +145,10 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
           <div className="today-executive-meta"><span className="today-live-clock">{new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit',hour12:true}).format(clock)} <small>WAT · LAGOS</small></span><span className="today-energy-pill">FOCUS MODE · {energyLevel.toUpperCase()}</span></div>
         </div>
         <div className="today-head-actions">
-          {onQuickCapture && <button className="today-capture-trigger" onClick={onQuickCapture}>＋ Capture task, memory, or intention <kbd>↵</kbd></button>}
+          {onQuickCapture && <form className="today-capture-form" onSubmit={event => { event.preventDefault(); if (!quickCapture.trim()) { onQuickCapture(); return; } onQuickCapture(quickCapture.trim()); setQuickCapture(''); }}>
+            <input aria-label="Quick capture" value={quickCapture} onChange={event => setQuickCapture(event.target.value)} placeholder="Capture a task, memory, or intention…" />
+            <button type="submit" aria-label="Open quick capture"><span>↵</span></button>
+          </form>}
           <button className="today-refresh" onClick={() => void load()} aria-label="Refresh today's overview"><RefreshCw size={15}/></button>
         </div>
       </div>
@@ -167,6 +173,7 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
             <div className="today-time-ribbon" aria-label="Today's saved time blocks">
               <div className="today-time-ribbon-head"><span>DAILY RHYTHM RIBBON</span><span>{new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'numeric',minute:'2-digit'}).format(clock)} WAT</span></div>
               <div className="today-time-ribbon-track">
+                <div className="today-time-needle" style={{ left: timelinePosition + '%' }}><span>NOW</span></div>
                 {schedule.slice(0,6).map(block=><div className="today-time-ribbon-block" key={block.id} title={block.title + ' · ' + timeLabel(block.start_time)}><strong>{block.title}</strong><span>{timeLabel(block.start_time)}</span></div>)}
                 {!schedule.length && <span className="today-time-ribbon-empty">Your timeline is open. Add a block in Plan.</span>}
               </div>
@@ -177,7 +184,7 @@ export default function TodayBrief({ onOpenPlans, onQuickCapture }: { onOpenPlan
                 {nextBlock&&<p className="today-rhythm-next">Next upcoming: <strong>{nextBlock.title}</strong></p>}
               </div>
               <div className="today-rhythm-column"><div className="today-rhythm-label"><Sprout size={13}/> HABITS</div>
-                {plannedHabits.length ? <><div className="today-habit-count"><strong>{plannedHabits.filter(h=>completedHabitIds.has(h.id)).length}</strong><span>of {plannedHabits.length} planned check-ins recorded</span></div><div className="today-habit-list">{plannedHabits.slice(0,4).map(h=><span key={h.id} className={completedHabitIds.has(h.id)?'recorded':''}>{completedHabitIds.has(h.id)?'✓':'○'} {h.title}</span>)}</div></>:<p className="today-rhythm-empty">No habits scheduled for today.</p>}
+                {plannedHabits.length ? <><div className="today-habit-count"><div className="today-habit-ring"><svg viewBox="0 0 48 48" role="img" aria-label={Math.round(habitCompletion*100) + ' percent of planned habits recorded'}><circle cx="24" cy="24" r="19"/><circle className="today-habit-ring-progress" cx="24" cy="24" r="19" style={{strokeDasharray:119.4,strokeDashoffset:119.4*(1-habitCompletion)}}/></svg><strong>{Math.round(habitCompletion*100)}%</strong></div><span>{plannedHabits.filter(h=>completedHabitIds.has(h.id)).length} of {plannedHabits.length} planned check-ins recorded</span></div><div className="today-habit-list">{plannedHabits.slice(0,4).map(h=><span key={h.id} className={completedHabitIds.has(h.id)?'recorded':''}>{completedHabitIds.has(h.id)?'✓':'○'} {h.title}</span>)}</div></>:<p className="today-rhythm-empty">No habits scheduled for today.</p>}
               </div>
             </div>
             <p className="today-rhythm-note">This shows what you've planned and recorded here—not everything happening in your life.</p>
