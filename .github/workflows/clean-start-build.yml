@@ -8,7 +8,7 @@ on:
       - 'src/modules/quran/**'
       - '.github/workflows/clean-start-build.yml'
   push:
-    branches: [clean-start-blueprint-0-13]
+    branches: [amstreem-clean-start]
     paths:
       - 'amstreem-new/**'
       - 'client/src/components/QuranMushafReader.tsx'
@@ -29,7 +29,7 @@ jobs:
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
           HEAD="${{ github.event.pull_request.head.sha || github.sha }}"
           CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
-          if echo "$CHANGED" | grep -E '^(client/src/components/QuranMushafReader\.tsx|src/modules/quran/)'; then
+          if echo "$CHANGED" | grep -E '^(client/src/components/QuranMushafReader\\.tsx|src/modules/quran/)'; then
             echo "The Qur'an module is frozen. This workflow does not permit changes to it."
             exit 1
           fi
@@ -46,10 +46,7 @@ jobs:
           cache: npm
           cache-dependency-path: amstreem-new/package.json
       - run: npm install
-      - name: Report dependency advisories
-        continue-on-error: true
-        run: |
-          npm audit --json > /tmp/amstreem-npm-audit.json || true
-          node -e "const report=require('/tmp/amstreem-npm-audit.json'); for (const [name,item] of Object.entries(report.vulnerabilities || {})) console.log(name + ' | ' + item.severity + ' | direct=' + item.isDirect + ' | fix=' + JSON.stringify(item.fixAvailable));"
+      - name: Fail on high or critical dependency vulnerabilities
+        run: npm audit --audit-level=high
       - run: npm run build
       - run: npm test
