@@ -201,7 +201,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
               </div>
               <div className="action-row-buttons">
                 <HoldButton disabled={Boolean(busyId)} onApprove={() => void apply(proposal)} label="Hold to approve" />
-                <button type="button" disabled title="The transactional rejection RPC is awaiting approval and installation." aria-label="Reject unavailable"><X size={14} /></button>
+                <button type="button" disabled onClick={() => void reject(proposal)} title="The transactional rejection RPC is awaiting approval and installation." aria-label="Reject unavailable"><X size={14} /></button>
               </div>
             </article>
           ))}
