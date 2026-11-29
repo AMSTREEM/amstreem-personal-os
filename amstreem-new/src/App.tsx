@@ -58,6 +58,7 @@ function Workspace({ user }: { user: User }) {
     const module = moduleBySection[item.label];
     return !module || enabledModules.includes(module);
   }), [enabledModules]);
+  useEffect(() => { if (!visibleNavigation.some(item => item.label === section)) setSection('Today'); }, [visibleNavigation, section]);
   const [contextOpen, setContextOpen] = useState(false);
   const [intelligencePrompt, setIntelligencePrompt] = useState('');
   const [draft, setDraft] = useState('');
