@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { priorityScore, rankByPriority } from '../modules/today/priority';
-import { fetchWorkspaceLifeItems, type WorkspaceLifeItem } from '../data/life-items';
+import { fetchWorkspaceLifeItems, proposeLegacyTaskChange, type WorkspaceLifeItem } from '../data/life-items';
 import GravityWell from './GravityWell';
 
 type Item = WorkspaceLifeItem;
@@ -108,8 +108,19 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
 
   const markDone = async (item: Item) => {
     if (!supabase) return;
+    if (item.source_table === 'tasks' && item.kind === 'task') {
+      try {
+        await proposeLegacyTaskChange(supabase, item, item.user_id, { ...item.body, done: true }, {
+          done: { from: item.body.done === true, to: true },
+        }, 'task_status_change');
+        setError('Completion prepared in Airlock. The task stays open until you approve it in Actions.');
+      } catch (proposalError) {
+        setError('Could not prepare completion. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
+      }
+      return;
+    }
     if (item.source_table !== 'amstreem.life_items') {
-      setError('This existing workspace task will be completed through the Airlock review flow in Step 10. No change was made.');
+      setError('This item cannot be completed from Today yet. No change was made.');
       return;
     }
     const { error: updateError } = await supabase.from('life_items').update({ status: 'completed' }).eq('id', item.source_id).eq('user_id', item.user_id);
@@ -162,7 +173,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
               const dueLabel = item.due_date ? item.due_date < today ? 'Overdue · ' + labelDate(item.due_date) : item.due_date === today ? 'Due today' : labelDate(item.due_date) : 'No date set';
               const parent = item.parent_id ? items.find(row => row.id === item.parent_id) : null;
               return <article className="today-task" key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ""} data-lens-kind={item.kind}>
-                <button className="today-task-check" onClick={() => void markDone(item)} disabled={item.source_table !== 'amstreem.life_items'} title={item.source_table !== 'amstreem.life_items' ? 'Existing snapshot tasks will be completed through Airlock in Step 10' : undefined} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
+                <button className="today-task-check" onClick={() => void markDone(item)} disabled={item.source_table !== 'amstreem.life_items' && item.source_table !== 'tasks'} title={item.source_table !== 'amstreem.life_items' && item.source_table !== 'tasks' ? 'This item cannot be completed here yet' : undefined} aria-label={`Complete ${item.title}`}><Circle size={17}/></button>
                 <div className="today-task-copy"><strong>{item.title}</strong><span>{dueLabel}{parent ? ' · ' + parent.title : ''}</span></div>
                 {item.priority === 'high' && <span className="today-priority">HIGH</span>}
               </article>;
