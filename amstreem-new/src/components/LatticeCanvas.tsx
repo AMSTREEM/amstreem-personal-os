@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import type { MouseEvent, TouchEvent } from 'react';
+import type { MouseEvent } from 'react';
 import {
   addEdge, Background, BackgroundVariant, Controls, Handle, MiniMap, Panel, Position,
   ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow, useViewport,
@@ -90,20 +90,7 @@ function LatticeFlow({ items, onLink, onFocus, onMarkIntrinsic, faithEnabled = f
     }
   };
 
-  const markIntrinsic = async (event: MouseEvent | TouchEvent, node: Node<NodeData>) => {
-    if (node.data.item.kind !== 'task' || !onMarkIntrinsic) return;
-    const ring = document.querySelector<HTMLElement>('[data-life-ring-drop-zone]');
-    if (!ring) return;
-    const bounds = ring.getBoundingClientRect();
-    const point = 'changedTouches' in event ? event.changedTouches[0] : event;
-    if (!point || point.clientX < bounds.left || point.clientX > bounds.right || point.clientY < bounds.top || point.clientY > bounds.bottom) return;
-    try {
-      await onMarkIntrinsic(node.data.item, lifeArea);
-      setLifeRingNotice('Intrinsic-life proposal sent to Airlock for approval.');
-    } catch (error) {
-      setLifeRingNotice(error instanceof Error ? error.message : 'The proposal could not be created.');
-    }
-  };
+
 
   const focusNode = (_event: MouseEvent, node: Node<NodeData>) => {
     flow.setCenter(node.position.x + 100, node.position.y + 50, { zoom: 1.8, duration: 700 });
@@ -129,7 +116,20 @@ function LatticeFlow({ items, onLink, onFocus, onMarkIntrinsic, faithEnabled = f
           onEdgesChange={onEdgesChange}
           onConnect={(connection) => void connect(connection)}
           onNodeDoubleClick={focusNode}
-          onNodeDragStop={markIntrinsic}
+          onNodeDragStop={async (event, node) => {
+            if (node.data.item.kind !== 'task' || !onMarkIntrinsic) return;
+            const ring = document.querySelector<HTMLElement>('[data-life-ring-drop-zone]');
+            if (!ring) return;
+            const bounds = ring.getBoundingClientRect();
+            const point = 'changedTouches' in event ? event.changedTouches[0] : event;
+            if (!point || point.clientX < bounds.left || point.clientX > bounds.right || point.clientY < bounds.top || point.clientY > bounds.bottom) return;
+            try {
+              await onMarkIntrinsic(node.data.item, lifeArea);
+              setLifeRingNotice('Intrinsic-life proposal sent to Airlock for approval.');
+            } catch (error) {
+              setLifeRingNotice(error instanceof Error ? error.message : 'The proposal could not be created.');
+            }
+          }}
           fitView
           minZoom={0.15}
           maxZoom={4}
