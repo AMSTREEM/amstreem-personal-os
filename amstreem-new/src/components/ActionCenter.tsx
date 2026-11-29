@@ -191,7 +191,10 @@ export default function ActionCenter({ userId }: { userId: string }) {
       <div className="action-section-heading"><div><span className="kicker">WAITING FOR YOU</span><h3>Approval queue</h3></div><span>{pending.length} PENDING</span></div>
       {loading ? <div className="action-empty">Loading proposals and Ledger…</div> : pending.length ? (
         <div className="action-list">
-          {pending.map((proposal) => (
+          {pending.map((proposal) => {
+            const targetTable = String(proposal.payload.table ?? '');
+            const canApply = ['tasks', 'calendar_events', 'habits'].includes(targetTable);
+            return (
             <article className="action-row" key={proposal.id} data-lens-target={proposal.id} data-lens-kind="proposal">
               <div className="action-row-icon"><Clock3 size={16} /></div>
               <div className="action-row-copy">
@@ -199,13 +202,15 @@ export default function ActionCenter({ userId }: { userId: string }) {
                 <p>{proposal.kind.replace(/_/g, ' ')} · {proposal.risk.toUpperCase()} RISK</p>
                 <details className="action-diff-details"><summary>Review before / after diff</summary><pre>{stringify(proposal.diff)}</pre></details>
                 <span>PROPOSED · {formatDate(proposal.created_at)}</span>
+                {!canApply && <span className="action-pending-schema">Waiting for the additive Step 10 Airlock SQL approval.</span>}
               </div>
               <div className="action-row-buttons">
-                <HoldButton disabled={Boolean(busyId)} onApprove={() => void apply(proposal)} label="Hold to approve" />
+                <HoldButton disabled={Boolean(busyId) || !canApply} onApprove={() => void apply(proposal)} label="Hold to approve" />
                 <button type="button" disabled onClick={() => void reject(proposal)} title="The transactional rejection RPC is awaiting approval and installation." aria-label="Reject unavailable"><X size={14} /></button>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : <div className="action-empty">No proposals are waiting for approval.</div>}
 
