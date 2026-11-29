@@ -45,3 +45,31 @@ describe('workspace entity projection', () => {
     expect(source.body).toEqual({ done: true });
   });
 });
+
+
+describe('persistent River scheduling projection', () => {
+  it('maps saved start time and effort from legacy task snapshots', () => {
+    const start = '2026-11-30T09:15:00.000Z';
+    const items = mapWorkspaceLifeRows([
+      row({ id: 'scheduled-task', source_table: 'tasks', source_id: 'task-scheduled', body: {
+        due_date: '2026-11-30',
+        scheduled_start_at: start,
+        estimated_effort_minutes: 90,
+      } }),
+    ] as never, []);
+    expect(items[0]).toMatchObject({
+      due_date: '2026-11-30',
+      scheduled_start_at: start,
+      estimated_effort_minutes: 90,
+    });
+  });
+
+  it('bounds effort to supported 15-minute increments', () => {
+    const items = mapWorkspaceLifeRows([
+      row({ id: 'short-task', source_id: 'short', body: { estimated_effort_minutes: 4 } }),
+      row({ id: 'long-task', source_id: 'long', body: { estimated_effort_minutes: 999 } }),
+      row({ id: 'invalid-task', source_id: 'invalid', body: { estimated_effort_minutes: 'unknown' } }),
+    ] as never, []);
+    expect(items.map(item => item.estimated_effort_minutes)).toEqual([15, 480, null]);
+  });
+});
