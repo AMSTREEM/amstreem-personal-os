@@ -99,6 +99,10 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
     setSettingsBusy(false);
+    if (!error) {
+      localStorage.setItem('amstreem.modules.v1', JSON.stringify(optionalModules));
+      window.dispatchEvent(new CustomEvent('amstreem:modules-updated', { detail: optionalModules }));
+    }
     setSettingsMessage(error ? 'Preferences could not be saved. Your previous settings remain.' : 'Preferences saved to your account.');
   };
 
