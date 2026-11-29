@@ -6,6 +6,7 @@ const ContextOverview = lazy(() => import('./components/ContextOverview'));
 const ContextConnections = lazy(() => import('./components/ContextConnections'));
 const IntelligenceChat = lazy(() => import('./components/IntelligenceChat'));
 const LifeWorkspace = lazy(() => import('./components/LifeWorkspace'));
+const LatticeWorkspace = lazy(() => import('./components/LatticeWorkspace'));
 const TodayBrief = lazy(() => import('./components/TodayBrief'));
 const PlanningWorkspace = lazy(() => import('./components/PlanningWorkspace'));
 const HabitTracker = lazy(() => import('./components/HabitTracker'));
@@ -346,7 +347,7 @@ function Workspace({ user }: { user: User }) {
             </section>
           )}
 
-          {section === 'Projects' && <LifeWorkspace userId={user.id} />}
+          {section === 'Projects' && <><LatticeWorkspace userId={user.id} /><LifeWorkspace userId={user.id} /></>}
           {section === 'Plan' && <PlanningWorkspace userId={user.id} onOpenPlans={() => setSection('Projects')} />}
           {section === 'Habits' && <HabitTracker userId={user.id} />}
           {section === 'Insights' && <><InsightsDashboard userId={user.id} onOpenProjects={() => setSection('Projects')} onOpenPlan={() => setSection('Plan')} onOpenHabits={() => setSection('Habits')} onOpenIntelligence={(prompt) => { setIntelligencePrompt(prompt); setSection('Intelligence'); }} /></>}
