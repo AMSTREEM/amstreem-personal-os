@@ -6,11 +6,11 @@ import { supabase } from '../lib/supabase';
 type Category = 'focus' | 'study' | 'class' | 'personal' | 'break' | 'rest' | 'other';
 type TimeBlock = {
   id: string; user_id: string; block_date: string; title: string; category: Category;
-  start_time: string; end_time: string; notes: string;
+  start_time: string; end_time: string; notes: string; created_at:string; updated_at:string;
 };
 type Routine = {
   id: string; user_id: string; title: string; category: Category; weekdays: number[];
-  start_time: string; end_time: string; notes: string; active: boolean;
+  start_time: string; end_time: string; notes: string; active: boolean; created_at:string; updated_at:string;
 };
 type ScheduleEntry = {
   id: string; title: string; category: Category; start_time: string; end_time: string;
@@ -45,8 +45,8 @@ export default function DailySchedule({ userId }: { userId: string }) {
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
     const [blockResult, routineResult] = await Promise.all([
-      supabase.from('time_blocks').select('id,user_id,block_date,title,category,start_time,end_time,notes').eq('user_id', userId).eq('block_date', selectedDate).order('start_time'),
-      supabase.from('routine_templates').select('id,user_id,title,category,weekdays,start_time,end_time,notes,active').eq('user_id', userId).eq('active', true),
+      supabase.from('time_blocks').select('id,user_id,block_date,title,category,start_time,end_time,notes,created_at,updated_at').eq('user_id', userId).eq('block_date', selectedDate).order('start_time'),
+      supabase.from('routine_templates').select('id,user_id,title,category,weekdays,start_time,end_time,notes,active,created_at,updated_at').eq('user_id', userId).eq('active', true),
     ]);
     if (blockResult.error || routineResult.error) setError('Your schedule could not be loaded. ' + (blockResult.error?.message || routineResult.error?.message));
     else { setBlocks((blockResult.data || []) as TimeBlock[]); setRoutines((routineResult.data || []) as Routine[]); setError(''); }
@@ -60,6 +60,22 @@ export default function DailySchedule({ userId }: { userId: string }) {
     ...routines.filter(r => r.weekdays.includes(weekday)).map(r => ({ id:'routine-'+r.id,routineId:r.id,title:r.title,category:r.category,start_time:r.start_time,end_time:r.end_time,notes:r.notes,recurring:true })),
   ].sort((a,b) => a.start_time.localeCompare(b.start_time)), [blocks,routines,weekday]);
 
+  const queueScheduleProposal = async (table: 'time_blocks' | 'routine_templates', kind: string, id: string, before: unknown, after: unknown, summary: string, risk: 'low' | 'medium') => {
+    if (!supabase) return false;
+    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
+      user_id: userId,
+      kind,
+      payload: { table, entity_id: id, before, after },
+      diff: { summary, before, after },
+      risk,
+      status: 'pending',
+    });
+    if (proposalError) { setError('Could not prepare this schedule change for Airlock. ' + proposalError.message); return false; }
+    setError('');
+    setNotice('Change proposal sent to Airlock. Your schedule changes after approval.');
+    return true;
+  };
+
   const resetBlockForm = () => { setTitle(''); setCategory('personal'); setStartTime('09:00'); setEndTime('10:00'); setNotes(''); setFormOpen(false); };
   const saveBlock = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (!supabase || saving) return;
@@ -67,9 +83,11 @@ export default function DailySchedule({ userId }: { userId: string }) {
     const collision = entries.find(b => overlaps(startTime,endTime,b.start_time,b.end_time));
     if (collision) { setError(`That overlaps with “${collision.title}”. Choose another time.`); return; }
     setSaving(true); setError('');
-    const { error: insertError } = await supabase.from('time_blocks').insert({ user_id:userId,block_date:selectedDate,title:title.trim(),category,start_time:startTime,end_time:endTime,notes:notes.trim() });
-    if (insertError) setError('Could not save this time block. ' + insertError.message);
-    else { resetBlockForm(); setNotice('Added to your day.'); window.setTimeout(() => setNotice(''),2600); await load(); }
+    const now = new Date().toISOString();
+    const id = crypto.randomUUID();
+    const after = { id, user_id:userId, block_date:selectedDate, title:title.trim(), category, start_time:startTime, end_time:endTime, notes:notes.trim(), created_at:now, updated_at:now };
+    const queued = await queueScheduleProposal('time_blocks','create_time_block',id,null,after,'Add “'+title.trim()+'” to '+selectedDate+'.','low');
+    if (queued) { resetBlockForm(); window.setTimeout(() => setNotice(''),2600); }
     setSaving(false);
   };
   const saveRoutine = async (event: FormEvent<HTMLFormElement>) => {
@@ -83,23 +101,20 @@ export default function DailySchedule({ userId }: { userId: string }) {
       if (blockCollision) { setError(`This conflicts with “${blockCollision.title}” on the selected date.`); return; }
     }
     setSaving(true); setError('');
-    const { error: insertError } = await supabase.from('routine_templates').insert({
-      user_id:userId,title:routineTitle.trim(),category:routineCategory,weekdays:routineDays,
-      start_time:routineStart,end_time:routineEnd,notes:routineNotes.trim(),
-    });
-    if (insertError) setError('Could not save this routine. ' + insertError.message);
-    else { setRoutineTitle('');setRoutineNotes('');setRoutineOpen(false);setNotice('Recurring routine saved.');window.setTimeout(()=>setNotice(''),2600);await load(); }
+    const now = new Date().toISOString();
+    const id = crypto.randomUUID();
+    const after = { id, user_id:userId, title:routineTitle.trim(), category:routineCategory, weekdays:routineDays, start_time:routineStart, end_time:routineEnd, notes:routineNotes.trim(), active:true, created_at:now, updated_at:now };
+    const queued = await queueScheduleProposal('routine_templates','create_routine',id,null,after,'Create recurring routine “'+routineTitle.trim()+'”.','low');
+    if (queued) { setRoutineTitle('');setRoutineNotes('');setRoutineOpen(false);window.setTimeout(()=>setNotice(''),2600); }
     setSaving(false);
   };
   const removeBlock = async (blockId: string) => {
-    if (!supabase) return;
-    const {error:deleteError}=await supabase.from('time_blocks').delete().eq('id',blockId).eq('user_id',userId);
-    if(deleteError)setError('Could not remove this block. '+deleteError.message);else setBlocks(current=>current.filter(b=>b.id!==blockId));
+    const block = blocks.find((item) => item.id === blockId);
+    if (!block) return;
+    await queueScheduleProposal('time_blocks','delete_time_block',block.id,block,null,'Remove “'+block.title+'” from '+selectedDate+'.','medium');
   };
   const removeRoutine = async (routine: Routine) => {
-    if (!supabase) return;
-    const {error:deleteError}=await supabase.from('routine_templates').delete().eq('id',routine.id).eq('user_id',userId);
-    if(deleteError)setError('Could not remove this routine. '+deleteError.message);else setRoutines(current=>current.filter(r=>r.id!==routine.id));
+    await queueScheduleProposal('routine_templates','delete_routine',routine.id,routine,null,'Remove recurring routine “'+routine.title+'”.','medium');
   };
   const isToday = selectedDate === dateKey(new Date());
   const totalMinutes = entries.reduce((sum,b)=>{const [sh,sm]=b.start_time.split(':').map(Number);const [eh,em]=b.end_time.split(':').map(Number);return sum+(eh*60+em)-(sh*60+sm);},0);
