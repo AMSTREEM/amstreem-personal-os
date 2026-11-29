@@ -186,8 +186,9 @@ export async function saveTaskSchedule(
       client,
       item,
       userId,
-      { ...item.body, scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort },
+      { ...item.body, due_date: scheduledStartAt ? scheduledStartAt.slice(0, 10) : item.due_date, scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort },
       {
+        due_date: { from: item.due_date, to: scheduledStartAt ? scheduledStartAt.slice(0, 10) : item.due_date },
         scheduled_start_at: { from: item.scheduled_start_at, to: scheduledStartAt },
         estimated_effort_minutes: { from: item.estimated_effort_minutes, to: effort },
       },
@@ -199,7 +200,7 @@ export async function saveTaskSchedule(
     throw new Error('This item cannot be scheduled from its current source.');
   }
   const { error } = await client.from('life_items')
-    .update({ scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort })
+    .update({ due_date: scheduledStartAt ? scheduledStartAt.slice(0, 10) : item.due_date, scheduled_start_at: scheduledStartAt, estimated_effort_minutes: effort })
     .eq('id', item.source_id)
     .eq('user_id', userId);
   if (error) throw error;
