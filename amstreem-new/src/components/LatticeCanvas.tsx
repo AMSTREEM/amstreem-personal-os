@@ -21,6 +21,7 @@ import {
 } from '@xyflow/react';
 import type { Connection, Edge, EdgeProps, Node, NodeProps } from '@xyflow/react';
 import { levelForZoom } from '../kernel/graph.store';
+import { useLensTarget } from '../design/ContextLens';
 import { buildLatticeGraph, type LatticeItem, type LatticeNodeData } from '../modules/lattice/graph';
 
 type Item = LatticeItem;
@@ -32,7 +33,7 @@ function SemanticNode({ data }: NodeProps<Node<NodeData>>) {
   const item = data.item;
 
   return (
-    <div className={'lattice-node lattice-' + item.kind + ' lattice-level-' + level + (item.status === 'completed' ? ' complete' : '') + (data.isOrphan ? ' lattice-orphan' : '')}>
+    <div data-lens-target={item.id} data-lens-parent={item.parent_id || ''} data-lens-kind={item.kind} className={'lattice-node lattice-' + item.kind + ' lattice-level-' + level + (item.status === 'completed' ? ' complete' : '') + (data.isOrphan ? ' lattice-orphan' : '')}>
       <Handle type="target" position={Position.Top} />
       <span className="lattice-kind-badge">{item.kind === 'goal' ? <Target size={12}/> : item.kind === 'project' ? <Layers3 size={12}/> : <CheckCircle2 size={12}/>}<span className="lattice-kind">{level === 0 ? 'AMBITION' : level === 1 ? 'GOAL' : level === 2 ? item.kind.toUpperCase() : 'TASK'}</span></span>
       <strong>{item.title}</strong>
@@ -67,6 +68,7 @@ function LatticeCanvasInner({
   const [nodes, setNodes, onNodesChange] = useNodesState(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const { fitView, zoomIn, zoomOut } = useReactFlow();
+  const lens = useLensTarget();
   const [nodeFilter, setNodeFilter] = useState<'all' | 'goal' | 'project' | 'task'>('all');
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [orbitalLayout, setOrbitalLayout] = useState(false);
@@ -154,6 +156,7 @@ function LatticeCanvasInner({
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={connect}
+          onNodeClick={(_event, node) => lens.selectTarget(node.id)}
           onNodeDoubleClick={flyToNode}
           onNodeMouseEnter={(_event, node) => setHoveredNode(node.id)}
           onNodeMouseLeave={() => setHoveredNode(null)}
