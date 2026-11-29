@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowUpRight, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import LatticeCanvas from './LatticeCanvas';
 
 type Kind = 'goal' | 'project' | 'task';
 type Status = 'active' | 'completed' | 'archived';
@@ -142,7 +141,6 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
       {error && <div className="life-error" role="alert">{error}</div>}
       {loading ? <div className="life-empty"><LoaderCircle size={18} /> Bringing your plans together…</div> : visibleItems.length ? (
         <>
-        <LatticeCanvas items={visibleItems} onLink={linkItem}/>
         <div className="life-list">{visibleItems.sort((a,b) => {
           const order: Record<Kind, number> = { goal: 0, project: 1, task: 2 };
           return order[a.kind] - order[b.kind] || (a.status === 'completed' ? 1 : -1);
