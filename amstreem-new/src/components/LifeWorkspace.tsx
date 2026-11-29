@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowUpRight, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import LatticeCanvas from './LatticeCanvas';
-import { fetchWorkspaceLifeItems, type WorkspaceLifeItem } from '../data/life-items';
+import { fetchWorkspaceLifeItems, proposeLegacyTaskChange, type WorkspaceLifeItem } from '../data/life-items';
 
 type Kind = 'goal' | 'project' | 'task';
 type Status = 'active' | 'completed' | 'archived';
@@ -112,11 +112,22 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
 
   const changeStatus = async (item: LifeItem) => {
     if (!supabase) return;
-    if (item.source_table !== 'amstreem.life_items') {
-      setError('This existing workspace item will be changed through the Airlock review flow in Step 10. No change was made.');
+    const status: Status = item.status === 'completed' ? 'active' : 'completed';
+    if (item.source_table === 'tasks' && item.kind === 'task') {
+      try {
+        await proposeLegacyTaskChange(supabase, item, userId, { ...item.body, done: status === 'completed' }, {
+          done: { from: item.body.done === true, to: status === 'completed' },
+        }, 'task_status_change');
+        setError('Task change prepared in Airlock. The task remains unchanged until you approve it in Actions.');
+      } catch (proposalError) {
+        setError('Could not prepare the task change. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
+      }
       return;
     }
-    const status: Status = item.status === 'completed' ? 'active' : 'completed';
+    if (item.source_table !== 'amstreem.life_items') {
+      setError('This legacy goal or project is read-only until its Airlock workflow is available. No change was made.');
+      return;
+    }
     const { error: updateError } = await supabase.from('life_items').update({ status }).eq('id', item.source_id).eq('user_id', userId);
     if (updateError) { setError('Could not update this item. ' + updateError.message); return; }
     await load();
@@ -124,8 +135,17 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
 
   const removeItem = async (item: LifeItem) => {
     if (!supabase || !window.confirm(`Delete this ${item.kind.toLowerCase()}? Any items inside it will also be deleted.`)) return;
+    if (item.source_table === 'tasks' && item.kind === 'task') {
+      try {
+        await proposeLegacyTaskChange(supabase, item, userId, null, { deleted: { title: item.title } }, 'task_delete');
+        setError('Task removal prepared in Airlock. Nothing is deleted until you approve it in Actions.');
+      } catch (proposalError) {
+        setError('Could not prepare task removal. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
+      }
+      return;
+    }
     if (item.source_table !== 'amstreem.life_items') {
-      setError('This existing workspace item will be removed through the Airlock review flow in Step 10. No change was made.');
+      setError('This legacy goal or project is read-only until its Airlock workflow is available. No change was made.');
       return;
     }
     const { error: deleteError } = await supabase.from('life_items').delete().eq('id', item.source_id).eq('user_id', userId);
@@ -148,7 +168,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
     const doneChildren = children.filter(row => row.status === 'completed').length;
     return (
       <article className={`life-item life-${item.kind} ${item.status === 'completed' ? 'is-complete' : ''}`} key={item.id} data-lens-target={item.id} data-lens-parent={item.parent_id || ''} data-lens-kind={item.kind}>
-        <button className="life-complete" onClick={() => void changeStatus(item)} disabled={item.source_table !== 'amstreem.life_items'} title={item.source_table !== 'amstreem.life_items' ? 'Existing snapshot items will be changed through Airlock in Step 10' : undefined} aria-label={item.status === 'completed' ? 'Reopen item' : 'Mark complete'}>
+        <button className="life-complete" onClick={() => void changeStatus(item)} disabled={item.source_table !== 'amstreem.life_items' && item.kind !== 'task'} title={item.source_table !== 'amstreem.life_items' && item.kind !== 'task' ? 'Legacy goals and projects are read-only here' : undefined} aria-label={item.status === 'completed' ? 'Reopen item' : 'Mark complete'}>
           {item.status === 'completed' ? <Check size={15} /> : <Circle size={16} />}
         </button>
         <div className="life-item-main">
@@ -161,7 +181,7 @@ export default function LifeWorkspace({ userId }: { userId: string }) {
             {children.length > 0 && <span>{doneChildren}/{children.length} complete</span>}
           </div>
         </div>
-        <button className="life-delete" onClick={() => void removeItem(item)} disabled={item.source_table !== 'amstreem.life_items'} title={item.source_table !== 'amstreem.life_items' ? 'Existing snapshot items will be managed through Airlock in Step 10' : undefined} aria-label={`Delete ${item.title}`}><Trash2 size={14} /></button>
+        <button className="life-delete" onClick={() => void removeItem(item)} disabled={item.source_table !== 'amstreem.life_items' && item.kind !== 'task'} title={item.source_table !== 'amstreem.life_items' && item.kind !== 'task' ? 'Legacy goals and projects are read-only here' : undefined} aria-label={`Delete ${item.title}`}><Trash2 size={14} /></button>
       </article>
     );
   };
