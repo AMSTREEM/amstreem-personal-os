@@ -419,8 +419,7 @@ export default function App() {
     let active = true;
     if (!session || !supabase) { setOnboardingRequired(null); return; }
     void supabase.schema('public').from('entities').select('id')
-      .eq('user_id', session.user.id).eq('kind', 'goal')
-      .contains('body', { onboarding_version: 1 }).limit(1)
+      .eq('user_id', session.user.id).eq('kind', 'goal').limit(1)
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {
