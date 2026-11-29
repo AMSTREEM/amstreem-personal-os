@@ -409,3 +409,12 @@ test('Atlas route rooms are lazy-loaded behind a shared accessible loading shell
   assert.match(app, /<Suspense fallback=/);
   assert.match(app, /atlas-skeleton-block/);
 });
+
+
+test('Vite separates high-cost runtime libraries into cacheable vendor chunks', () => {
+  const config = read('client/vite.config.ts');
+  for (const chunk of ['vendor-react', 'vendor-query', 'vendor-supabase', 'vendor-motion', 'vendor-icons', 'vendor-router']) {
+    assert.ok(config.includes(chunk), 'Missing vendor chunk ' + chunk);
+  }
+  assert.match(config, /manualChunks\(id\)/);
+});
