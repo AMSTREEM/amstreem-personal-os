@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, Circle, RefreshCw } from 'l
 import { supabase } from '../lib/supabase';
 import DailySchedule from './DailySchedule';
 import StreamRiver from './StreamRiver';
-import { fetchWorkspaceLifeItems, proposeLegacyTaskChange, type WorkspaceLifeItem } from '../data/life-items';
+import { fetchWorkspaceLifeItems, proposeLegacyTaskChange, saveTaskSchedule, type WorkspaceLifeItem } from '../data/life-items';
 
 type Task = WorkspaceLifeItem;
 
@@ -21,6 +21,7 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
   const [error, setError] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
   const [busyId, setBusyId] = useState('');
+  const [scheduleMessage, setScheduleMessage] = useState('');
   const [view, setView] = useState<'river'|'grid'>('river');
 
   const load = async () => {
@@ -69,10 +70,18 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
     if (!supabase || busyId) return;
     if (task.source_table === 'tasks') {
       try {
-        await proposeLegacyTaskChange(supabase, task, userId, { ...task.body, due_date: nextDate || null }, {
+        const currentStart = task.scheduled_start_at ? new Date(task.scheduled_start_at) : null;
+        const time = currentStart && !Number.isNaN(currentStart.getTime())
+          ? [String(currentStart.getHours()).padStart(2, '0'), String(currentStart.getMinutes()).padStart(2, '0')].join(':')
+          : '09:00';
+        const scheduledStartAt = nextDate ? new Date(nextDate + 'T' + time + ':00').toISOString() : null;
+        await proposeLegacyTaskChange(supabase, task, userId, {
+          ...task.body, due_date: nextDate || null, scheduled_start_at: scheduledStartAt,
+        }, {
           due_date: { from: task.due_date, to: nextDate || null },
+          scheduled_start_at: { from: task.scheduled_start_at, to: scheduledStartAt },
         }, 'task_schedule_change');
-        setError('Date change prepared in Airlock. The plan updates only after you approve it in Actions.');
+        setScheduleMessage('Date change prepared in Airlock. It will apply after approval in Actions.');
       } catch (proposalError) {
         setError('Could not prepare this date change. ' + (proposalError instanceof Error ? proposalError.message : 'Please try again.'));
       }
@@ -83,10 +92,35 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
       return;
     }
     setBusyId(task.id);
-    const { error: updateError } = await supabase.from('life_items').update({ due_date: nextDate || null }).eq('id', task.source_id).eq('user_id', userId);
+    const currentStart = task.scheduled_start_at ? new Date(task.scheduled_start_at) : null;
+    const time = currentStart && !Number.isNaN(currentStart.getTime())
+      ? [String(currentStart.getHours()).padStart(2, '0'), String(currentStart.getMinutes()).padStart(2, '0')].join(':')
+      : '09:00';
+    const scheduledStartAt = nextDate ? new Date(nextDate + 'T' + time + ':00').toISOString() : null;
+    const { error: updateError } = await supabase.from('life_items').update({
+      due_date: nextDate || null, scheduled_start_at: scheduledStartAt,
+    }).eq('id', task.source_id).eq('user_id', userId);
     if (updateError) setError('Could not move that task. ' + updateError.message);
     else { await load(); setError(''); }
     setBusyId('');
+  };
+
+  const saveSchedule = async (task: Task, startAt: string | null, effort: number) => {
+    if (!supabase || busyId) return;
+    setBusyId(task.id); setError(''); setScheduleMessage('');
+    try {
+      await saveTaskSchedule(supabase, task, userId, startAt, effort);
+      if (task.source_table === 'tasks') {
+        setScheduleMessage('Schedule change prepared in Airlock. It becomes active after approval in Actions.');
+      } else {
+        await load();
+        setScheduleMessage('Schedule saved.');
+      }
+    } catch (saveError) {
+      setError('Could not save this schedule. ' + (saveError instanceof Error ? saveError.message : 'Please try again.'));
+    } finally {
+      setBusyId('');
+    }
   };
 
   const toggleTask = async (task: Task) => {
@@ -147,10 +181,10 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
           <div className="stream-view-toggle"><button className={view==='river'?'active':''} onClick={()=>setView('river')}>River</button><button className={view==='grid'?'active':''} onClick={()=>setView('grid')}>Grid</button></div>
         </div>
       </div>
-      {error && <div className="life-error" role="alert">{error}</div>}
+      {error && <div className="life-error" role="alert">{error}</div>}{scheduleMessage && <div className="life-success" role="status">{scheduleMessage}</div>}
       {loading ? <div className="life-empty">Gathering your week…</div> : (
         <>
-          {view==='river'&&<StreamRiver tasks={tasks} days={days.map(date=>({date,key:toDateKey(date)}))} onMove={(task,date)=>void moveTask(task,date)}/>}
+          {view==='river'&&<StreamRiver tasks={tasks} days={days.map(date=>({date,key:toDateKey(date)}))} onMove={(task,date)=>void moveTask(task,date)} onSchedule={(task,startAt,effort)=>void saveSchedule(task,startAt,effort)} savingId={busyId}/>}
           <div className={view==='grid'?"planning-days":"planning-days is-hidden"}>
             {days.map(date => {
               const key = toDateKey(date);
