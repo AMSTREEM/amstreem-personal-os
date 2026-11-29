@@ -57,17 +57,19 @@ const edgeTypes = { lineage: LineageEdge };
 
 function LatticeCanvasInner({
   items,
-  onLink,
+  onLink, onCreateNode,
 }: {
   items: Item[];
   onLink: (childId: string, parentId: string) => Promise<void>;
+  onCreateNode?: () => void;
 }) {
   const initial = useMemo(() => buildLatticeGraph(items), [items]);
   const [nodes, setNodes, onNodesChange] = useNodesState(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const { fitView, zoomIn, zoomOut } = useReactFlow();
   const [nodeFilter, setNodeFilter] = useState<'all' | 'goal' | 'project' | 'task'>('all');
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);\n  const [orbitalLayout, setOrbitalLayout] = useState(false);
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [orbitalLayout, setOrbitalLayout] = useState(false);
   const visibleNodes = useMemo(() => nodeFilter === 'all' ? nodes : nodes.filter(node => node.data.item.kind === nodeFilter), [nodes, nodeFilter]);
   const visibleIds = useMemo(() => new Set(visibleNodes.map(node => node.id)), [visibleNodes]);
   const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target)).map(edge => ({ ...edge, animated: true, style: { ...edge.style, opacity: hoveredNode && edge.source !== hoveredNode && edge.target !== hoveredNode ? 0.14 : 1 } })), [edges, visibleIds, hoveredNode]);
@@ -112,8 +114,24 @@ function LatticeCanvasInner({
   }, [fitView]);
 
   const flyToAll = useCallback(() => {
-    void fitView({ duration: 200, padding: 0.2 });
+    void fitView({ duration: 420, padding: 0.2 });
   }, [fitView]);
+
+  const toggleOrbital = useCallback(() => {
+    setOrbitalLayout(current => {
+      const next = !current;
+      setNodes(currentNodes => currentNodes.map(node => {
+        const group = node.data.item.kind;
+        const peers = currentNodes.filter(candidate => candidate.data.item.kind === group);
+        const peerIndex = peers.findIndex(candidate => candidate.id === node.id);
+        const radius = group === 'goal' ? 105 : group === 'project' ? 255 : 405;
+        const angle = (Math.PI * 2 * peerIndex / Math.max(1, peers.length)) - Math.PI / 2;
+        return { ...node, position: next ? { x: 560 + Math.cos(angle) * radius, y: 360 + Math.sin(angle) * radius } : initial.nodes.find(original => original.id === node.id)?.position || node.position };
+      }));
+      return next;
+    });
+    window.setTimeout(() => void fitView({ duration: 420, padding: 0.18 }), 30);
+  }, [fitView, setNodes, initial.nodes]);
 
   return (
     <section className="lattice-shell">
@@ -154,7 +172,9 @@ function LatticeCanvasInner({
               <span className="lattice-toolbar-divider"/>
               <button type="button" onClick={()=>void zoomOut({duration:160})} aria-label="Zoom out"><ZoomOut size={14}/></button>
               <button type="button" onClick={()=>void zoomIn({duration:160})} aria-label="Zoom in"><ZoomIn size={14}/></button>
-              <button type="button" onClick={toggleOrbital} aria-pressed={orbitalLayout}><Orbit size={14}/><span>{orbitalLayout?'Lattice':'Orbital Layout'}</span></button>\n              <button type="button" onClick={flyToAll} aria-label="Fit constellation"><Maximize2 size={14}/><span>Fit</span></button>\n              {onCreateNode && <button type="button" onClick={onCreateNode}><Plus size={14}/><span>New Node</span></button>}
+              <button type="button" onClick={toggleOrbital} aria-pressed={orbitalLayout}><Orbit size={14}/><span>{orbitalLayout?'Lattice':'Orbital Layout'}</span></button>
+              <button type="button" onClick={flyToAll} aria-label="Fit constellation"><Maximize2 size={14}/><span>Fit</span></button>
+              {onCreateNode && <button type="button" onClick={onCreateNode}><Plus size={14}/><span>New Node</span></button>}
             </div>
           </Panel>
           <MiniMap pannable zoomable nodeColor={() => 'var(--accent-700)'} />
@@ -176,6 +196,7 @@ function LatticeCanvasInner({
 export default function LatticeCanvas(props: {
   items: Item[];
   onLink: (childId: string, parentId: string) => Promise<void>;
+  onCreateNode?: () => void;
 }) {
   return (
     <ReactFlowProvider>
