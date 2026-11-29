@@ -1112,3 +1112,8 @@ button,input,textarea,select{font-family:inherit}
 .signal-pending>span{color:var(--warn)}
 .today-cross-feature-link{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:7px 9px;border:1px solid var(--line-1);border-radius:7px;background:var(--bg-1);color:var(--accent-300);font-size:9px;transition:border-color .18s,transform .18s}
 .today-cross-feature-link:hover{border-color:var(--accent-500);transform:translateY(-1px)}
+
+.today-life-area.area-goal{color:var(--accent-300)}
+.today-life-area.area-project{color:var(--observed)}
+.today-life-area.area-task{color:var(--recommended)}
+.today-rhythm-next small{font:8px var(--mono);color:var(--tx-2)}
