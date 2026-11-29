@@ -4,7 +4,7 @@ import type {ButtonHTMLAttributes,HTMLAttributes,InputHTMLAttributes,ReactNode} 
 export function Surface({children,className='',...props}:HTMLAttributes<HTMLDivElement>){return <div {...props} className={['primitive-surface',className].filter(Boolean).join(' ')}>{children}</div>}
 export function Hairline({className=''}:{className?:string}){return <hr aria-hidden="true" className={['primitive-hairline',className].filter(Boolean).join(' ')}/>}
 type ButtonVariant='primary'|'quiet'|'danger';
-export function Button({variant='quiet',className='',children,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:ButtonVariant}){return <button {...props} className={['primitive-button','button-'+variant,className].filter(Boolean).join(' ')}>{children}</button>}
+export function Button({variant='quiet',className='',children,type='button',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:ButtonVariant}){return <button {...props} type={type} className={['primitive-button','button-'+variant,className].filter(Boolean).join(' ')}>{children}</button>}
 type ChipTone='neutral'|'observed'|'suspected'|'recommended'|'danger';
 export function Chip({tone='neutral',children}:{tone?:ChipTone;children:ReactNode}){return <span className={'primitive-chip chip-'+tone}>{children}</span>}
 export function Kbd({children}:{children:ReactNode}){return <kbd className="primitive-kbd">{children}</kbd>}
