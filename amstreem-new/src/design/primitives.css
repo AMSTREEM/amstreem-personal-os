@@ -83,3 +83,19 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .lattice-focus-panel>div span{color:var(--tx-2);min-width:var(--control-min-width)}
 .lattice-focus-close{position:absolute;right:var(--space-2);top:var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-1);background:var(--bg-1);color:var(--tx-1);padding:var(--space-1) var(--space-2)}
 @media(max-width:760px){.lattice-workspace-toolbar{align-items:flex-start}.lattice-workspace-toolbar h2{font-size:var(--type-15)}}
+
+.life-ring-drop-zone{width:var(--lattice-ring-size);padding:var(--space-3);display:grid;justify-items:center;gap:var(--space-2);border:1px dashed var(--accent-500);border-radius:var(--radius-2);background:color-mix(in srgb,var(--bg-2) 94%,transparent);color:var(--tx-1);text-align:center}
+.life-ring-title{font:8px 'JetBrains Mono';letter-spacing:1px;color:var(--accent-500)}
+.life-ring-graphic{width:var(--lattice-ring-graphic);height:var(--lattice-ring-graphic);transform:rotate(-90deg)}
+.life-ring-graphic circle{fill:none;stroke-width:7}
+.life-ring-track{stroke:var(--line-2)}
+.life-ring-segment{stroke-dasharray:38 176;stroke-linecap:round}
+.life-ring-rest{stroke:var(--accent-500);stroke-dashoffset:0}
+.life-ring-relationships{stroke:var(--observed);stroke-dashoffset:-43}
+.life-ring-recreation{stroke:var(--recommended);stroke-dashoffset:-86}
+.life-ring-health{stroke:var(--accent-300);stroke-dashoffset:-129}
+.life-ring-faith{stroke:var(--accent-700);stroke-dashoffset:-172}
+.life-ring-areas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1)}
+.life-ring-areas button{padding:var(--space-1) var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--tx-1);font-size:var(--type-9)}
+.life-ring-areas button.selected{border-color:var(--accent-500);color:var(--accent-300);background:var(--bg-2)}
+.life-ring-drop-zone small{font-size:var(--type-9);line-height:1.5;color:var(--tx-2)}
