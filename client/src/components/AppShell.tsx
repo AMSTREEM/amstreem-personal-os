@@ -22,12 +22,10 @@ import { useSpotlightGrid } from './fx/useSpotlightGrid';
 const MotionNavLink = motion.create(NavLink);
 
 const rooms = [
-  { id: 'home', label: 'Home', to: '/residence', icon: House, paths: ['/residence'] },
-  { id: 'actions', label: 'Actions', to: '/actions', icon: ListChecks, paths: ['/actions'] },
-  { id: 'goals', label: 'Goals', to: '/goals', icon: Target, paths: ['/goals'] },
-  { id: 'focus', label: 'Focus', to: '/focus', icon: Timer, paths: ['/focus'] },
-  { id: 'growth', label: 'Growth', to: '/growth', icon: TrendingUp, paths: ['/growth'] },
-  { id: 'calendar', label: 'Calendar', to: '/calendar', icon: CalendarDays, paths: ['/calendar'] }
+  { id: 'today', label: 'Today', to: '/residence', icon: House, paths: ['/residence'] },
+  { id: 'focus', label: 'Focus & Flow', to: '/focus', icon: Timer, paths: ['/focus'] },
+  { id: 'horizon', label: 'Horizon', to: '/goals', icon: Target, paths: ['/goals'] },
+  { id: 'sanctuary', label: 'Sanctuary', to: '/values', icon: MoonStar, paths: ['/values'] }
 ];
 
 const commandDestinations = [
@@ -92,7 +90,7 @@ export function AppShell() {
     return () => window.clearInterval(tick);
   }, []);
   useEffect(() => {
-    const paths = ['/residence','/actions','/goals','/focus','/growth','/calendar'];
+    const paths = ['/residence','/focus','/goals','/values','/quran'];
     const onKey = (event: KeyboardEvent) => {
       const el = event.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(el.tagName));
@@ -261,10 +259,10 @@ export function AppShell() {
       </motion.nav>
       <nav className="atlas-mobile-dock" aria-label="Primary navigation">
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
+        <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
+        <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Horizon</span></NavLink>
+        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Sanctuary</span></NavLink>
         <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>
-        <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive || location.pathname === '/execution' ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
-        <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
-        <button type="button" className="atlas-mobile-dock__item" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}><SlidersHorizontal size={18}/><span>More</span></button>
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>
     </main>
