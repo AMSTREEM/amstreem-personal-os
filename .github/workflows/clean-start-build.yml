@@ -20,7 +20,7 @@ jobs:
   protect-quran:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Reject changes to frozen Qur'an source
@@ -39,10 +39,10 @@ jobs:
       run:
         working-directory: amstreem-new
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: amstreem-new/package.json
       - run: npm install
