@@ -9,3 +9,21 @@ export function priorityScore(input:PriorityInput):number{
  const energy=Math.max(0,Math.min(1,input.energyFit??0.5))*12;
  return Math.round(Math.min(100,deadline+priority+goal+neglect+energy)*100)/100;
 }
+
+export type RankableTodayItem = {
+ id:string;
+ due_date:string|null;
+ priority:'low'|'normal'|'high';
+ parent_id:string|null;
+ created_at:string;
+};
+export function rankTodayItems<T extends RankableTodayItem>(items:T[],now:Date=new Date()):T[]{
+ const score=(item:T)=>priorityScore({
+  dueDate:item.due_date,
+  priority:item.priority,
+  goalWeight:item.parent_id?1:.45,
+  neglectDays:Math.max(0,Math.floor((now.getTime()-new Date(item.created_at).getTime())/86400000)),
+  now,
+ });
+ return [...items].sort((a,b)=>score(b)-score(a));
+}

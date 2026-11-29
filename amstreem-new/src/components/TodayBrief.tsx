@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { priorityScore } from '../modules/today/priority';
+import { rankTodayItems } from '../modules/today/priority';
 import GravityWell from './GravityWell';
+import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
-type Item = {
-  id: string; kind: 'goal' | 'project' | 'task'; title: string;
-  status: 'active' | 'completed' | 'archived'; priority: 'low' | 'normal' | 'high';
-  due_date: string | null; parent_id: string | null; created_at:string;
-};
-type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; recurring:boolean };
+type Item = LatticeItem;
+type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; category:string; recurring:boolean };
 type Habit = { id:string; title:string; weekdays:number[] };
 type HabitEntry = { habit_id:string };
 
@@ -20,13 +17,14 @@ const localDate = (date: Date) => {
 const labelDate = (value: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(value + 'T12:00:00'));
 const timeLabel = (value:string) => new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date('2000-01-01T'+value.slice(0,5)+':00'));
 
-export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void }) {
+export default function TodayBrief({ onOpenPlans, userId }: { onOpenPlans: () => void; userId: string }) {
   const [items, setItems] = useState<Item[]>([]);
   const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitEntries, setHabitEntries] = useState<HabitEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const today = localDate(new Date());
   const weekday = new Date().getDay();
@@ -35,16 +33,16 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
     if (!supabase) { setLoading(false); return; }
     setLoading(true);
     const [lifeResult, blockResult, routineResult, habitResult, entryResult] = await Promise.all([
-      supabase.from('life_items').select('id,kind,title,status,priority,due_date,parent_id,created_at').neq('status', 'archived'),
-      supabase.from('time_blocks').select('id,title,start_time,end_time').eq('block_date', today).order('start_time'),
-      supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays').eq('active', true),
+      supabase.schema('public').from('entities_v').select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at').eq('user_id', userId).in('kind', ['goal','project','task']).is('archived_at', null),
+      supabase.from('time_blocks').select('id,title,start_time,end_time,category').eq('block_date', today).order('start_time'),
+      supabase.from('routine_templates').select('id,title,start_time,end_time,weekdays,category').eq('active', true),
       supabase.from('habits').select('id,title,weekdays').eq('active', true),
       supabase.from('habit_entries').select('habit_id').eq('entry_date', today),
     ]);
     const firstError = lifeResult.error || blockResult.error || routineResult.error || habitResult.error || entryResult.error;
     if (firstError) setError('Some parts of your day could not be loaded: ' + firstError.message);
     else {
-      setItems((lifeResult.data || []) as Item[]);
+      setItems(mapEntitiesToLatticeItems((lifeResult.data || []) as EntityViewRow[]));
       const blocks = (blockResult.data || []).map((b:any)=>({...b,recurring:false}));
       const routines = (routineResult.data || []).filter((r:any)=>r.weekdays.includes(weekday)).map((r:any)=>({...r,recurring:true}));
       setSchedule([...blocks,...routines].sort((a,b)=>a.start_time.localeCompare(b.start_time)) as ScheduleEntry[]);
@@ -55,7 +53,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
     setLoading(false);
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [userId]);
 
   const weekEndDate = new Date(); weekEndDate.setDate(weekEndDate.getDate() + 7);
   const weekEnd = localDate(weekEndDate);
@@ -64,7 +62,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
   const dueToday = activeTasks.filter(item => item.due_date === today);
   const comingUp = activeTasks.filter(item => item.due_date && item.due_date > today && item.due_date <= weekEnd).sort((a,b) => a.due_date!.localeCompare(b.due_date!));
   const undated = activeTasks.filter(item => !item.due_date);
-  const focusTasks = [...overdue, ...dueToday, ...comingUp, ...undated].sort((a,b)=>priorityScore({dueDate:b.due_date,priority:b.priority,goalWeight:b.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(b.created_at).getTime())/86400000))})-priorityScore({dueDate:a.due_date,priority:a.priority,goalWeight:a.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(a.created_at).getTime())/86400000))})).slice(0,5);
+  const focusTasks = rankTodayItems([...overdue, ...dueToday, ...comingUp, ...undated]).slice(0, 5);
   const goals = items.filter(item => item.kind === 'goal' && item.status === 'active');
   const projects = items.filter(item => item.kind === 'project' && item.status === 'active');
   const completedTasks = items.filter(item => item.kind === 'task' && item.status === 'completed').length;
@@ -88,9 +86,21 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
 
   const markDone = async (item: Item) => {
     if (!supabase) return;
-    const { error: updateError } = await supabase.from('life_items').update({ status: 'completed' }).eq('id', item.id);
-    if (updateError) { setError('Could not complete that task: ' + updateError.message); return; }
-    setItems(current => current.map(row => row.id === item.id ? { ...row, status: 'completed' } : row));
+    const table = item.source_table === 'tasks' ? 'tasks' : item.source_table === 'amstreem.life_items' ? 'life_items' : null;
+    if (!table) { setError('This task source cannot be sent to Airlock safely yet.'); return; }
+    const after = item.source_table === 'tasks'
+      ? { ...item.body, done: true, status: 'completed' }
+      : { ...item.body, status: 'completed' };
+    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
+      user_id: userId,
+      kind: 'complete_task',
+      payload: { table, entity_id: item.source_id, before: item.body, after },
+      diff: { summary: 'Complete task “' + item.title + '”.', before: { status: item.status }, after: { status: 'completed' } },
+      risk: 'low',
+      status: 'pending',
+    });
+    if (proposalError) { setError('Could not prepare this task for Airlock: ' + proposalError.message); return; }
+    setNotice('Completion proposal sent to Airlock. The task will change after approval.');
     setError('');
   };
 
@@ -110,7 +120,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
             <div><ListTodo size={16}/><strong>{activeTasks.length}</strong><span>OPEN TASKS</span></div>
             <div><Check size={16}/><strong>{completedTasks}</strong><span>DONE SO FAR</span></div>
           </div>
-          <GravityWell tasks={focusTasks} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0]?.title || "No schedule collisions are currently visible in your saved plans."} />
+          <GravityWell tasks={focusTasks} schedule={schedule} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0] ? planningSignals[0].title + ': ' + planningSignals[0].detail : "No schedule collisions are currently visible in your saved plans."} onComplete={markDone} />
           <div className="today-rhythm">
             <div className="today-rhythm-head"><div><span className="kicker">YOUR DAY, IN CONTEXT</span><h3>Today's rhythm</h3></div><span>{schedule.length} planned blocks</span></div>
             <div className="today-rhythm-grid">
@@ -126,6 +136,7 @@ export default function TodayBrief({ onOpenPlans }: { onOpenPlans: () => void })
           </div>
           {planningSignals.length>0&&<div className="today-planning-signals"><div className="today-rhythm-label"><CalendarClock size={13}/> PLANNING CHECK</div>{planningSignals.map((signal,i)=><div className="today-planning-signal" key={i}><strong>{signal.title}</strong><span>{signal.detail}</span></div>)}<p>These are prompts to review—not automatic changes. Amstreem has not moved or cancelled anything.</p></div>}
           <div className="today-focus">
+            {notice && <p className="today-proposal-notice" role="status">{notice}</p>}
             <div className="today-focus-title"><div><span className="kicker">YOUR ATTENTION</span><h3>{sectionTitle}</h3></div><span className="today-count">{focusTasks.length} {focusTasks.length === 1 ? 'NEXT STEP' : 'NEXT STEPS'}</span></div>
             {focusTasks.length ? <div className="today-task-list">{focusTasks.map(item => {
               const dueLabel = item.due_date ? item.due_date < today ? 'Overdue · ' + labelDate(item.due_date) : item.due_date === today ? 'Due today' : labelDate(item.due_date) : 'No date set';
