@@ -399,3 +399,13 @@ test('Focus supports named duration presets, project outcome binding and a compl
   assert.match(css, /atlas-focus-sonar-wave/);
   assert.match(css, /@media\s*\(min-width:\s*1024px\)[\s\S]*?\.sidebar\s*\{\s*width:\s*236px/);
 });
+
+
+test('Atlas route rooms are lazy-loaded behind a shared accessible loading shell', () => {
+  const app = read('client/src/App.tsx');
+  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/QuranPage'\)/);
+  assert.match(app, /lazy\(\(\) => import\('\.\/components\/FocusWorkspace'\)/);
+  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/TodayPage'\)/);
+  assert.match(app, /<Suspense fallback=/);
+  assert.match(app, /atlas-skeleton-block/);
+});
