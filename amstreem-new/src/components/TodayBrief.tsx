@@ -120,7 +120,7 @@ export default function TodayBrief({ onOpenPlans, userId }: { onOpenPlans: () =>
             <div><ListTodo size={16}/><strong>{activeTasks.length}</strong><span>OPEN TASKS</span></div>
             <div><Check size={16}/><strong>{completedTasks}</strong><span>DONE SO FAR</span></div>
           </div>
-          <GravityWell tasks={focusTasks} schedule={schedule} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0] ? planningSignals[0].title + ': ' + planningSignals[0].detail : "No schedule collisions are currently visible in your saved plans."} />
+          <GravityWell tasks={focusTasks} schedule={schedule} scheduledMinutes={scheduledMinutes} nextBlocks={nextThreeHours} morningRead={planningSignals[0] ? planningSignals[0].title + ': ' + planningSignals[0].detail : "No schedule collisions are currently visible in your saved plans."} onComplete={markDone} />
           <div className="today-rhythm">
             <div className="today-rhythm-head"><div><span className="kicker">YOUR DAY, IN CONTEXT</span><h3>Today's rhythm</h3></div><span>{schedule.length} planned blocks</span></div>
             <div className="today-rhythm-grid">
