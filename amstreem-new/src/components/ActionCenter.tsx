@@ -19,8 +19,8 @@ const stringify = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default function ActionCenter({ userId }: { userId: string }) {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [proposals, setProposals] = useState<Proposal[]>([]);
-  const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+  const [proposals, setProposals] = useState<AirlockProposal[]>([]);
+  const [ledger, setLedger] = useState<AirlockLedgerEntry[]>([]);
   const [permissions, setPermissions] = useState<Record<PermissionCategory, PermissionMode>>({
     task_updates: 'ask', schedule_changes: 'ask', habit_updates: 'ask', intelligence_decisions: 'ask',
   });
@@ -147,7 +147,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
 
   const pending = proposals.filter((proposal) => proposal.status === 'pending');
   const undoneLedgerIds = new Set(ledger.map((entry) => entry.result.undo_of).filter((value): value is string => typeof value === 'string'));
-  const formatProposal = (proposal: Proposal) => typeof proposal.diff.summary === 'string' ? proposal.diff.summary : proposal.kind.replace(/_/g, ' ');
+  const formatProposal = (proposal: AirlockProposal) => typeof proposal.diff.summary === 'string' ? proposal.diff.summary : proposal.kind.replace(/_/g, ' ');
 
   return (
     <section className="action-center">
