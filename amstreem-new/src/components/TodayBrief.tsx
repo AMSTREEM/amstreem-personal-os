@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { rankTodayItems } from '../modules/today/priority';
 import GravityWell from './GravityWell';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
+import { createAirlockProposal } from '../lib/airlock';
 
 type Item = LatticeItem;
 type ScheduleEntry = { id:string; title:string; start_time:string; end_time:string; category:string; recurring:boolean };
@@ -92,15 +93,17 @@ export default function TodayBrief({ onOpenPlans, userId }: { onOpenPlans: () =>
     const after = item.source_table === 'tasks'
       ? { ...item.body, done: true, status: 'completed', updated_at: now }
       : { ...item.body, status: 'completed', completed_at: now, updated_at: now };
-    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
-      user_id: userId,
-      kind: 'complete_task',
-      payload: { table, entity_id: item.source_id, before: item.body, after },
-      diff: { summary: 'Complete task “' + item.title + '”.', before: { status: item.status }, after: { status: 'completed' } },
-      risk: 'low',
-      status: 'pending',
-    });
-    if (proposalError) { setError('Could not prepare this task for Airlock: ' + proposalError.message); return; }
+    try {
+      await createAirlockProposal({
+        userId, kind: 'complete_task', table, entityId: item.source_id,
+        before: item.body, after,
+        diff: { summary: 'Complete task “' + item.title + '”.', before: { status: item.status }, after: { status: 'completed' } },
+        risk: 'low',
+      });
+    } catch (proposalError) {
+      setError('Could not prepare this task for Airlock: ' + (proposalError instanceof Error ? proposalError.message : 'Unknown error'));
+      return;
+    }
     setNotice('Completion proposal sent to Airlock. The task will change after approval.');
     setError('');
   };
