@@ -20,7 +20,7 @@ function localDateTime() {
   return value('year') + '-' + value('month') + '-' + value('day') + 'T' + value('hour') + ':' + value('minute');
 }
 
-export function CalendarPage() {
+export function CalendarPage({ embedded = false }: { embedded?: boolean }) {
   const client = useQueryClient();
   const [month, setMonth] = useState(currentMonth);
   const [selectedDate, setSelectedDate] = useState('');
@@ -49,7 +49,7 @@ export function CalendarPage() {
   function chooseDate(date: string) { setSelectedDate(date); setStartAt(date + 'T09:00'); }
 
   return <Cascade className="stack">
-    <PageHeader eyebrow="PLAN / TIME" title="Calendar" description="See your commitments alongside the activity you record. Select a day to schedule something." />
+    {!embedded && <PageHeader eyebrow="PLAN / TIME" title="Calendar" description="See your commitments alongside the activity you record. Select a day to schedule something." />}
     <div className="calendar-workspace-grid">
     <Card className="calendar-month-card">
       <div className="calendar-head"><Button variant="ghost" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft size={18} /></Button><h2>{first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><Button variant="ghost" onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight size={18} /></Button></div>
