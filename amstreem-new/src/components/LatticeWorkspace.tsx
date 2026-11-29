@@ -4,9 +4,6 @@ import { supabase } from '../lib/supabase';
 import LatticeCanvas from './LatticeCanvas';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
-type WorkspaceSnapshot = { tables?: Record<string, unknown[]> };
-type WorkspaceRow = { data: WorkspaceSnapshot; version: number };
-type SnapshotItem = Record<string, unknown>;
 
 export default function LatticeWorkspace({ userId }: { userId: string }) {
   const [items, setItems] = useState<LatticeItem[]>([]);
@@ -41,7 +38,7 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const linkItem = async (childId: string, parentId: string) => {
+  const linkItem = async (childId: string, parentId: string): Promise<boolean> => {
     if (!supabase) throw new Error('Your secure account connection is unavailable.');
     const child = items.find((item) => item.id === childId);
     const parent = items.find((item) => item.id === parentId);
@@ -50,57 +47,51 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       (parent.kind === 'ambition' && child.kind === 'goal') ||
       (parent.kind === 'goal' && (child.kind === 'project' || child.kind === 'task')) ||
       (parent.kind === 'project' && child.kind === 'task');
-    if (!valid) throw new Error('Connect a goal to an ambition, a project to a goal, or a task to a project or goal.');
+    if (!valid) throw new Error('Connect ambitions to goals, goals to projects or tasks, and projects to tasks.');
 
-    if (child.source_table === 'amstreem.life_items') {
-      const { data, error: updateError } = await supabase
-        .from('life_items')
-        .update({ parent_id: parent.source_id })
-        .eq('id', child.source_id)
-        .select('id')
-        .maybeSingle();
-      if (updateError || !data) throw new Error(updateError?.message ?? 'The item could not be linked.');
-    } else {
-      const { data: workspace, error: readError } = await supabase
-        .schema('public')
-        .from('personal_os_workspaces')
-        .select('data,version')
-        .maybeSingle();
-      if (readError || !workspace) throw new Error(readError?.message ?? 'Your workspace snapshot could not be read.');
-      const current = workspace as WorkspaceRow;
-      const next = JSON.parse(JSON.stringify(current.data)) as WorkspaceSnapshot;
-      const table = next.tables?.[child.source_table];
-      if (!Array.isArray(table)) throw new Error('This item source cannot be updated safely.');
-      const row = table.find((candidate) =>
-        candidate && typeof candidate === 'object' && String((candidate as SnapshotItem).id ?? '') === child.source_id
-      ) as SnapshotItem | undefined;
-      if (!row) throw new Error('This item changed in another session. Refresh and try again.');
+    const table = child.source_table === 'tasks' ? 'tasks'
+      : child.source_table === 'projects' ? 'projects'
+        : child.source_table === 'goals' ? 'goals'
+          : null;
+    if (!table) throw new Error('This source needs an Airlock adapter before it can be linked safely.');
 
-      if (child.kind === 'goal' && parent.kind === 'ambition') {
-        row.parent_id = parent.source_id;
-      } else if (child.kind === 'project' && parent.kind === 'goal') {
-        row.goal_id = parent.source_id;
-      } else if (child.kind === 'task' && parent.kind === 'project') {
-        row.project_id = parent.source_id;
-        const goalId = parent.body.goal_id;
-        if (typeof goalId === 'string' && goalId) row.goal_id = goalId;
-      } else if (child.kind === 'task' && parent.kind === 'goal') {
-        row.goal_id = parent.source_id;
-        delete row.project_id;
-      } else {
-        throw new Error('This relationship is not supported for the selected item types.');
-      }
-
-      const { data: saved, error: saveError } = await supabase
-        .schema('public')
-        .from('personal_os_workspaces')
-        .update({ data: next, version: current.version + 1, updated_at: new Date().toISOString() })
-        .eq('version', current.version)
-        .select('version')
-        .maybeSingle();
-      if (saveError || !saved) throw new Error(saveError?.message ?? 'Your workspace changed elsewhere. Refresh and retry the link.');
+    const after: Record<string, unknown> = { ...child.body };
+    if (child.kind === 'goal' && parent.kind === 'ambition') {
+      after.parent_id = parent.source_id;
+    } else if (child.kind === 'project' && parent.kind === 'goal') {
+      after.goal_id = parent.source_id;
+    } else if (child.kind === 'task' && parent.kind === 'project') {
+      after.project_id = parent.source_id;
+      const goalId = parent.body.goal_id;
+      if (typeof goalId === 'string' && goalId) after.goal_id = goalId;
+    } else if (child.kind === 'task' && parent.kind === 'goal') {
+      after.goal_id = parent.source_id;
+      delete after.project_id;
     }
-    await load();
+
+    const { error: proposalError } = await supabase
+      .schema('public')
+      .from('proposals')
+      .insert({
+        user_id: userId,
+        kind: 'link_entity',
+        payload: {
+          table,
+          entity_id: child.source_id,
+          before: child.body,
+          after,
+          relationship: { parent_entity_id: parent.id, parent_kind: parent.kind, parent_source_id: parent.source_id },
+        },
+        diff: {
+          summary: 'Attach ' + child.kind + ' “' + child.title + '” to ' + parent.kind + ' “' + parent.title + '”.',
+          before: { parent_id: child.parent_id },
+          after: { parent_id: parent.id },
+        },
+        risk: 'low',
+        status: 'pending',
+      });
+    if (proposalError) throw new Error('The link proposal could not be sent to Airlock. ' + proposalError.message);
+    return false;
   };
 
   return (
