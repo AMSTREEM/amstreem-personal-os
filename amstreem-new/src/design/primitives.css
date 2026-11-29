@@ -111,3 +111,20 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .gravity-orbit button{justify-self:start;padding:var(--space-1) var(--space-2);border:1px solid var(--accent-700);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--accent-300);font-size:var(--type-9)}
 .gravity-empty{font-size:var(--type-10);color:var(--tx-2)}
 .today-proposal-notice{padding:var(--space-2) var(--space-3);border:1px solid var(--observed);border-radius:var(--radius-1);color:var(--observed);font-size:var(--type-10)}
+
+/* Blueprint Step 9 · Stream capacity and fixed commitments */
+.river-filter-defs{position:absolute;width:0;height:0;overflow:hidden}
+.river-channel{position:relative;overflow:hidden}
+.river-fixed-commitments{position:absolute;inset:0;pointer-events:none}
+.river-fixed-commitments span{position:absolute;top:0;bottom:0;background:var(--line-2);opacity:.8;border-inline:1px solid var(--tx-2)}
+.river-day.will-overload .river-channel{filter:url(#river-turbulence);border-color:var(--danger)}
+.river-day.will-overload .river-day-head span{color:var(--danger)}
+.river-day.overloaded .river-channel{border-color:var(--danger)}
+.river-eddy{display:flex;align-items:center;gap:var(--space-1);color:var(--danger);font:8px 'JetBrains Mono';letter-spacing:.5px}
+.river-resolve{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);padding:var(--space-2);border:1px solid var(--danger);border-radius:var(--radius-1);color:var(--tx-1);font-size:var(--type-9)}
+.river-resolve button{padding:var(--space-1) var(--space-2);border:1px solid var(--danger);border-radius:var(--radius-1);background:var(--bg-2);color:var(--danger);font-size:var(--type-9)}
+.river-resolve button:disabled{opacity:.5;cursor:not-allowed}
+.river-notice{padding:var(--space-2) var(--space-3);border:1px solid var(--observed);border-radius:var(--radius-1);color:var(--observed);font-size:var(--type-10)}
+.river-stone{flex-basis:0;min-width:var(--space-8);transition:flex-grow var(--motion-base) ease,opacity var(--motion-base) ease}
+@media(prefers-reduced-motion:reduce){.river-day.will-overload .river-channel{filter:none}.river-stone{transition:none}}
+html[data-motion="reduced"] .river-day.will-overload .river-channel,html[data-motion="off"] .river-day.will-overload .river-channel{filter:none}
