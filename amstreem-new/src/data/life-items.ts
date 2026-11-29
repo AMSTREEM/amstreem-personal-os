@@ -1,0 +1,127 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+export type LifeKind = 'goal' | 'project' | 'task';
+export type LifeStatus = 'active' | 'completed' | 'archived';
+export type LifePriority = 'low' | 'normal' | 'high';
+
+type EntityViewRow = {
+  id: string;
+  user_id: string;
+  kind: LifeKind;
+  title: string;
+  body: Record<string, unknown> | null;
+  source_table: string;
+  source_id: string;
+  created_at: string;
+  archived_at: string | null;
+};
+
+type EntityEdgeRow = { src: string; dst: string; type: string };
+
+export type WorkspaceLifeItem = {
+  id: string;
+  source_id: string;
+  source_table: string;
+  body: Record<string, unknown>;
+  user_id: string;
+  kind: LifeKind;
+  title: string;
+  description: string;
+  status: LifeStatus;
+  priority: LifePriority;
+  due_date: string | null;
+  parent_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+const stringValue = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value : null;
+
+const priorityValue = (value: unknown): LifePriority =>
+  value === 'high' || value === 'low' ? value : 'normal';
+
+const dateValue = (value: unknown): string | null => {
+  const valueString = stringValue(value);
+  return valueString ? valueString.slice(0, 10) : null;
+};
+
+function parentSource(row: EntityViewRow): string | null {
+  const body = row.body ?? {};
+  if (row.source_table === 'projects') {
+    const goalId = stringValue(body.goal_id);
+    return goalId ? 'goals:' + goalId : null;
+  }
+  if (row.source_table === 'tasks') {
+    const taskId = stringValue(body.parent_task_id);
+    if (taskId) return 'tasks:' + taskId;
+    const projectId = stringValue(body.project_id);
+    if (projectId) return 'projects:' + projectId;
+    const goalId = stringValue(body.goal_id);
+    return goalId ? 'goals:' + goalId : null;
+  }
+  if (row.source_table === 'amstreem.life_items') {
+    const parentId = stringValue(body.parent_id);
+    return parentId ? 'amstreem.life_items:' + parentId : null;
+  }
+  return null;
+}
+
+/**
+ * Read the canonical workspace projection plus user-authored graph edges.
+ * entities_v is a security-invoker view, so the caller's RLS session remains
+ * in force while both legacy snapshot rows and relational rows are combined.
+ */
+export async function fetchWorkspaceLifeItems(client: SupabaseClient): Promise<WorkspaceLifeItem[]> {
+  const { data, error } = await client
+    .schema('public')
+    .from('entities_v')
+    .select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at')
+    .in('kind', ['goal', 'project', 'task']);
+
+  if (error) throw error;
+
+  const rows = (data ?? []) as EntityViewRow[];
+  const idBySource = new Map(rows.map((row) => [row.source_table + ':' + row.source_id, row.id]));
+  const { data: edgeData, error: edgeError } = await client
+    .schema('public')
+    .from('edges')
+    .select('src,dst,type')
+    .eq('type', 'serves');
+
+  if (edgeError) throw edgeError;
+
+  const edgeParentByChild = new Map<string, string>();
+  for (const edge of (edgeData ?? []) as EntityEdgeRow[]) {
+    edgeParentByChild.set(edge.dst, edge.src);
+  }
+
+  return rows.map((row) => {
+    const body = row.body ?? {};
+    const bodyStatus = stringValue(body.status);
+    const archived = Boolean(row.archived_at) || bodyStatus === 'archived';
+    const completed = body.done === true || bodyStatus === 'completed' || bodyStatus === 'done';
+    const sourceParent = parentSource(row);
+    const parentId = edgeParentByChild.get(row.id) ??
+      (sourceParent ? idBySource.get(sourceParent) ?? null : null);
+    const description = stringValue(body.detail) ?? stringValue(body.description) ?? '';
+    const dueDate = dateValue(body.due_date) ?? dateValue(body.target_date);
+
+    return {
+      id: row.id,
+      source_id: row.source_id,
+      source_table: row.source_table,
+      body,
+      user_id: row.user_id,
+      kind: row.kind,
+      title: row.title,
+      description,
+      status: archived ? 'archived' : completed ? 'completed' : 'active',
+      priority: priorityValue(body.priority),
+      due_date: dueDate,
+      parent_id: parentId,
+      created_at: row.created_at,
+      updated_at: stringValue(body.updated_at) ?? row.created_at,
+    };
+  });
+}
