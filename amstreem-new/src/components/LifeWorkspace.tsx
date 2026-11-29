@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowUpRight, Archive, CalendarDays, Check, Circle, Flag, Folder, Goal, ListTodo, LoaderCircle, Plus, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { createAirlockProposal } from '../lib/airlock';
 
 type Kind = 'goal' | 'project' | 'task';
 type Status = 'active' | 'completed' | 'archived';
