@@ -12,6 +12,7 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
   const [items, setItems] = useState<LatticeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [focusedItem, setFocusedItem] = useState<LatticeItem | null>(null);
 
   const load = useCallback(async () => {
     if (!supabase) {
@@ -24,6 +25,7 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       .schema('public')
       .from('entities_v')
       .select('id,user_id,kind,title,body,source_table,source_id,created_at,archived_at')
+      .eq('user_id', userId)
       .in('kind', ['ambition', 'goal', 'project', 'task'])
       .is('archived_at', null)
       .order('created_at', { ascending: true });
@@ -113,7 +115,8 @@ export default function LatticeWorkspace({ userId }: { userId: string }) {
       </div>
       {error && <p className="lattice-load-error" role="alert"><AlertCircle size={14} />{error}</p>}
       {loading ? <div className="life-empty">Loading your Lattice…</div> : (
-        <LatticeCanvas items={items} onLink={linkItem} />
+        <LatticeCanvas items={items} onLink={linkItem} onFocus={setFocusedItem} />
+        {focusedItem && <aside className="lattice-focus-panel"><button type="button" className="lattice-focus-close" onClick={() => setFocusedItem(null)} aria-label="Close item details">×</button><span className="kicker">{focusedItem.kind.toUpperCase()} · CONTEXT</span><h3>{focusedItem.title}</h3>{focusedItem.description && <p>{focusedItem.description}</p>}<div><span>STATUS</span><strong>{focusedItem.status}</strong></div><div><span>PRIORITY</span><strong>{focusedItem.priority}</strong></div>{focusedItem.due_date && <div><span>DUE</span><strong>{focusedItem.due_date}</strong></div>}</aside>}
       )}
     </section>
   );
