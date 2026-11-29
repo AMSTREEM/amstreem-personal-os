@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { CheckCircle2, Layers3, Target, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import {
   addEdge,
   Background,
@@ -33,7 +34,7 @@ function SemanticNode({ data }: NodeProps<Node<NodeData>>) {
   return (
     <div className={'lattice-node lattice-' + item.kind + ' lattice-level-' + level + (item.status === 'completed' ? ' complete' : '') + (data.isOrphan ? ' lattice-orphan' : '')}>
       <Handle type="target" position={Position.Top} />
-      <span className="lattice-kind">{level === 0 ? 'AMBITION' : level === 1 ? 'GOAL' : level === 2 ? item.kind.toUpperCase() : 'TASK'}</span>
+      <span className="lattice-kind-badge">{item.kind === 'goal' ? <Target size={12}/> : item.kind === 'project' ? <Layers3 size={12}/> : <CheckCircle2 size={12}/>}<span className="lattice-kind">{level === 0 ? 'AMBITION' : level === 1 ? 'GOAL' : level === 2 ? item.kind.toUpperCase() : 'TASK'}</span></span>
       <strong>{item.title}</strong>
       {level >= 2 && item.description && <small>{item.description}</small>}
       {level === 3 && <small>{item.status} · {item.due_date || 'No date'}</small>}
@@ -61,7 +62,11 @@ function LatticeCanvasInner({
   const initial = useMemo(() => buildLatticeGraph(items), [items]);
   const [nodes, setNodes, onNodesChange] = useNodesState(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
-  const { fitView } = useReactFlow();
+  const { fitView, zoomIn, zoomOut } = useReactFlow();
+  const [nodeFilter, setNodeFilter] = useState<'all' | 'goal' | 'project' | 'task'>('all');
+  const visibleNodes = useMemo(() => nodeFilter === 'all' ? nodes : nodes.filter(node => node.data.item.kind === nodeFilter), [nodes, nodeFilter]);
+  const visibleIds = useMemo(() => new Set(visibleNodes.map(node => node.id)), [visibleNodes]);
+  const visibleEdges = useMemo(() => edges.filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target)), [edges, visibleIds]);
 
   useEffect(() => {
     setNodes(initial.nodes);
@@ -113,8 +118,8 @@ function LatticeCanvasInner({
       </div>
       <div className="lattice-canvas">
         <ReactFlow
-          nodes={nodes}
-          edges={edges}
+          nodes={visibleNodes}
+          edges={visibleEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           onNodesChange={onNodesChange}
@@ -130,6 +135,15 @@ function LatticeCanvasInner({
         >
           <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="var(--line-2)" />
           <Controls />
+          <Panel position="top-left">
+            <div className="lattice-toolbar" aria-label="Lattice canvas controls">
+              <div className="lattice-filter-group">{(['all','goal','project','task'] as const).map(kind=><button type="button" key={kind} aria-pressed={nodeFilter===kind} className={nodeFilter===kind?'active':''} onClick={()=>setNodeFilter(kind)}>{kind==='all'?'All':kind==='goal'?'Goals':kind==='project'?'Projects':'Tasks'}</button>)}</div>
+              <span className="lattice-toolbar-divider"/>
+              <button type="button" onClick={()=>void zoomOut({duration:160})} aria-label="Zoom out"><ZoomOut size={14}/></button>
+              <button type="button" onClick={()=>void zoomIn({duration:160})} aria-label="Zoom in"><ZoomIn size={14}/></button>
+              <button type="button" onClick={flyToAll} aria-label="Fit view"><Maximize2 size={14}/></button>
+            </div>
+          </Panel>
           <MiniMap pannable zoomable nodeColor={() => 'var(--accent-700)'} />
           <Panel position="top-right">
             <div className="life-ring-label">

@@ -1075,27 +1075,3 @@ button,input,textarea,select{font-family:inherit}
 @media(max-width:900px){.rail{width:220px}.main-stage{margin-left:220px}.today-brief{grid-template-columns:repeat(6,minmax(0,1fr))}.today-rhythm,.today-focus{grid-column:1/-1}.gravity-well{grid-template-columns:1fr}.today-signal-cards{grid-template-columns:1fr}}
 @media(max-width:767px){.rail{width:min(88vw,340px)}.main-stage{margin-left:0}.canvas{padding:28px 14px 100px}.topline{height:56px;padding-inline:14px}.topline-right{gap:8px}.environment-status{display:none}.command-trigger span{display:none}.today-brief{padding:12px;gap:10px;border-radius:13px}.today-brief-head{align-items:flex-start;flex-direction:column}.today-head-actions{width:100%}.today-capture-trigger{flex:1;justify-content:space-between}.today-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.today-energy-control{align-items:flex-start}.today-focus,.today-rhythm{grid-column:1/-1}.today-task{grid-template-columns:24px minmax(0,1fr) auto}.today-inspect-button{grid-column:2/4;justify-self:start}.today-signal-cards{grid-template-columns:1fr}.today-time-ribbon-track{overflow-x:auto}.today-executive-meta{flex-wrap:wrap}.today-brief-foot{gap:8px;align-items:flex-start;flex-direction:column}.mobile-dock{position:fixed;display:flex;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;align-items:center;gap:3px;padding:6px;border:1px solid color-mix(in srgb,var(--tx-0) 12%,var(--line-2));border-radius:999px;background:color-mix(in srgb,var(--bg-2) 82%,transparent);backdrop-filter:blur(22px);box-shadow:0 14px 44px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--tx-0) 10%,transparent)}.mobile-dock button{position:relative;display:grid;place-items:center;gap:2px;min-width:54px;min-height:48px;padding:5px 7px;border:0;border-radius:999px;background:transparent;color:var(--tx-2);font-size:8px}.mobile-dock button.active{background:color-mix(in srgb,var(--accent-500) 17%,var(--bg-2));color:var(--accent-300);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-500) 28%,transparent)}.mobile-dock button svg{width:17px;height:17px}.rail-group{margin-bottom:12px}.rail-shortcut{display:none}.today-rhythm-grid{grid-template-columns:1fr}.today-rhythm-column{min-width:0}}
 @media(prefers-reduced-motion:reduce){.workspace-sync-dot{animation:none}.spatial-inspector,.main-stage,.rail-link,.start-card,.lattice-node{transition:none}}
-
-
-/* Spatial command centre refinements */
-.today-focus{order:1}
-.today-rhythm{order:2}
-.today-signal-strip{order:3}
-.today-planning-signals{order:4}
-.today-time-ribbon-track{position:relative;min-height:48px;align-items:stretch}
-.today-time-needle{position:absolute;z-index:3;top:-4px;bottom:-3px;width:1px;background:var(--danger);pointer-events:none;box-shadow:0 0 8px color-mix(in srgb,var(--danger) 45%,transparent)}
-.today-time-needle:after{content:'';position:absolute;top:0;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
-.today-time-needle span{position:absolute;top:8px;left:4px;color:var(--danger);font:7px var(--mono);letter-spacing:.8px}
-.today-time-ribbon-block{position:relative;z-index:1}
-.today-capture-form{display:flex;align-items:center;min-width:min(340px,42vw);height:40px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);overflow:hidden;box-shadow:var(--surface-inset)}
-.today-capture-form:focus-within{border-color:var(--accent-500);box-shadow:0 0 0 3px var(--gold-glow)}
-.today-capture-form input{min-width:0;flex:1;height:100%;padding:0 11px;border:0;outline:0;background:transparent;color:var(--tx-0);font-size:10px}
-.today-capture-form input::placeholder{color:var(--tx-2)}
-.today-capture-form button{display:grid;place-items:center;width:34px;height:32px;margin:3px;border:1px solid color-mix(in srgb,var(--accent-500) 30%,var(--line-1));border-radius:6px;background:color-mix(in srgb,var(--accent-500) 12%,var(--bg-2));color:var(--accent-300);font:11px var(--mono)}
-.today-habit-count{display:flex;align-items:center;gap:10px}
-.today-habit-ring{position:relative;width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center}
-.today-habit-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.today-habit-ring circle{fill:none;stroke:var(--line-2);stroke-width:3.5}
-.today-habit-ring circle.today-habit-ring-progress{stroke:var(--recommended);stroke-linecap:round;transition:stroke-dashoffset .35s}
-.today-habit-ring strong{font:8px var(--mono);color:var(--tx-0)}
-@media(max-width:767px){.today-capture-form{min-width:0;width:100%}.today-head-actions{display:flex}.today-time-needle span{display:none}}
