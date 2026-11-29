@@ -257,10 +257,17 @@ function Workspace({ user }: { user: User }) {
     window.setTimeout(() => setNotice(''), 3200);
   };
 
+  const applyQuickTheme = (themeId: string) => {
+    document.documentElement.setAttribute('data-theme', themeId);
+    window.dispatchEvent(new CustomEvent('amstreem:theme-change', { detail: themeId }));
+    try { localStorage.setItem('amstreem.appearance.v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('amstreem.appearance.v1') || '{}'), theme: themeId })); } catch { /* device preference remains in memory */ }
+    if (supabase) void supabase.schema('public').from('user_settings').upsert({ user_id: user.id, theme: themeId, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(({ error }) => { if (error) setNotice('Theme applied. Account sync will retry from Appearance settings.'); });
+  };
+
   const runOmni = () => {
     const query = commandQuery.trim();
     if (!query) return;
-    const themeMatch = query.match(/^(?:theme|switch theme|use theme)\\s*:?\\s*(.+)$/i);
+    const themeMatch = query.match(/^(?:theme|switch theme|use theme)\s*:?\s*(.+)$/i);
     if (themeMatch) { const theme = quickThemes.find(item => item.label.toLowerCase() === themeMatch[1].trim().toLowerCase() || item.id === themeMatch[1].trim().toLowerCase()); if (theme) { document.documentElement.setAttribute('data-theme',theme.id); window.dispatchEvent(new CustomEvent('amstreem:theme-change',{detail:theme.id})); localStorage.setItem('amstreem.appearance.v1',JSON.stringify({...JSON.parse(localStorage.getItem('amstreem.appearance.v1')||'{}'),theme:theme.id})); setNotice(theme.label+' theme applied instantly.'); setCommandOpen(false); return; } }
     if (commandMode === 'Ask') { setIntelligencePrompt(query); setSection('Intelligence'); setCommandOpen(false); return; }
     if (commandMode === 'Do') {
@@ -361,7 +368,7 @@ function Workspace({ user }: { user: User }) {
             <span>AMSTREEM</span><span className="crumb-slash">/</span><span className="crumb-current">{section}</span>
           </div>
           <div className="topline-right">
-            <div className="environment-status"><i /> EARLY EXPERIENCE</div>
+            <div className="environment-status"><i /> LIVE SYNC</div>
             <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandScope(section); setContextOpen(true); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
             <button className="context-toggle" onClick={()=>setContextOpen(v=>!v)} aria-expanded={contextOpen} aria-label="Toggle context panel"><Layers3 size={15}/></button>
             <div className="top-avatar">A</div>
@@ -521,7 +528,7 @@ function Workspace({ user }: { user: User }) {
           <div className="command-search"><Search size={17}/><input autoFocus value={commandQuery} onChange={event=>{const value=event.target.value;setCommandQuery(value);if(/^(ask|why|help|think)\b/i.test(value))setCommandMode('Ask');else if(/^(new|create|move|delete|remove|complete|reschedule)\b/i.test(value))setCommandMode('Do');}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();runOmni();}}} placeholder={commandMode==='Go'?'Go to a module or saved item…':commandMode==='Do'?'Try “new task” or “new habit”…':'Ask Amstreem anything…'} /><kbd>ESC</kbd></div>
           <div className="omni-preview"><span className="kicker">LIVE PREVIEW</span><p>{commandMode==='Go'?'Jump to the closest matching part of your space.':commandMode==='Ask'?'Open an Intelligence thread with this question and your current workspace context.':/^(delete|remove|move|reschedule|complete|archive)\b/i.test(commandQuery)?'This changes existing data. It must become a proposal for review; nothing is changed from Omni.':'Prepare a workspace action. Nothing is saved until you choose a destination.'}</p></div>
           <div className="command-section-label">{commandMode==='Go'?'GO TO':commandMode==='Do'?'SUGGESTED ACTIONS':'ASK INTELLIGENCE'}</div>
-          <div className="command-results">{commandMode==='Go' && <div className="command-theme-switcher"><span>QUICK THEMES</span>{quickThemes.filter(theme=>!commandQuery.trim()||theme.label.toLowerCase().includes(commandQuery.trim().toLowerCase())||('theme '+theme.label).toLowerCase().includes(commandQuery.trim().toLowerCase())).map(theme=><button key={theme.id} className="command-theme-chip" onClick={()=>{document.documentElement.setAttribute('data-theme',theme.id);window.dispatchEvent(new CustomEvent('amstreem:theme-change',{detail:theme.id}));localStorage.setItem('amstreem.appearance.v1',JSON.stringify({...JSON.parse(localStorage.getItem('amstreem.appearance.v1')||'{}'),theme:theme.id}));setNotice(theme.label+' theme applied.');setCommandOpen(false);}}><i className={'theme-dot theme-dot-'+theme.id}/>{theme.label}</button>)}</div>}{commandMode==='Go'?navigation.filter(item=>(!commandScope||item.label===commandScope)&&item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>):<button onClick={runOmni} disabled={!commandQuery.trim()}><Sparkles size={16}/><span>{commandMode==='Ask'?'Start an Intelligence thread': 'Continue with this action'}</span><ArrowUpRight size={13}/></button>}</div>
+          <div className="command-results">{commandMode==='Go' && <div className="command-theme-switcher"><span>QUICK THEMES</span>{quickThemes.filter(theme=>!commandQuery.trim()||theme.label.toLowerCase().includes(commandQuery.trim().toLowerCase())||('theme '+theme.label).toLowerCase().includes(commandQuery.trim().toLowerCase())).map(theme=><button key={theme.id} className="command-theme-chip" onClick={()=>{applyQuickTheme(theme.id);setNotice(theme.label+' theme applied instantly.');setCommandOpen(false);}}><i className={'theme-dot theme-dot-'+theme.id}/>{theme.label}</button>)}</div>}{commandMode==='Go'?navigation.filter(item=>(!commandScope||item.label===commandScope)&&item.label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map(({label,icon:Icon})=><button key={label} onClick={()=>{changeSection(label);setCommandOpen(false);}}><Icon size={16}/><span>{label}</span><ArrowUpRight size={13}/></button>):<button onClick={runOmni} disabled={!commandQuery.trim()}><Sparkles size={16}/><span>{commandMode==='Ask'?'Start an Intelligence thread': 'Continue with this action'}</span><ArrowUpRight size={13}/></button>}</div>
           <div className="command-foot"><span>Go · Do · Ask</span><span><kbd>ENTER</kbd> to continue</span></div>
         </section>
       </div>}
