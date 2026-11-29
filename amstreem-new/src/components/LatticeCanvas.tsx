@@ -3,7 +3,7 @@ import {
   addEdge, Background, BackgroundVariant, Controls, Handle, MiniMap, Panel, Position,
   ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow, useViewport,
 } from '@xyflow/react';
-import type { Connection, Node, NodeProps } from '@xyflow/react';
+import type { Connection, MouseEvent, Node, NodeProps } from '@xyflow/react';
 import { levelForZoom } from '../kernel/graph.store';
 import { buildLatticeGraph, type LatticeItem, type LatticeNodeData } from '../modules/lattice/graph';
 
@@ -81,7 +81,7 @@ function LatticeFlow({ items, onLink, onFocus }: Props) {
     }
   };
 
-  const focusNode = (_event: React.MouseEvent, node: Node<NodeData>) => {
+  const focusNode = (_event: MouseEvent, node: Node<NodeData>) => {
     flow.setCenter(node.position.x + 100, node.position.y + 50, { zoom: 1.8, duration: 700 });
     onFocus?.(node.data.item);
   };
