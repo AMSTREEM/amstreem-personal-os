@@ -148,3 +148,5 @@ html[data-motion="reduced"] .river-day.will-overload .river-channel,html[data-mo
 
 .life-notice{padding:var(--space-2) var(--space-3);border:1px solid var(--observed);border-radius:var(--radius-1);color:var(--observed);font-size:var(--type-10)}
 .life-refresh{display:grid;place-items:center;min-width:var(--control-min-width);padding:var(--space-2);border:1px solid var(--line-2);border-radius:var(--radius-1);background:var(--bg-1);color:var(--tx-1)}
+
+.action-pending-schema{color:var(--observed)!important;font-size:var(--type-9)!important}
