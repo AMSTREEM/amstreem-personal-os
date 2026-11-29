@@ -97,6 +97,19 @@ function Workspace({ user }: { user: User }) {
   };
   useEffect(() => {
     let active = true;
+    const loadSettings = async () => {
+      if (!supabase) return;
+      const { data } = await supabase.schema('public').from('user_settings').select('optional_modules').eq('user_id', user.id).maybeSingle();
+      if (!active || !data || !Array.isArray(data.optional_modules)) return;
+      setEnabledModules(data.optional_modules);
+      localStorage.setItem('amstreem.modules.v1', JSON.stringify(data.optional_modules));
+    };
+    const onModulesUpdated = (event: Event) => {
+      const next = (event as CustomEvent<string[]>).detail;
+      if (Array.isArray(next)) setEnabledModules(next);
+    };
+    window.addEventListener('amstreem:modules-updated', onModulesUpdated);
+    void loadSettings();
     const load = async () => {
       const client = supabase;
       if (!client) return;
@@ -106,7 +119,7 @@ function Workspace({ user }: { user: User }) {
       setNotes((data as MemoryRow[]).map(row => ({ id: row.id, text: row.content, createdAt: new Date(row.created_at).getTime(), reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).getTime() : null, memoryType: row.memory_type, source: row.source })));
     };
     void load();
-    return () => { active = false; };
+    return () => { active = false; window.removeEventListener('amstreem:modules-updated', onModulesUpdated); };
   }, [user.id]);
 
   useEffect(() => {
