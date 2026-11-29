@@ -128,3 +128,9 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .river-stone{flex-basis:0;min-width:var(--space-8);transition:flex-grow var(--motion-base) ease,opacity var(--motion-base) ease}
 @media(prefers-reduced-motion:reduce){.river-day.will-overload .river-channel{filter:none}.river-stone{transition:none}}
 html[data-motion="reduced"] .river-day.will-overload .river-channel,html[data-motion="off"] .river-day.will-overload .river-channel{filter:none}
+
+.river-day .river-stones{display:flex;flex-wrap:wrap;align-items:stretch}
+.river-day .river-stone{min-width:var(--space-8)}
+.river-fixed-commitments{z-index:1}
+.river-channel>i{position:relative;z-index:0}
+.river-eddy{z-index:2}
