@@ -2,28 +2,10 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Clock3, ShieldCheck, Undo2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { HoldButton } from '../design/primitives';
-import { applyAirlockProposal, createAirlockProposal, rejectAirlockProposal, undoAirlockEntry } from '../lib/airlock';
+import { applyAirlockProposal, createAirlockProposal, isAirlockLedgerEntry, isAirlockProposal, rejectAirlockProposal, undoAirlockEntry, type AirlockLedgerEntry, type AirlockProposal } from '../lib/airlock';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
 type Task = LatticeItem;
-type Proposal = {
-  id: string;
-  kind: string;
-  payload: Record<string, unknown>;
-  diff: Record<string, unknown>;
-  risk: 'low' | 'medium' | 'high';
-  status: 'pending' | 'approved' | 'rejected';
-  created_at: string;
-  decided_at: string | null;
-};
-type LedgerEntry = {
-  id: string;
-  proposal_id: string | null;
-  result: Record<string, unknown>;
-  undo_payload: Record<string, unknown>;
-  actor: string;
-  created_at: string;
-};
 type PermissionCategory = 'task_updates' | 'schedule_changes' | 'habit_updates' | 'intelligence_decisions';
 type PermissionMode = 'ask' | 'allow';
 const permissionCategories: { id: PermissionCategory; label: string; description: string }[] = [
@@ -67,8 +49,8 @@ export default function ActionCenter({ userId }: { userId: string }) {
     if (firstError) setMessage('Airlock data could not be loaded. ' + firstError.message);
     else {
       setTasks(mapEntitiesToLatticeItems((entityResult.data || []) as EntityViewRow[]).filter((item) => item.kind === 'task'));
-      setProposals((proposalResult.data || []) as Proposal[]);
-      setLedger((ledgerResult.data || []) as LedgerEntry[]);
+      setProposals((proposalResult.data || []).filter(isAirlockProposal));
+      setLedger((ledgerResult.data || []).filter(isAirlockLedgerEntry));
       const next = { task_updates: 'ask', schedule_changes: 'ask', habit_updates: 'ask', intelligence_decisions: 'ask' } as Record<PermissionCategory, PermissionMode>;
       if (!permissionResult.error) for (const row of permissionResult.data || []) {
         if (row.category in next && (row.mode === 'ask' || row.mode === 'allow')) next[row.category as PermissionCategory] = row.mode;
