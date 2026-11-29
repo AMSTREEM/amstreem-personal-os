@@ -104,6 +104,7 @@ function Workspace({ user }: { user: User }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setCommandOpen(open => !open);
+        setContextOpen(true);
         setCommandQuery('');
       }
       if (event.key === 'Escape') setCommandOpen(false);
@@ -261,7 +262,7 @@ function Workspace({ user }: { user: User }) {
           </div>
           <div className="topline-right">
             <div className="environment-status"><i /> EARLY EXPERIENCE</div>
-            <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandScope(section); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
+            <button className="command-trigger" onClick={() => { setCommandQuery(''); setCommandScope(section); setContextOpen(true); setCommandOpen(true); }} aria-label="Open command menu"><Search size={14}/><span>Search or jump to…</span><kbd>⌘ K</kbd></button>
             <button className="context-toggle" onClick={()=>setContextOpen(v=>!v)} aria-expanded={contextOpen} aria-label="Toggle context panel"><Layers3 size={15}/></button>
             <div className="top-avatar">A</div>
           </div>
@@ -369,6 +370,7 @@ function Workspace({ user }: { user: User }) {
       <aside className={contextOpen?"context-panel context-panel-open":"context-panel"} aria-hidden={!contextOpen}>
         <div className="context-panel-head"><div><span className="kicker">CONTEXT LENS</span><h2>Your current space</h2></div><button onClick={()=>setContextOpen(false)} aria-label="Close context panel"><X size={17}/></button></div>
         <p className="context-panel-copy">A quick view of the context you have chosen to keep.</p>
+         {commandOpen&&<div className="context-panel-preview" aria-live="polite"><span>OMNI · LIVE PREVIEW</span><p>{commandMode==='Go'?'Navigate to the closest matching part of your space.':commandMode==='Ask'?'Start an Intelligence thread with the current workspace context.':/^(delete|remove|move|reschedule|complete|archive)\\b/i.test(commandQuery)?'This is a destructive action. It must be reviewed in Actions; nothing changes before approval.':'Prepare a workspace action. Nothing is saved until you confirm a destination.'}</p></div>}
         <div className="context-panel-stat"><strong>{notes.length}</strong><span>SAVED MEMORIES</span></div>
         {notes.slice(0,5).map(note=><article className="context-panel-memory" key={note.id}><span>{note.memoryType.toUpperCase()}</span><p>{note.text}</p></article>)}
         {!notes.length&&<p className="context-panel-copy">Your context panel will fill as you save thoughts and details in My world.</p>}
