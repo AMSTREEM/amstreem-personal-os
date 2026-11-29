@@ -440,9 +440,10 @@ export default function App() {
   }, []);
   useEffect(() => {
     let active = true;
-    if (!session || !supabase) { setOnboardingRequired(null); return; }
+    const client=supabase;
+    if (!session || !client) { setOnboardingRequired(null); return; }
     const checkOnboarding = async () => {
-      const db=supabase.schema('public');
+      const db=client.schema('public');
       const {data:goals,error}=await db.from('entities').select('id,body')
         .eq('user_id',session.user.id).eq('kind','goal');
       if(!active)return;
