@@ -51,11 +51,11 @@ test('six primary destinations and personal life areas shape the Atlas workspace
   const shell = read('client/src/components/AppShell.tsx');
   const settings = read('client/src/pages/SettingsPage.tsx');
   const server = read('server.js');
-  for (const destination of ['Home', 'Actions', 'Goals', 'Focus', 'Growth', 'Calendar']) {
+  for (const destination of ['Today', 'Focus & Flow', 'Horizon', 'Sanctuary']) {
     assert.ok(shell.includes("label: '" + destination + "'"), 'Missing destination ' + destination);
   }
   assert.match(shell, /const rooms = \[/);
-  assert.match(shell, /\^\[1-6\]\$/);
+  assert.match(shell, /\^\[1-5\]\$/);
   assert.match(shell, /atlas-mobile-dock/);
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
