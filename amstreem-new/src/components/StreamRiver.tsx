@@ -1,6 +1,7 @@
 import {useMemo,useState} from 'react';
 import {Droplets,GripVertical,Wind} from 'lucide-react';
-type Task={id:string;source_table:string;title:string;description:string;status:'active'|'completed'|'archived';priority:'low'|'normal'|'high';due_date:string|null;parent_id:string|null};
+import type { WorkspaceLifeItem } from '../data/life-items';
+type Task=WorkspaceLifeItem;
 type Day={date:Date;key:string};
 export default function StreamRiver({tasks,days,onMove}:{tasks:Task[];days:Day[];onMove:(task:Task,date:string)=>void}){
  const [capacity,setCapacity]=useState(6),[effort,setEffort]=useState<Record<string,number>>({});
