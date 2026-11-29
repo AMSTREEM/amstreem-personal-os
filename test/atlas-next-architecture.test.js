@@ -47,7 +47,7 @@ test('project, task, calendar, focus and review records can be linked', () => {
   assert.match(server, /study_minutes:studyMinutes/);
 });
 
-test('six primary destinations and personal life areas shape the Atlas workspace', () => {
+test('four primary destinations plus Qur’an and personal life areas shape the Atlas workspace', () => {
   const shell = read('client/src/components/AppShell.tsx');
   const settings = read('client/src/pages/SettingsPage.tsx');
   const server = read('server.js');
