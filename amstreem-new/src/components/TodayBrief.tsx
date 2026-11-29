@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Circle, Flag, Goal, ListTodo, RefreshCw, Clock3, Sprout } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { priorityScore } from '../modules/today/priority';
+import { rankTodayItems } from '../modules/today/priority';
 import GravityWell from './GravityWell';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
@@ -62,7 +62,7 @@ export default function TodayBrief({ onOpenPlans, userId }: { onOpenPlans: () =>
   const dueToday = activeTasks.filter(item => item.due_date === today);
   const comingUp = activeTasks.filter(item => item.due_date && item.due_date > today && item.due_date <= weekEnd).sort((a,b) => a.due_date!.localeCompare(b.due_date!));
   const undated = activeTasks.filter(item => !item.due_date);
-  const focusTasks = [...overdue, ...dueToday, ...comingUp, ...undated].sort((a,b)=>priorityScore({dueDate:b.due_date,priority:b.priority,goalWeight:b.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(b.created_at).getTime())/86400000))})-priorityScore({dueDate:a.due_date,priority:a.priority,goalWeight:a.parent_id?1:.45,neglectDays:Math.max(0,Math.floor((Date.now()-new Date(a.created_at).getTime())/86400000))})).slice(0,5);
+  const focusTasks = rankTodayItems([...overdue, ...dueToday, ...comingUp, ...undated]).slice(0, 5);
   const goals = items.filter(item => item.kind === 'goal' && item.status === 'active');
   const projects = items.filter(item => item.kind === 'project' && item.status === 'active');
   const completedTasks = items.filter(item => item.kind === 'task' && item.status === 'completed').length;
