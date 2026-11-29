@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { DragEvent } from 'react';
 import { Droplets, GripVertical, Wind } from 'lucide-react';
 import type { LatticeItem } from '../modules/lattice/graph';
+import { findNextAvailableDate, isOverCapacity } from '../modules/planning/capacity';
 
 type Task = LatticeItem;
 type Day = { date: Date; key: string };
@@ -37,14 +38,14 @@ export default function StreamRiver({
     .filter((block) => block.date === key)
     .reduce((sum, block) => sum + Math.max(0, minutes(block.end_time) - minutes(block.start_time)), 0);
   const taskMinutes = (key: string) => dateTasks(key).reduce((sum, task) => sum + estimates[task.id], 0);
+  const taskMinutesByDay = Object.fromEntries(days.map((day) => [day.key, taskMinutes(day.key)]));
+  const fixedMinutesByDay = Object.fromEntries(days.map((day) => [day.key, fixedMinutes(day.key)]));
   const overloaded = (key: string, incoming?: Task) => {
     const incomingMinutes = incoming && incoming.due_date !== key ? estimates[incoming.id] ?? 60 : 0;
-    return taskMinutes(key) + fixedMinutes(key) + incomingMinutes > capacity * 60;
+    return isOverCapacity(taskMinutes(key), fixedMinutes(key), incomingMinutes, capacity);
   };
-  const nextAvailableDate = (task: Task, currentDay: string) => days.find((day) =>
-    day.key !== currentDay &&
-    taskMinutes(day.key) + fixedMinutes(day.key) + (estimates[task.id] ?? 60) <= capacity * 60
-  )?.key ?? null;
+  const nextAvailableDate = (task: Task, currentDay: string) =>
+    findNextAvailableDate(days, currentDay, taskMinutesByDay, fixedMinutesByDay, estimates[task.id] ?? 60, capacity);
 
   const drop = (event: DragEvent, day: string) => {
     event.preventDefault();
@@ -134,7 +135,7 @@ export default function StreamRiver({
                 <span>{(total / 60).toFixed(1)} task h · {(fixed / 60).toFixed(1)} fixed h / {capacity}h</span>
               </div>
               <div className="river-channel">
-                <i style={{ width: Math.max(0, Math.min(100, remaining / (capacity * 60) * 100)) + '%' }} />
+                <i style={{ width: Math.max(0, Math.min(100, remaining / (12 * 60) * 100)) + '%' }} />
                 <div className="river-fixed-commitments">
                   {commitmentBlocks.map((block) => (
                     <span key={block.id} title={block.title} style={{ left: minutes(block.start_time) / 1440 * 100 + '%', width: Math.max(1, (minutes(block.end_time) - minutes(block.start_time)) / 1440 * 100) + '%' }} />
