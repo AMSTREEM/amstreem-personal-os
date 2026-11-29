@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Plus, RefreshCw, Trash2, X, Repeat2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { createAirlockProposal } from '../lib/airlock';
 
 type Category = 'focus' | 'study' | 'class' | 'personal' | 'break' | 'rest' | 'other';
 type TimeBlock = {
