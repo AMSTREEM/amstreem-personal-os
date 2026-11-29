@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { getRelatedLensIds } from '../modules/context-lens/relations';
 
 type LensLine = {
   id: string;
@@ -121,13 +122,15 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const parentId = source.dataset.lensParent;
-    const related = Array.from(document.querySelectorAll<HTMLElement>('[data-lens-target]'))
-      .filter((element) => element !== source && (
-        element.dataset.lensTarget === parentId ||
-        element.dataset.lensParent === selected ||
-        (Boolean(parentId) && element.dataset.lensParent === parentId)
-      ));
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-lens-target]'));
+    const relatedIds = new Set(getRelatedLensIds(
+      elements.map((element) => ({
+        id: element.dataset.lensTarget ?? '',
+        parentId: element.dataset.lensParent || null,
+      })),
+      selected,
+    ));
+    const related = elements.filter((element) => relatedIds.has(element.dataset.lensTarget ?? ''));
 
     source.setAttribute('data-lens-focus', 'true');
     related.forEach((element) => element.setAttribute('data-lens-related', 'true'));
