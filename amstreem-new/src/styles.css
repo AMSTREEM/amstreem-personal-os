@@ -1150,3 +1150,9 @@ button,input,textarea,select{font-family:inherit}
 .lattice-toolbar{backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg-2) 88%,transparent);border:1px solid var(--line-2);box-shadow:0 8px 24px color-mix(in srgb,var(--bg-0) 25%,transparent)}
 .gravity-orbit{backdrop-filter:blur(14px);border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg-2) 88%,transparent);box-shadow:0 8px 22px color-mix(in srgb,var(--bg-0) 20%,transparent)}
 @media(max-width:767px){.lattice-topline{display:grid}.lattice-canvas{height:min(68vh,520px);min-height:340px}.lattice-shell{padding:10px}.lattice-legend{gap:5px}.lattice-legend span{font-size:7px}.lattice-toolbar{max-width:calc(100vw - 48px);overflow-x:auto}.lattice-node{min-width:120px;max-width:170px}.app-shell{overflow-x:clip}}
+
+.lattice-node.lattice-dimmed{opacity:.22;filter:saturate(.45);transform:scale(.97)}
+.lattice-node.lattice-spotlight{opacity:1;filter:brightness(1.08);border-color:var(--accent-500);box-shadow:0 0 0 1px var(--accent-700),0 0 26px var(--gold-glow),0 14px 32px color-mix(in srgb,var(--bg-0) 30%,transparent)}
+.lattice-canvas .react-flow__edge.animated path{stroke-dasharray:7 5;animation:constellation-flow 3.8s linear infinite}
+@keyframes constellation-flow{to{stroke-dashoffset:-48}}
+@media(prefers-reduced-motion:reduce){.lattice-canvas .react-flow__edge.animated path{animation:none}}
