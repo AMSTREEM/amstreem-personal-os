@@ -26,6 +26,7 @@ declare
   v_routine amstreem.routine_templates%rowtype;
   v_habit amstreem.habits%rowtype;
   v_entry amstreem.habit_entries%rowtype;
+  v_parent_kind text;
 begin
   if auth.uid() is null or auth.uid() is distinct from p_user_id then
     raise exception 'Not authorized';
@@ -46,7 +47,13 @@ begin
     end if;
     if v_replacement->>'id' is distinct from p_entity_id::text then raise exception 'Entity ID mismatch'; end if;
     v_life := jsonb_populate_record(null::amstreem.life_items, v_replacement);
-    if v_life.parent_id is not null and not exists (select 1 from amstreem.life_items p where p.id=v_life.parent_id and p.user_id=p_user_id) then raise exception 'Parent item is not owned by this account'; end if;
+    if v_life.parent_id is not null then
+      select p.kind into v_parent_kind from amstreem.life_items p where p.id=v_life.parent_id and p.user_id=p_user_id;
+      if not found then raise exception 'Parent item is not owned by this account'; end if;
+      if v_life.parent_id=p_entity_id or (v_life.kind='project' and v_parent_kind<>'goal') or (v_life.kind='task' and v_parent_kind not in ('goal','project')) or v_life.kind='goal' then
+        raise exception 'Invalid life-item parent relationship';
+      end if;
+    end if;
     if v_current = 'null'::jsonb then
       insert into amstreem.life_items as t (id,user_id,parent_id,kind,title,description,status,priority,due_date,completed_at,created_at,updated_at)
       values (p_entity_id,p_user_id,v_life.parent_id,v_life.kind,v_life.title,coalesce(v_life.description,''),coalesce(v_life.status,'active'),coalesce(v_life.priority,'normal'),v_life.due_date,v_life.completed_at,coalesce(v_life.created_at,now()),coalesce(v_life.updated_at,now()))
@@ -190,6 +197,10 @@ declare
   v_undo jsonb;
   v_index bigint;
   v_found boolean;
+  v_parent_kind text;
+  v_parent_source_id text;
+  v_parent_table text;
+  v_parent_exists boolean;
   v_ledger public.ledger%rowtype;
 begin
   if v_user is null then raise exception 'Not authenticated'; end if;
@@ -211,6 +222,16 @@ begin
     if not found then raise exception 'Workspace not found'; end if;
     v_rows := coalesce(v_workspace.data->'tables'->v_table,'[]'::jsonb);
     if jsonb_typeof(v_rows) <> 'array' then raise exception 'Workspace table is not an array'; end if;
+    if v_proposal.kind='link_entity' then
+      v_parent_kind := v_proposal.payload->'relationship'->>'parent_kind';
+      v_parent_source_id := v_proposal.payload->'relationship'->>'parent_source_id';
+      v_parent_table := case when v_parent_kind='ambition' then 'learning_paths' when v_parent_kind='goal' then 'goals' when v_parent_kind='project' then 'projects' else null end;
+      if (v_table='projects' and v_parent_kind<>'goal') or (v_table='tasks' and v_parent_kind not in ('goal','project')) or (v_table='goals' and v_parent_kind<>'ambition') or v_parent_table is null or v_parent_source_id is null then
+        raise exception 'Invalid Lattice relationship type';
+      end if;
+      select exists(select 1 from jsonb_array_elements(coalesce(v_workspace.data->'tables'->v_parent_table,'[]'::jsonb)) p(value) where p.value->>'id'=v_parent_source_id) into v_parent_exists;
+      if not v_parent_exists then raise exception 'Parent entity no longer exists in this workspace'; end if;
+    end if;
 
     select value, ordinality into v_current, v_index
     from jsonb_array_elements(v_rows) with ordinality
