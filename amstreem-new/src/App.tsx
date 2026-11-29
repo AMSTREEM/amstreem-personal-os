@@ -441,15 +441,31 @@ export default function App() {
   useEffect(() => {
     let active = true;
     if (!session || !supabase) { setOnboardingRequired(null); return; }
-    void supabase.schema('public').from('entities').select('id')
-      .eq('user_id', session.user.id).eq('kind', 'goal').limit(1)
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          console.error('Could not check onboarding status:', error.message);
-          setOnboardingRequired(false);
-        } else setOnboardingRequired(!(data && data.length > 0));
-      });
+    const checkOnboarding = async () => {
+      const db=supabase.schema('public');
+      const {data:goals,error}=await db.from('entities').select('id,body')
+        .eq('user_id',session.user.id).eq('kind','goal');
+      if(!active)return;
+      if(error){
+        console.error('Could not check onboarding status:',error.message);
+        setOnboardingRequired(false);
+        return;
+      }
+      const hasBirth=(goals||[]).some(goal=>goal.body?.created_from==='constellation_birth');
+      if(hasBirth){
+        const {data:settings,error:settingsError}=await db.from('user_settings')
+          .select('user_id').eq('user_id',session.user.id).maybeSingle();
+        if(!active)return;
+        if(settingsError){
+          console.error('Could not verify onboarding settings:',settingsError.message);
+          setOnboardingRequired(true);
+        }else setOnboardingRequired(!settings);
+      }else{
+        // Preserve existing accounts: a pre-existing goal means onboarding is not forced.
+        setOnboardingRequired(!(goals&&goals.length>0));
+      }
+    };
+    void checkOnboarding();
     return () => { active = false; };
   }, [session?.user.id]);
 
