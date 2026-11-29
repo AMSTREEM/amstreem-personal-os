@@ -35,7 +35,7 @@ export default function Onboarding({ userId, onComplete }: { userId: string; onC
       localStorage.setItem('amstreem.onboarding.modules.v1',JSON.stringify(modules));
       localStorage.setItem('amstreem.appearance.v1',JSON.stringify({theme,hue:0,ambient:35,density:'comfortable',motion:'full'}));
       document.documentElement.dataset.theme=theme;document.documentElement.dataset.density='comfortable';document.documentElement.dataset.motion='full';
-      setStep(3);window.setTimeout(onComplete,1200);
+      sessionStorage.setItem('amstreem.onboarding.just-completed','1');setStep(3);window.setTimeout(onComplete,1200);
     }catch(err){setError(err instanceof Error?err.message:'Onboarding could not be saved.');}
     finally{setBusy(false);}
   };
