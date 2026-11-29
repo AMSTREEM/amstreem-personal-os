@@ -30,6 +30,7 @@ begin
   if auth.uid() is null or auth.uid() is distinct from p_user_id then
     raise exception 'Not authorized';
   end if;
+  if v_expected = 'null'::jsonb and v_replacement = 'null'::jsonb then raise exception 'No-op Airlock change'; end if;
 
   if p_table = 'life_items' then
     select to_jsonb(t) into v_current
@@ -39,6 +40,7 @@ begin
     v_current := coalesce(v_current, 'null'::jsonb);
     if v_current is distinct from v_expected then raise exception 'Stale life item; refresh before applying'; end if;
     if v_replacement = 'null'::jsonb then
+      if exists (select 1 from amstreem.life_items child where child.parent_id=p_entity_id and child.user_id=p_user_id) then raise exception 'Archive this parent instead of deleting it while it has children'; end if;
       if v_current <> 'null'::jsonb then delete from amstreem.life_items where id = p_entity_id and user_id = p_user_id; end if;
       return 'null'::jsonb;
     end if;
@@ -116,6 +118,7 @@ begin
     v_current := coalesce(v_current, 'null'::jsonb);
     if v_current is distinct from v_expected then raise exception 'Stale habit; refresh before applying'; end if;
     if v_replacement = 'null'::jsonb then
+      if exists (select 1 from amstreem.habit_entries e where e.habit_id=p_entity_id and e.user_id=p_user_id) then raise exception 'Pause this habit instead of deleting it while it has check-ins'; end if;
       if v_current <> 'null'::jsonb then delete from amstreem.habits where id=p_entity_id and user_id=p_user_id; end if;
       return 'null'::jsonb;
     end if;
@@ -200,6 +203,7 @@ begin
   v_expected := coalesce(v_proposal.payload->'before','null'::jsonb);
   v_replacement := coalesce(v_proposal.payload->'after','null'::jsonb);
   if v_entity_id is null then raise exception 'Proposal entity ID is missing'; end if;
+  if v_expected = 'null'::jsonb and v_replacement = 'null'::jsonb then raise exception 'No-op Airlock proposal'; end if;
 
   if v_table in ('tasks','calendar_events','habits','goals','projects') then
     select * into v_workspace from public.personal_os_workspaces
