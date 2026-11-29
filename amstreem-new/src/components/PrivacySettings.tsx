@@ -37,6 +37,17 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [claimMessage, setClaimMessage] = useState('');
+  const [settingsReady, setSettingsReady] = useState(false);
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [settingsMessage, setSettingsMessage] = useState('');
+  const [optionalModules, setOptionalModules] = useState<string[]>(['Intelligence', 'Planning', 'Memory Rewind']);
+  const [pronouns, setPronouns] = useState('');
+  const [energyPeak, setEnergyPeak] = useState('morning');
+  const [energyDip, setEnergyDip] = useState('afternoon');
+  const [energyRhythmAiAllowed, setEnergyRhythmAiAllowed] = useState(false);
+  const [autoApproveCategories, setAutoApproveCategories] = useState<string[]>([]);
+  const moduleChoices = ['Intelligence', 'Habits', 'Insights', 'Planning', 'Memory Rewind'];
+  const categoryChoices = ['goal', 'project', 'task', 'habit', 'event', 'note', 'decision', 'memory'];
 
   const refreshClaims = async () => {
     if (!supabase) { setClaimsBusy(false); return; }
@@ -51,6 +62,45 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
   };
 
   useEffect(() => { void refreshClaims(); }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase) { setSettingsReady(true); return; }
+    void supabase.schema('public').from('user_settings')
+      .select('optional_modules,pronouns,energy_rhythm,energy_rhythm_ai_allowed,auto_approve_categories')
+      .eq('user_id', userId).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setSettingsMessage('Could not load account preferences. Existing settings have not changed.');
+        else if (data) {
+          setOptionalModules(Array.isArray(data.optional_modules) ? data.optional_modules : []);
+          setPronouns(data.pronouns || '');
+          setEnergyPeak(data.energy_rhythm?.peak || 'morning');
+          setEnergyDip(data.energy_rhythm?.dip || 'afternoon');
+          setEnergyRhythmAiAllowed(Boolean(data.energy_rhythm_ai_allowed));
+          setAutoApproveCategories(Array.isArray(data.auto_approve_categories) ? data.auto_approve_categories : []);
+        }
+        setSettingsReady(true);
+      });
+    return () => { active = false; };
+  }, [userId]);
+
+  const savePreferences = async () => {
+    if (!supabase || settingsBusy || !settingsReady) return;
+    setSettingsBusy(true); setSettingsMessage('');
+    const energyRhythm = { peak: energyPeak, dip: energyDip };
+    const { error } = await supabase.schema('public').from('user_settings').upsert({
+      user_id: userId,
+      optional_modules: optionalModules,
+      pronouns: pronouns.trim() || null,
+      energy_rhythm: energyRhythm,
+      energy_rhythm_ai_allowed: energyRhythmAiAllowed,
+      auto_approve_categories: autoApproveCategories,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    setSettingsBusy(false);
+    setSettingsMessage(error ? 'Preferences could not be saved. Your previous settings remain.' : 'Preferences saved to your account.');
+  };
 
   const saveClaim = async (claimId: string) => {
     const value = draft.trim();
@@ -117,6 +167,25 @@ export default function PrivacySettings({ userId, email }: { userId: string; ema
 
   return <section className="privacy-settings">
     <AppearanceSettings userId={userId}/>
+    <article className="privacy-card account-preferences-card">
+      <div className="privacy-card-icon"><ShieldCheck size={18}/></div>
+      <div className="privacy-card-copy">
+        <span>PERSONAL SETTINGS</span><h3>Your space, your settings</h3>
+        <p>These preferences sync to your signed-in account.</p>
+        {!settingsReady ? <p role="status">Loading account preferences…</p> : <>
+          <div className="account-setting-group"><strong>OPTIONAL MODULES</strong><div className="onboarding-module-list">{moduleChoices.map(module => <label key={module}><input type="checkbox" checked={optionalModules.includes(module)} onChange={() => setOptionalModules(current => current.includes(module) ? current.filter(value => value !== module) : [...current, module])}/><span>{module}</span></label>)}</div></div>
+          <label className="account-setting-group"><strong>PRONOUNS <small>Optional. Leave blank if you do not want to share.</small></strong><input className="account-setting-input" maxLength={40} value={pronouns} onChange={event => setPronouns(event.target.value)} placeholder="e.g. they/them"/></label>
+          <div className="account-setting-group"><strong>ENERGY RHYTHM <small>Optional self-reported pattern. This is not medical information.</small></strong>
+            <label>Most focused<select className="account-setting-input" value={energyPeak} onChange={event => setEnergyPeak(event.target.value)}><option value="early_morning">Early morning</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option><option value="varies">It varies</option></select></label>
+            <label>Usually lower energy<select className="account-setting-input" value={energyDip} onChange={event => setEnergyDip(event.target.value)}><option value="early_morning">Early morning</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option><option value="varies">It varies</option></select></label>
+            <label className="account-consent"><input type="checkbox" checked={energyRhythmAiAllowed} onChange={event => setEnergyRhythmAiAllowed(event.target.checked)}/><span>Allow Amstreem AI to use my energy rhythm when personalising suggestions. Off by default.</span></label>
+          </div>
+          <div className="account-setting-group"><strong>AUTO-APPROVAL PREFERENCES <small>Choose categories you may want eligible in future. For safety, the current Airlock still requires your hold-to-approve for every change; this setting does not automatically apply proposals.</small></strong><div className="onboarding-module-list">{categoryChoices.map(category => <label key={category}><input type="checkbox" checked={autoApproveCategories.includes(category)} onChange={() => setAutoApproveCategories(current => current.includes(category) ? current.filter(value => value !== category) : [...current, category])}/><span>{category}</span></label>)}</div></div>
+          <button className="privacy-action" disabled={settingsBusy} onClick={() => void savePreferences()}>{settingsBusy ? 'Saving preferences…' : 'Save account preferences'}</button>
+          {settingsMessage && <p className="privacy-message" role="status">{settingsMessage}</p>}
+        </>}
+      </div>
+    </article>
     <div className="privacy-intro">
       <span className="kicker"><ShieldCheck size={12}/> CONTROL YOUR SPACE</span>
       <h2>Your data. <em>Your decision.</em></h2>

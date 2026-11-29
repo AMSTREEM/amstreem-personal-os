@@ -934,3 +934,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .onboarding-finish-orb{animation:constellation-collapse 1.2s cubic-bezier(.2,.75,.25,1) both}
 @keyframes constellation-collapse{0%{transform:scale(1);opacity:1}70%{transform:scale(.42);opacity:.8}100%{transform:scale(.08);opacity:0}}
 @media(prefers-reduced-motion:reduce){.onboarding-finish-orb{animation:none;opacity:1}}
+
+
+.account-setting-group{display:grid;gap:10px;margin:17px 0;padding-top:14px;border-top:1px solid var(--line);font:9px 'DM Mono';letter-spacing:.7px;color:var(--muted)}
+.account-setting-group>strong{display:grid;gap:5px}
+.account-setting-group small{font:10px 'DM Sans';letter-spacing:0;line-height:1.6;text-transform:none;color:var(--muted)}
+.account-setting-group>label:not(.account-consent){display:grid;gap:7px;font:11px 'DM Sans';letter-spacing:0;color:var(--ivory)}
+.account-setting-input{width:100%;max-width:420px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ivory);padding:10px;font:11px 'DM Sans'}
+.account-consent{display:flex;align-items:flex-start;gap:9px;max-width:560px;font:11px/1.6 'DM Sans';letter-spacing:0;color:var(--ivory)}
+.account-consent input{margin-top:3px;accent-color:var(--gold)}
+.account-preferences-card .privacy-action:disabled{opacity:.55;cursor:wait}

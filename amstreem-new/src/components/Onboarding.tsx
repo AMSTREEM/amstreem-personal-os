@@ -30,7 +30,7 @@ export default function Onboarding({ userId, onComplete }: { userId: string; onC
         ...rules.split(/\n+/).map(v=>v.trim()).filter(Boolean).map(text=>({user_id:userId,entity_id:entity.id,text:('Rule: '+text).slice(0,4000),state:'confirmed',source:{type:'user_onboarding',method:'explicit_user_rule'},confidence:1}))
       ];
       if(claims.length){const {error}=await db.from('claims').insert(claims);if(error)throw error;}
-      const {error:themeError}=await db.from('user_settings').upsert({user_id:userId,theme,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      const {error:themeError}=await db.from('user_settings').upsert({user_id:userId,theme,optional_modules:modules,auto_approve_categories:[],energy_rhythm_ai_allowed:false,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(themeError)throw themeError;
       localStorage.setItem('amstreem.onboarding.modules.v1',JSON.stringify(modules));
       localStorage.setItem('amstreem.appearance.v1',JSON.stringify({theme,hue:0,ambient:35,density:'comfortable',motion:'full'}));
