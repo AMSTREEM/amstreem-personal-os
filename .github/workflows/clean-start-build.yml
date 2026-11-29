@@ -48,5 +48,6 @@ jobs:
       - run: npm install
       - name: Fail on high or critical dependency vulnerabilities
         run: npm audit --audit-level=high
+      - run: npm run typecheck
       - run: npm run build
       - run: npm test

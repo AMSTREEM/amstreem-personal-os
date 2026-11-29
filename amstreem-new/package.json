@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
     "preview": "vite preview",
     "test": "npm run lint:ink && npm run lint:themes && vitest run",
     "lint:ink": "node scripts/check-ai-ink.mjs",
