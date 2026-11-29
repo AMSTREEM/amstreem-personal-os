@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, TouchEvent } from 'react';
 import {
   addEdge, Background, BackgroundVariant, Controls, Handle, MiniMap, Panel, Position,
   ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow, useViewport,
@@ -90,12 +90,13 @@ function LatticeFlow({ items, onLink, onFocus, onMarkIntrinsic, faithEnabled = f
     }
   };
 
-  const markIntrinsic = async (event: MouseEvent, node: Node<NodeData>) => {
+  const markIntrinsic = async (event: MouseEvent | TouchEvent, node: Node<NodeData>) => {
     if (node.data.item.kind !== 'task' || !onMarkIntrinsic) return;
     const ring = document.querySelector<HTMLElement>('[data-life-ring-drop-zone]');
     if (!ring) return;
     const bounds = ring.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+    const point = 'changedTouches' in event ? event.changedTouches[0] : event;
+    if (!point || point.clientX < bounds.left || point.clientX > bounds.right || point.clientY < bounds.top || point.clientY > bounds.bottom) return;
     try {
       await onMarkIntrinsic(node.data.item, lifeArea);
       setLifeRingNotice('Intrinsic-life proposal sent to Airlock for approval.');
