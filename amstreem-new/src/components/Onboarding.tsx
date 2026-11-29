@@ -20,24 +20,70 @@ export default function Onboarding({ userId, onComplete }: { userId: string; onC
     setBusy(true);setError('');
     try{
       const db=supabase.schema('public');
-      const {data:entity,error:entityError}=await db.from('entities').insert({
-        user_id:userId,kind:'goal',title:direction.trim().slice(0,180),
-        body:{onboarding_version:1,theme,optional_modules:modules,never_do:rules.split(/\n+/).map(v=>v.trim()).filter(Boolean),created_from:'constellation_birth'}
-      }).select('id').single();
-      if(entityError||!entity)throw entityError||new Error('Your direction could not be saved.');
-      const claims=[
-        ...reviewed.filter(v=>v.text.trim()).map(v=>({user_id:userId,entity_id:entity.id,text:v.text.trim().slice(0,4000),state:v.confirmed?'confirmed':'suspected',source:{type:'user_onboarding',method:'mock_extraction',user_reviewed:v.confirmed},confidence:v.confirmed?1:0.55})),
-        ...rules.split(/\n+/).map(v=>v.trim()).filter(Boolean).map(text=>({user_id:userId,entity_id:entity.id,text:('Rule: '+text).slice(0,4000),state:'confirmed',source:{type:'user_onboarding',method:'explicit_user_rule'},confidence:1}))
+      const body={onboarding_version:1,theme,optional_modules:modules,never_do:rules.split(/\n+/).map(v=>v.trim()).filter(Boolean),created_from:'constellation_birth'};
+      // Resume an earlier interrupted attempt instead of creating another goal.
+      const {data:existingBirth,error:lookupError}=await db.from('entities').select('id')
+        .eq('user_id',userId).eq('kind','goal').filter('body->>created_from','eq','constellation_birth').maybeSingle();
+      if(lookupError)throw lookupError;
+      let entityId=existingBirth?.id;
+      if(entityId){
+        const {error:entityError}=await db.from('entities').update({title:direction.trim().slice(0,180),body})
+          .eq('id',entityId).eq('user_id',userId);
+        if(entityError)throw entityError;
+      }else{
+        const {data:entity,error:entityError}=await db.from('entities').insert({
+          user_id:userId,kind:'goal',title:direction.trim().slice(0,180),body
+        }).select('id').single();
+        if(entityError||!entity)throw entityError||new Error('Your direction could not be saved.');
+        entityId=entity.id;
+      }
+
+      // Claims are always created as suspected. The database's authenticated
+      // confirm_claim RPC is the only permitted path to the confirmed state.
+      const claimDrafts=[
+        ...reviewed.filter(v=>v.text.trim()).map(v=>({
+          text:v.text.trim().slice(0,4000),shouldConfirm:v.confirmed,
+          source:{type:'user_onboarding',method:'mock_extraction',user_reviewed:v.confirmed},
+          confidence:v.confirmed?1:0.55
+        })),
+        ...rules.split(/\n+/).map(v=>v.trim()).filter(Boolean).map(text=>({
+          text:('Rule: '+text).slice(0,4000),shouldConfirm:true,
+          source:{type:'user_onboarding',method:'explicit_user_rule'},confidence:1
+        }))
       ];
-      if(claims.length){const {error}=await db.from('claims').insert(claims);if(error)throw error;}
-      const {error:themeError}=await db.from('user_settings').upsert({user_id:userId,theme,optional_modules:modules,auto_approve_categories:[],energy_rhythm_ai_allowed:false,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      for(const draft of claimDrafts){
+        const {data:matches,error:claimLookupError}=await db.from('claims').select('id,state')
+          .eq('user_id',userId).eq('entity_id',entityId).eq('text',draft.text)
+          .is('deleted_at',null).limit(1);
+        if(claimLookupError)throw claimLookupError;
+        let claim=matches?.[0];
+        if(!claim){
+          const {data:created,error:claimError}=await db.from('claims').insert({
+            user_id:userId,entity_id:entityId,text:draft.text,state:'suspected',
+            source:draft.source,confidence:draft.confidence
+          }).select('id,state').single();
+          if(claimError||!created)throw claimError||new Error('A reviewed claim could not be saved.');
+          claim=created;
+        }
+        if(draft.shouldConfirm&&claim.state!=='confirmed'){
+          const {error:confirmationError}=await db.rpc('confirm_claim',{p_claim_id:claim.id});
+          if(confirmationError)throw confirmationError;
+        }
+      }
+
+      const {error:themeError}=await db.from('user_settings').upsert({
+        user_id:userId,theme,optional_modules:modules,auto_approve_categories:[],
+        energy_rhythm_ai_allowed:false,updated_at:new Date().toISOString()
+      },{onConflict:'user_id'});
       if(themeError)throw themeError;
       localStorage.setItem('amstreem.modules.v1',JSON.stringify(modules));
       localStorage.setItem('amstreem.appearance.v1',JSON.stringify({theme,hue:0,ambient:35,density:'comfortable',motion:'full'}));
       document.documentElement.dataset.theme=theme;document.documentElement.dataset.density='comfortable';document.documentElement.dataset.motion='full';
       sessionStorage.setItem('amstreem.onboarding.just-completed','1');setStep(3);window.setTimeout(onComplete,1200);
-    }catch(err){setError(err instanceof Error?err.message:'Onboarding could not be saved.');}
-    finally{setBusy(false);}
+    }catch(err){
+      const message=err&&typeof err==='object'&&'message' in err?String((err as {message:unknown}).message):'Onboarding could not be saved.';
+      setError(message);
+    }finally{setBusy(false);}
   };
   return <main className="onboarding-screen"><section className="onboarding-panel">
     <div className="onboarding-brand"><span className="wordmark-symbol">a<span>.</span></span><span className="wordmark-name">amstreem</span></div>
