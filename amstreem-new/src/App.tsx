@@ -79,7 +79,8 @@ function Workspace({ user }: { user: User }) {
     claims: { id: string; text: string; state: string; confidence: number | null }[];
   }>({ memories: [], items: [], claims: [] });
   useEffect(() => {
-    if (!lens.selected || !supabase) {
+    const client = supabase;
+    if (!lens.selected || !client) {
       setLensRelations({ memories: [], items: [], claims: [] });
       return;
     }
@@ -88,17 +89,17 @@ function Workspace({ user }: { user: User }) {
       const target = document.querySelector<HTMLElement>('[data-lens-target="' + CSS.escape(lens.selected!) + '"]');
       const kind = target?.dataset.lensKind || '';
       if (kind === 'memory') {
-        const { data: links } = await supabase.from('memory_links').select('life_item_id')
+        const { data: links } = await client.from('memory_links').select('life_item_id')
           .eq('user_id', user.id).eq('memory_id', lens.selected);
         const ids = (links || []).map(link => link.life_item_id);
         const { data: relatedItems } = ids.length
-          ? await supabase.from('life_items').select('id,title,kind').eq('user_id', user.id).in('id', ids)
+          ? await client.from('life_items').select('id,title,kind').eq('user_id', user.id).in('id', ids)
           : { data: [] };
         if (active) setLensRelations({ memories: [], items: (relatedItems || []) as { id: string; title: string; kind: string }[], claims: [] });
       } else {
         const [linkResult, claimResult] = await Promise.all([
-          supabase.from('memory_links').select('memory_id').eq('user_id', user.id).eq('life_item_id', lens.selected),
-          supabase.from('claims').select('id,text,state,confidence').eq('user_id', user.id).eq('entity_id', lens.selected).limit(5),
+          client.from('memory_links').select('memory_id').eq('user_id', user.id).eq('life_item_id', lens.selected),
+          client.from('claims').select('id,text,state,confidence').eq('user_id', user.id).eq('entity_id', lens.selected).limit(5),
         ]);
         const linkedIds = (linkResult.data || []).map(link => link.memory_id);
         const linkedMemories = notes.filter(note => linkedIds.includes(note.id));
