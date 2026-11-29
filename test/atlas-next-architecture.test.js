@@ -385,3 +385,17 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
   assert.doesNotMatch(reader, /autoOpenHandled/);
   assert.match(read('client/src/pages/QuranPage.tsx'), /autoOpen/);
 });
+
+
+test('Focus supports named duration presets, project outcome binding and a completion sonar', () => {
+  const workspace = read('client/src/components/FocusWorkspace.tsx');
+  const css = read('client/src/styles.css');
+  for (const preset of ["Sprint · 15m", "Pomodoro · 25m", "Deep · 50m", "Long · 80m", "Extended · 90m", "Immersive · 120m"]) {
+    assert.ok(workspace.includes(preset), 'Missing focus preset ' + preset);
+  }
+  assert.match(workspace, /Link a project \/ outcome/);
+  assert.match(workspace, /value=\{timer\.projectId\}/);
+  assert.match(workspace, /project_id:timer\.projectId/);
+  assert.match(css, /atlas-focus-sonar-wave/);
+  assert.match(css, /@media\s*\(min-width:\s*1024px\)[\s\S]*?\.sidebar\s*\{\s*width:\s*236px/);
+});
