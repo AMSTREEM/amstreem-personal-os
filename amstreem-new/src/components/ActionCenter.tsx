@@ -16,6 +16,15 @@ const permissionCategories: { id: PermissionCategory; label: string; description
 ];
 const formatDate = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const stringify = (value: unknown) => JSON.stringify(value, null, 2);
+const categoryForProposal = (proposal: AirlockProposal): PermissionCategory => {
+  const table = String(proposal.payload.table ?? '');
+  if (['habits','habit_records','habit_entries'].includes(table) || proposal.kind.includes('habit')) return 'habit_updates';
+  if (['calendar_events','time_blocks','routine_templates'].includes(table) || proposal.kind.includes('schedule') || proposal.kind.includes('routine')) return 'schedule_changes';
+  if (proposal.kind.includes('decision')) return 'intelligence_decisions';
+  return 'task_updates';
+};
+const autoApproveSupportedTables = new Set(['tasks','calendar_events','habits']);
+
 
 export default function ActionCenter({ userId }: { userId: string }) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -49,7 +58,8 @@ export default function ActionCenter({ userId }: { userId: string }) {
     if (firstError) setMessage('Airlock data could not be loaded. ' + firstError.message);
     else {
       setTasks(mapEntitiesToLatticeItems((entityResult.data || []) as EntityViewRow[]).filter((item) => item.kind === 'task'));
-      setProposals((proposalResult.data || []).filter(isAirlockProposal));
+      const proposalRows = (proposalResult.data || []).filter(isAirlockProposal);
+      setProposals(proposalRows);
       setLedger((ledgerResult.data || []).filter(isAirlockLedgerEntry));
       const next = { task_updates: 'ask', schedule_changes: 'ask', habit_updates: 'ask', intelligence_decisions: 'ask' } as Record<PermissionCategory, PermissionMode>;
       if (!permissionResult.error) for (const row of permissionResult.data || []) {
@@ -58,6 +68,26 @@ export default function ActionCenter({ userId }: { userId: string }) {
       setPermissions(next);
       if (permissionResult.error) setMessage('Action history loaded, but category permissions could not be read. ' + permissionResult.error.message);
       else setMessage('');
+      const autoEligible = proposalRows.filter((proposal) =>
+        proposal.status === 'pending' &&
+        proposal.risk === 'low' &&
+        next[categoryForProposal(proposal)] === 'allow' &&
+        autoApproveSupportedTables.has(String(proposal.payload.table ?? ''))
+      );
+      if (autoEligible.length) {
+        let autoError = '';
+        for (const proposal of autoEligible) {
+          try { await applyAirlockProposal(proposal.id); }
+          catch (error) { autoError = error instanceof Error ? error.message : 'Unknown auto-approval error'; }
+        }
+        const [freshProposals, freshLedger] = await Promise.all([
+          supabase.schema('public').from('proposals').select('id,kind,payload,diff,risk,status,created_at,decided_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(60),
+          supabase.schema('public').from('ledger').select('id,proposal_id,result,undo_payload,actor,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(60),
+        ]);
+        if (!freshProposals.error) setProposals((freshProposals.data || []).filter(isAirlockProposal));
+        if (!freshLedger.error) setLedger((freshLedger.data || []).filter(isAirlockLedgerEntry));
+        if (autoError) setMessage('Some low-risk actions remained pending: ' + autoError);
+      }
     }
     setLoading(false);
   };
@@ -141,6 +171,7 @@ export default function ActionCenter({ userId }: { userId: string }) {
     else {
       setPermissions((current) => ({ ...current, [category]: mode }));
       setMessage(mode === 'ask' ? 'This category will ask before every action.' : 'Low-risk actions in this category may be auto-approved. Medium and high risk always require a hold.');
+      await load();
     }
     setBusyId('');
   };
