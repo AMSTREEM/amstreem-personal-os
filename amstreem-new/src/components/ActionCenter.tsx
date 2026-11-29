@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Clock3, ShieldCheck, Undo2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { HoldButton } from '../design/primitives';
+import { applyAirlockProposal, createAirlockProposal, rejectAirlockProposal, undoAirlockEntry } from '../lib/airlock';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
 
 type Task = LatticeItem;
@@ -84,9 +85,12 @@ export default function ActionCenter({ userId }: { userId: string }) {
   const apply = async (proposal: Proposal) => {
     if (!supabase) return;
     setBusyId(proposal.id);
-    const { error } = await supabase.schema('public').rpc('apply_airlock_proposal', { p_proposal_id: proposal.id });
-    if (error) setMessage('Airlock refused this action. Nothing was marked complete. ' + error.message);
-    else setMessage('Approved. The change and its undo record were written together to the Ledger.');
+    try {
+      await applyAirlockProposal(proposal.id);
+      setMessage('Approved. The change and its undo record were written together to the Ledger.');
+    } catch (error) {
+      setMessage('Airlock refused this action. Nothing was marked complete. ' + (error instanceof Error ? error.message : 'Unknown error'));
+    }
     await load();
     setBusyId('');
   };
@@ -94,9 +98,12 @@ export default function ActionCenter({ userId }: { userId: string }) {
   const reject = async (proposal: Proposal) => {
     if (!supabase || busyId) return;
     setBusyId(proposal.id);
-    const { error } = await supabase.schema('public').rpc('reject_airlock_proposal', { p_proposal_id: proposal.id });
-    if (error) setMessage('Rejection is not available until the transactional reject function is installed. ' + error.message);
-    else setMessage('Proposal rejected and recorded in the Ledger.');
+    try {
+      await rejectAirlockProposal(proposal.id);
+      setMessage('Proposal rejected and recorded in the Ledger.');
+    } catch (error) {
+      setMessage('Rejection is not available until the transactional reject function is installed. ' + (error instanceof Error ? error.message : 'Unknown error'));
+    }
     await load();
     setBusyId('');
   };
@@ -104,9 +111,12 @@ export default function ActionCenter({ userId }: { userId: string }) {
   const undo = async (entry: LedgerEntry) => {
     if (!supabase || busyId) return;
     setBusyId(entry.id);
-    const { error } = await supabase.schema('public').rpc('undo_airlock_entry', { p_ledger_id: entry.id });
-    if (error) setMessage('Undo refused to overwrite newer work. ' + error.message);
-    else setMessage('Undo completed and recorded as a new Ledger entry.');
+    try {
+      await undoAirlockEntry(entry.id);
+      setMessage('Undo completed and recorded as a new Ledger entry.');
+    } catch (error) {
+      setMessage('Undo refused to overwrite newer work. ' + (error instanceof Error ? error.message : 'Unknown error'));
+    }
     await load();
     setBusyId('');
   };
@@ -123,21 +133,18 @@ export default function ActionCenter({ userId }: { userId: string }) {
       ? { ...task.body, done: nextStatus === 'completed', status: nextStatus, updated_at: now }
       : { ...task.body, status: nextStatus, completed_at: nextStatus === 'completed' ? now : null, updated_at: now };
     setBusyId(task.id);
-    const { data, error } = await supabase.schema('public').from('proposals').insert({
-      user_id: userId,
-      kind: taskAction,
-      payload: { table, entity_id: task.source_id, before: task.body, after },
-      diff: { summary: (taskAction === 'complete_task' ? 'Complete ' : 'Reopen ') + '“' + task.title + '”.', before: { status: task.status }, after: { status: nextStatus } },
-      risk: 'low',
-      status: 'pending',
-    }).select('id,kind,payload,diff,risk,status,created_at,decided_at').single();
-    if (error || !data) {
-      setMessage('Could not prepare this action. ' + (error?.message ?? 'No proposal was returned.'));
-    } else {
+    try {
+      const data = await createAirlockProposal({
+        userId, kind: taskAction, table, entityId: task.source_id, before: task.body, after,
+        diff: { summary: (taskAction === 'complete_task' ? 'Complete ' : 'Reopen ') + '“' + task.title + '”.', before: { status: task.status }, after: { status: nextStatus } },
+        risk: 'low',
+      });
       setSelectedTask('');
       const canAutoApprove = permissions.task_updates === 'allow' && table === 'tasks' && data.risk === 'low';
       if (canAutoApprove) await apply(data as Proposal);
       else { setMessage('Proposal created. No task data changes until you approve it.'); await load(); }
+    } catch (error) {
+      setMessage('Could not prepare this action. ' + (error instanceof Error ? error.message : 'Unknown error'));
     }
     setBusyId('');
   };
