@@ -68,6 +68,10 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
         setSelected(targetFromPoint(event.clientX, event.clientY)?.dataset.lensTarget ?? null);
       }
     };
+    const onClick = (event: MouseEvent) => {
+      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-lens-target]');
+      if (target?.dataset.lensTarget) activate(target.dataset.lensTarget);
+    };
     const onPointerDown = (event: PointerEvent) => {
       pointer.current = { x: event.clientX, y: event.clientY };
       if (event.pointerType !== 'touch') return;
@@ -96,6 +100,7 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('keydown', onEscape);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('click', onClick);
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
@@ -105,6 +110,7 @@ export function ContextLensProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('keydown', onEscape);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('click', onClick);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
