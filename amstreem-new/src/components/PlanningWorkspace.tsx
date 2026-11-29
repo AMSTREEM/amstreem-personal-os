@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import DailySchedule from './DailySchedule';
 import StreamRiver from './StreamRiver';
 import { mapEntitiesToLatticeItems, type EntityViewRow, type LatticeItem } from '../modules/lattice/graph';
+import { createAirlockProposal } from '../lib/airlock';
 
 type Task = LatticeItem;
 type Commitment = { id: string; title: string; date: string; start_time: string; end_time: string };
@@ -102,16 +103,16 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
     if (!table) { setError('This task source cannot be prepared for Airlock safely.'); return; }
     setBusyId(task.id);
     const next = { ...after, updated_at: new Date().toISOString() };
-    const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
-      user_id: userId,
-      kind: 'update_task',
-      payload: { table, entity_id: task.source_id, before: task.body, after: next },
-      diff: { summary, before: task.body, after: next },
-      risk,
-      status: 'pending',
-    });
-    if (proposalError) setError('Could not prepare this change for Airlock. ' + proposalError.message);
-    else { setNotice('Change proposal sent to Airlock. Your plan will update after approval.'); setError(''); }
+    try {
+      await createAirlockProposal({
+        userId, kind: 'update_task', table, entityId: task.source_id,
+        before: task.body, after: next, diff: { summary, before: task.body, after: next }, risk,
+      });
+      setNotice('Change proposal sent to Airlock. Your plan will update after approval.');
+      setError('');
+    } catch (proposalError) {
+      setError('Could not prepare this change for Airlock. ' + (proposalError instanceof Error ? proposalError.message : 'Unknown error'));
+    }
     setBusyId('');
   };
 
