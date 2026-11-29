@@ -104,7 +104,7 @@ export default function PlanningWorkspace({ onOpenPlans, userId }: { onOpenPlans
     const { error: proposalError } = await supabase.schema('public').from('proposals').insert({
       user_id: userId,
       kind: 'update_task',
-      payload: { table, entity_id: task.source_id, before: task.body, after },
+      payload: { table, entity_id: task.source_id, before: task.body, after: { ...after, updated_at: new Date().toISOString() } },
       diff: { summary, before: task.body, after },
       risk,
       status: 'pending',
