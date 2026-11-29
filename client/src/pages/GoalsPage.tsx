@@ -9,6 +9,7 @@ import { Button, Card, EmptyState, Field, PageHeader, TextArea, TextInput } from
 import { SpatialTiltCard } from '../components/fx/SpatialTiltCard';
 import { Cascade } from '../components/Cascade';
 import { LifeConstellation, triggerEnergyVortex } from '../components/fx/AtlasEngines';
+import { CalendarPage } from './CalendarPage';
 
 type Goal = { id: number; title: string; detail: string; target_date: string | null; status: string; category?: string; horizon?:'short-term'|'long-term'; focus_minutes: number };
 type Project = { id: number; title: string; goal_id: number | null; status: string; open_tasks: number; milestones: { id: number; title: string; completed: number }[] };
@@ -23,7 +24,7 @@ export function GoalsPage() {
   const [targetDate, setTargetDate] = useState('');
   const [category, setCategory] = useState('Personal');
   const [horizon,setHorizon]=useState<'short-term'|'long-term'>('long-term');
-  const [activeWorkspace,setActiveWorkspace]=useState<'goals'|'projects'|'learning'|'all'>('goals');
+  const [activeWorkspace,setActiveWorkspace]=useState<'goals'|'projects'|'learning'|'all'|'calendar'>('goals');
   const [pendingConstellationTarget,setPendingConstellationTarget]=useState<{kind:'goal'|'project'|'learning';id:number}|null>(null);
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
   const projects = useQuery({ queryKey: ['projects'], queryFn: () => api<Project[]>('/projects') });
@@ -57,7 +58,7 @@ export function GoalsPage() {
     const handleConstellationSelect = (event: Event) => {
       const detail = (event as CustomEvent<{kind:'goal'|'project'|'learning';id:number}>).detail;
       if (!detail) return;
-      setActiveWorkspace(detail.kind === 'goal' ? 'goals' : detail.kind === 'project' ? 'projects' : 'learning');
+      setActiveWorkspace(detail.kind === 'goal' ? 'goals' : 'all');
       setPendingConstellationTarget(detail);
     };
     window.addEventListener('atlas:constellation-select', handleConstellationSelect);
@@ -78,8 +79,8 @@ export function GoalsPage() {
   return <Cascade className="stack growth-horizon-layout goals-horizon">
     <PageHeader eyebrow="DIRECTION / LONG GAME" title="Goals & Milestones" description="Keep meaningful outcomes visible, with progress earned through linked tasks, completed lessons and project milestones." />
     <LifeConstellation goals={(goals.data||[]).map(({id,title})=>({id,title}))} projects={(projects.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} paths={(paths.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} />
-    <nav className="growth-workspace-switcher" aria-label="Choose Growth workspace">
-      {([{id:'goals',label:'Goals'},{id:'projects',label:'Projects'},{id:'learning',label:'Learning Paths'},{id:'all',label:'Show All'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
+    <nav className="growth-workspace-switcher" aria-label="Horizon views">
+      {([{id:'goals',label:'Constellation'},{id:'all',label:'Milestones'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
     {(activeWorkspace==='goals'||activeWorkspace==='all') && <section id="goals-workspace" className="growth-view-section atlas-constellation-target">
     <div className="growth-section-heading"><span className="eyebrow">01 / DIRECTION</span><h2>Goals & milestones</h2><p>Set outcomes and let linked work provide the evidence of progress.</p></div>
@@ -130,5 +131,6 @@ export function GoalsPage() {
       <div className="growth-section-heading"><span className="eyebrow">03 / DEVELOP</span><h2>Learning paths</h2><p>Connect skills and structured lessons to the direction they support.</p></div>
       <LearningPage embedded />
     </section>}
+    {activeWorkspace==='calendar' && <section id="calendar-workspace" className="growth-view-section"><CalendarPage embedded /></section>}
   </Cascade>;
 }
