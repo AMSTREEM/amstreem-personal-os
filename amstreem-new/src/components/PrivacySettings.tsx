@@ -13,7 +13,7 @@ type Claim = {
   confidence: number | null;
 };
 
-const publicTables = ['entities', 'edges', 'claims', 'proposals', 'ledger', 'user_settings'] as const;
+const publicTables = ['entities', 'edges', 'claims', 'proposals', 'ledger', 'user_settings', 'intelligence_thread_nodes'] as const;
 const privateTables = ['life_items', 'memories'] as const;
 
 async function readAll(query: any) {
