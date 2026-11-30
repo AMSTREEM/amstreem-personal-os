@@ -11,7 +11,7 @@ import { FerrofluidCore } from '../components/fx/AtlasEngines';
 import { CelestialHorizon } from '../components/fx/FlagshipInstruments';
 import { RitualDeck } from '../components/fx/RitualDeck';
 import { DailyArtifact } from '../components/fx/DailyArtifact';
-import { RhythmConstellation } from '../components/fx/RhythmConstellation';
+import { CelestialOrrery } from '../components/fx/CelestialOrrery';
 import { RollingRhythmRing } from '../components/fx/RollingRhythmRing';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, CalendarDays, Flame, FolderKanban, Heart, MoonStar, Plus, ShieldCheck, Sparkles, Sun, Target, Timer, Zap } from 'lucide-react';
@@ -81,7 +81,7 @@ export function TodayPage() {
   const [selectedPriorityId, setSelectedPriorityId] = useState<number | null>(null);
   const [ritualMode,setRitualMode]=useState<'morning'|'evening'|null>(null);
   const [artifactOpen,setArtifactOpen]=useState(false);
-  const [todayView, setTodayView] = useState<'cards'|'constellation'>('cards');
+  const [todayView, setTodayView] = useState<'orrery'|'compact'>('orrery');
   const [hifzPage] = useState(readHifzPage);
   const [wallClock, setWallClock] = useState(() => Date.now());
   const today = todayKey();
@@ -288,8 +288,8 @@ export function TodayPage() {
         <div className="atlas-salah-anchors__list">{[{name:'Morning',prayer:'Fajr',active:localHour>=5&&localHour<11},{name:'Midday',prayer:'Dhuhr',active:localHour>=11&&localHour<15},{name:'Afternoon',prayer:'Asr',active:localHour>=15&&localHour<18},{name:'Evening',prayer:'Maghrib',active:localHour>=18&&localHour<20},{name:'Night',prayer:'Isha',active:localHour>=20||localHour<5}].map(item=><span key={item.prayer} className={item.active?'is-current':''}><small>{item.name}</small><b>{item.prayer}</b></span>)}</div>
       </div>
       <RollingRhythmRing religion={religion}/>
-      <div className="atlas-today-view-toggle" role="group" aria-label="Choose Today layout"><button type="button" className={todayView==='cards'?'is-active':''} aria-pressed={todayView==='cards'} onClick={()=>setTodayView('cards')}>Card View</button><button type="button" className={todayView==='constellation'?'is-active':''} aria-pressed={todayView==='constellation'} onClick={()=>setTodayView('constellation')}>Constellation View</button></div>
-      {todayView==='constellation' && <RhythmConstellation/>}
+      <div className="atlas-today-view-toggle" role="group" aria-label="Choose Today layout"><button type="button" className={todayView==='orrery'?'is-active':''} aria-pressed={todayView==='orrery'} onClick={()=>setTodayView('orrery')}>Orrery View</button><button type="button" className={todayView==='compact'?'is-active':''} aria-pressed={todayView==='compact'} onClick={()=>setTodayView('compact')}>Compact List</button></div>
+      {todayView==='orrery' && <CelestialOrrery tasks={pinnedPriorityTasks.slice(0,3)} habits={habitList.slice(0,3)} prayers={deen.data?.prayers||[]} activePrayer={localHour<11?'Fajr':localHour<15?'Dhuhr':localHour<18?'Asr':localHour<20?'Maghrib':'Isha'} completed={pinnedPriorityTasks.filter(item=>item.done).length+completedHabits+prayerCount} onCompleteTask={item=>{const task=tasks.data?.find(row=>row.id===item.id);if(task)toggleTask.mutate(task);}} onFocusTask={item=>navigate('/focus?task='+item.id)} onCompleteHabit={item=>{const habit=habitList.find(row=>row.id===item.id);if(habit)toggleHabit.mutate(habit);}} onPrayer={item=>togglePrayer.mutate(item)}/>} />}
       <div className="atlas-next-best-step">
         <span className="eyebrow">NEXT BEST STEP</span>
         {openTasks[0] ? <><b>{openTasks[0].title}</b><p>Your next unfinished priority. Take one small step now.</p><Link to={'/focus?task='+openTasks[0].id}>Start focus <ArrowRight size={14}/></Link></> : religion==='islam' && prayerCount<5 ? <><b>Record your next salah</b><p>A gentle reminder to return to the prayer when its time arrives.</p><Link to="/values">Open Salah check-in <ArrowRight size={14}/></Link></> : religion==='islam' ? <><b>Continue your Qur’an</b><p>Resume from your saved Hifz or Muraja’ah page {hifzPage}.</p><Link to="/quran">Open Qur’an <ArrowRight size={14}/></Link></> : <><b>Choose one meaningful action</b><p>Open your goals and decide what deserves attention next.</p><Link to="/goals">View goals <ArrowRight size={14}/></Link></>}
