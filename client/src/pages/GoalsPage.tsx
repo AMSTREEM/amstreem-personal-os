@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, CheckCircle2, Clock3, FolderKanban, Heart, ListChecks, Plus, Target } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ProjectsPage } from './ProjectsPage';
 import { LearningPage } from './LearningPage';
 import { api, json } from '../lib/api';
@@ -33,7 +33,11 @@ export function GoalsPage() {
   const [targetDate, setTargetDate] = useState('');
   const [category, setCategory] = useState('Personal');
   const [horizon,setHorizon]=useState<'short-term'|'long-term'>('long-term');
-  const [activeWorkspace,setActiveWorkspace]=useState<'constellation'|'goals-projects'|'calendar'>('constellation');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedWorkspace = searchParams.get('view');
+  const [activeWorkspace,setActiveWorkspace]=useState<'constellation'|'goals-projects'|'calendar'>(requestedWorkspace === 'calendar' ? 'calendar' : requestedWorkspace === 'goals-projects' ? 'goals-projects' : 'constellation');
+  useEffect(() => { setActiveWorkspace(requestedWorkspace === 'calendar' ? 'calendar' : requestedWorkspace === 'goals-projects' ? 'goals-projects' : 'constellation'); }, [requestedWorkspace]);
+  const selectWorkspace = (tab: 'constellation'|'goals-projects'|'calendar') => { setActiveWorkspace(tab); setSearchParams({ view: tab }, { replace: true }); };
   const [pendingConstellationTarget,setPendingConstellationTarget]=useState<{kind:'goal'|'project'|'learning';id:number}|null>(null);
   const [selectedGoalId,setSelectedGoalId]=useState<number|null>(null);
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
@@ -108,7 +112,7 @@ export function GoalsPage() {
       </motion.div>}
     </AnimatePresence>
     <nav className="growth-workspace-switcher" aria-label="Goals and projects views">
-      {([{id:'constellation',label:'Constellation Map'},{id:'goals-projects',label:'Goals & Projects'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
+      {([{id:'constellation',label:'Constellation Map'},{id:'goals-projects',label:'Goals & Projects'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>selectWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
     {(activeWorkspace==='constellation'||activeWorkspace==='goals-projects') && <section id="goals-workspace" className="growth-view-section atlas-constellation-target">
     <div className="growth-section-heading"><span className="eyebrow">01 / DIRECTION</span><h2>Goals & milestones</h2><p>Set outcomes and let linked work provide the evidence of progress.</p></div>

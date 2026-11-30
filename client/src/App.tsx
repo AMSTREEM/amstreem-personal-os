@@ -37,7 +37,11 @@ function QuranRoute() {
 
 function LegacyRedirect({ to }: { to: string }) {
   const location = useLocation();
-  return <Navigate to={{ pathname: to, search: location.search, hash: location.hash }} replace />;
+  const [pathname, targetSearch = ''] = to.split('?');
+  const query = new URLSearchParams(targetSearch);
+  new URLSearchParams(location.search).forEach((value, key) => query.set(key, value));
+  const search = query.toString();
+  return <Navigate to={{ pathname, search: search ? '?' + search : '', hash: location.hash }} replace />;
 }
 
 export function App() {
@@ -63,7 +67,7 @@ export function App() {
       <Route path="/habits" element={<LegacyRedirect to="/residence" />} />
       <Route path="/execution" element={<LegacyRedirect to="/focus" />} />
       <Route path="/focus" element={<FocusWorkspace />} />
-      <Route path="/calendar" element={<LegacyRedirect to="/goals" />} />
+      <Route path="/calendar" element={<LegacyRedirect to="/goals?view=calendar" />} />
       <Route path="/goals" element={<GoalsPage />} />
       <Route path="/learning-library" element={<SecondBrainPage />} />
       <Route path="/growth" element={<LegacyRedirect to="/learning-library" />} />
