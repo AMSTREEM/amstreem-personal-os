@@ -22,7 +22,8 @@ export function RitualsPage({ embedded = false }: { embedded?: boolean }) {
   const [editGoalId, setEditGoalId] = useState('');
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
   const setting = settings.data?.religion || settings.data?.faith_tradition || 'none';
-  const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
+  const normalizedReligion = setting.toLowerCase();
+  const religion = ['general','prefer_not_to_say','other','none','secular'].includes(normalizedReligion) ? 'none' : normalizedReligion;
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
   const weekDates = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const day = new Date(date + 'T12:00:00');

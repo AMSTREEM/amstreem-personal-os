@@ -54,7 +54,8 @@ export function SettingsPage() {
   const client = useQueryClient();
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
   const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
-  const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
+  const normalizedReligion = religionSetting.toLowerCase();
+  const religion = ['general','prefer_not_to_say','other','none','secular'].includes(normalizedReligion) ? 'none' : normalizedReligion;
   const [name, setName] = useState('');
   const [northStar, setNorthStar] = useState('');
   const [target, setTarget] = useState('80');

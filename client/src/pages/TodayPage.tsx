@@ -105,7 +105,8 @@ export function TodayPage() {
   useEffect(() => { const tick = window.setInterval(() => setWallClock(Date.now()), 30000); return () => window.clearInterval(tick); }, []);
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
   const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
-  const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
+  const normalizedReligion = religionSetting.toLowerCase();
+  const religion = ['general','prefer_not_to_say','other','none','secular'].includes(normalizedReligion) ? 'none' : normalizedReligion;
   let selectedLifeAreas: string[] = lifeAreaCards.filter(area => area.id !== 'faith' || religion !== 'none').map(area => area.id);
   try {
     const savedAreas = settings.data?.life_areas ? JSON.parse(settings.data.life_areas) : null;

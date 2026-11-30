@@ -22,7 +22,8 @@ export function GoalsPage() {
   const client = useQueryClient();
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
   const setting = settings.data?.religion || settings.data?.faith_tradition || 'none';
-  const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
+  const normalizedReligion = setting.toLowerCase();
+  const religion = ['general','prefer_not_to_say','other','none','secular'].includes(normalizedReligion) ? 'none' : normalizedReligion;
   let faithAreaSelected = false;
   try { faithAreaSelected = JSON.parse(settings.data?.life_areas || '[]').includes('faith'); } catch { faithAreaSelected = false; }
   const showFaithCategory = religion !== 'none' || faithAreaSelected;
