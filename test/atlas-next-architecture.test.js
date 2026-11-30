@@ -389,10 +389,11 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
 
 test('Focus supports named duration presets, project outcome binding and a completion sonar', () => {
   const workspace = read('client/src/components/FocusWorkspace.tsx');
+  const chronometer = read('client/src/components/fx/RotaryChronometer.tsx');
   const css = read('client/src/styles.css');
-  for (const preset of ["Sprint · 15m", "Pomodoro · 25m", "Deep · 50m", "Long · 80m", "Extended · 90m", "Immersive · 120m"]) {
-    assert.ok(workspace.includes(preset), 'Missing focus preset ' + preset);
-  }
+  assert.match(workspace, /<RotaryChronometer/);
+  assert.match(chronometer, /\[25,45,60\]/);
+  assert.match(chronometer, /length:60/);
   assert.match(workspace, /Link a project \/ outcome/);
   assert.match(workspace, /value=\{timer\.projectId\}/);
   assert.match(workspace, /project_id:timer\.projectId/);
