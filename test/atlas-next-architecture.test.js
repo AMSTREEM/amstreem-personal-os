@@ -54,15 +54,15 @@ test('four canonical rooms plus the Muslim-only Qur’an tab shape Atlas navigat
   for (const destination of ['Today', 'Focus', 'Goals & Projects', 'Second Brain']) {
     assert.ok(shell.includes("label: '" + destination + "'"), 'Missing destination ' + destination);
   }
-  assert.match(shell, /const rooms = \\[/);
-  assert.match(shell, /\\^\\[1-5\\]\\$/);
-  assert.match(shell, /atlas-mobile-dock/);
-  assert.match(shell, /atlas-glass-command-bar/);
-  assert.match(shell, /atlas-glass-room__indicator/);
-  assert.match(shell, /quickReligion==='islam'/);
-  assert.match(shell, /to="\\/quran"/);
-  assert.match(shell, /PERSONAL TOOLS/);
-  assert.match(shell, /<span>Qur’an<\\/span>/);
+  assert.ok(shell.includes('const rooms = ['));
+  assert.ok(shell.includes('^[1-5]$'));
+  assert.ok(shell.includes('atlas-mobile-dock'));
+  assert.ok(shell.includes('atlas-glass-command-bar'));
+  assert.ok(shell.includes('atlas-glass-room__indicator'));
+  assert.ok(shell.includes("quickReligion==='islam'"));
+  assert.ok(shell.includes('to="/quran"'));
+  assert.ok(shell.includes('PERSONAL TOOLS'));
+  assert.ok(shell.includes('<span>Qur’an</span>'));
   assert.match(settings, /Your life areas/);
   assert.match(settings, /life_areas: selectedLifeAreas/);
   assert.match(server, /'life_areas'/);
@@ -379,7 +379,7 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.match(quran, /QuranMushafReader/);
   assert.match(quran, /autoOpen/);
   assert.ok(app.includes('path="/quran" element={<QuranRoute />}'));
-  assert.match(app, /return religion === 'islam' \\? <QuranPage\\/> : <Navigate to="\\/residence" replace\\/>/);
+  assert.ok(app.includes("return religion === 'islam' ? <QuranPage/> : <Navigate to=\"/residence\" replace/>"));
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
@@ -393,6 +393,25 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
   assert.match(read('client/src/pages/QuranPage.tsx'), /autoOpen/);
 });
 
+
+test('Second Brain consolidates journal, notes, learning and 90-day telemetry into one room', () => {
+  const brain = read('client/src/pages/SecondBrainPage.tsx');
+  const app = read('client/src/App.tsx');
+  assert.ok(app.includes('path="/learning-library" element={<SecondBrainPage />}'));
+  for (const label of ['Daily Journal', 'Notes & Library', 'Habit & Life Telemetry', '90-day consistency window']) assert.ok(brain.includes(label));
+  assert.ok(brain.includes("'/self-control?date=' + today"));
+  assert.ok(brain.includes('<ReviewsPage embedded />'));
+  assert.ok(brain.includes('<LibraryPage embedded />'));
+  assert.ok(brain.includes('<LearningPage embedded />'));
+});
+
+test('Goals room has exactly three segmented workspaces and keeps learning inside Second Brain', () => {
+  const goals = read('client/src/pages/GoalsPage.tsx');
+  assert.ok(goals.includes("label:'Constellation Map'"));
+  assert.ok(goals.includes("label:'Goals & Projects'"));
+  assert.ok(goals.includes("label:'Calendar'"));
+  assert.doesNotMatch(goals, /activeWorkspace==='learning'/);
+});
 
 test('Focus supports named duration presets, project outcome binding and a completion sonar', () => {
   const workspace = read('client/src/components/FocusWorkspace.tsx');
@@ -436,7 +455,7 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   assert.match(shell, /label: 'Second Brain'/);
   assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
   assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
-  assert.match(app, /return religion === 'islam' \\? <QuranPage\\/> : <Navigate to="\\/residence" replace\\/>/);
+  assert.ok(app.includes("return religion === 'islam' ? <QuranPage/> : <Navigate to=\"/residence\" replace/>"));
   assert.match(values, /tradition === 'islam' \? 'Deen & Habits' : tradition === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.doesNotMatch(values, /adminPreview|setSearchParams/);
 });
