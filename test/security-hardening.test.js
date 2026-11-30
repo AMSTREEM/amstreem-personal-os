@@ -80,13 +80,13 @@ test('Daily Rhythm separates planned from completed records and updates Residenc
   assert.match(rhythm, /status: 'planned'\|'completed'\|'active'\|'answered'/);
   assert.match(rhythm, /value:'qada'/);
   assert.match(rhythm, /Jumu’ah checklist/);
-  assert.match(rhythm, /P-R-A-Y Reflection|P-R-A-Y REFLECTION/);
+  assert.match(rhythm, /EVENING REFLECTION/);
   assert.match(quran, /<QuranMushafReader[\s\S]*settings=/);
   assert.match(rhythm, /Start Devotional Focus/);
-  assert.match(rhythm, /Clarity & Reflection/);
+  assert.match(rhythm, /Habits & Growth/);
   assert.match(rhythm, /invalidateQueries\(\{ queryKey: \['rhythm-summary'\] \}\)/);
   assert.match(residence, /api<RhythmSummary>\('\/rhythm\/summary\?date='/);
-  assert.match(residence, /rhythmSummary\.data\?\.completed/);
+  assert.match(residence, /rhythmCompleted/);
   assert.match(residence, /CLARITY & REFLECTION/);
   assert.match(focus, /get\('focus'\)/);
 });

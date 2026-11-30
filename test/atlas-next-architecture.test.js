@@ -139,8 +139,8 @@ test('Morning Alignment and Evening Shutdown persist in the daily review record'
   assert.match(server, /One of your selected priorities no longer exists/);
   assert.match(residence, /MORNING ALIGNMENT/);
   assert.match(residence, /Choose up to three priorities/);
-  assert.match(residence, /EVENING SHUTDOWN/);
-  assert.match(residence, /Complete evening shutdown/);
+  assert.match(residence, /EVENING MUHASABAH|EVENING REFLECTION/);
+  assert.match(residence, /Complete Muhasabah|Complete evening reflection/);
   assert.match(residence, /api<DailyReview\[]>\('\/reviews\?period=daily'\)/);
 });
 
@@ -379,11 +379,12 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.doesNotMatch(values, /QuranMushafReader|openMushaf/);
   assert.match(quran, /QuranMushafReader/);
   assert.match(quran, /autoOpen/);
-  assert.ok(app.includes('path="/quran" element={<QuranPage />}'));
+  assert.ok(app.includes('path="/quran" element={<QuranRoute />}'));
+  assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
-  assert.match(shell, /faithTabLabel = 'Deen & Habits'/);
+  assert.match(shell, /faithTabLabel = quickReligion === 'islam' \? 'Deen & Habits' : quickReligion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
 });
 
 test('standalone Qur’an route initializes the reader open without an effect-timing flash', () => {
@@ -437,7 +438,7 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
   assert.match(shell, /quickReligion === 'islam' && <NavLink to="\/quran"/);
   assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
-  assert.match(values, /religion === 'islam' \? 'Deen & Habits' : religion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
+  assert.match(values, /tradition === 'islam' \? 'Deen & Habits' : tradition === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.doesNotMatch(values, /adminPreview|setSearchParams/);
 });
 
@@ -451,7 +452,8 @@ test('tradition-specific telemetry never calls the wrong faith API', () => {
   assert.match(ring, /religion === 'christianity' \? await api<Faith\[]>/);
   assert.match(constellation, /religion==='islam'\?api<DeenDay>/);
   assert.match(constellation, /religion==='christianity'\?api<FaithDay>/);
-  assert.match(constellation, /religion==='none'/);
+  assert.match(constellation, /Promise\.resolve\(null\)/);
+  assert.match(constellation, /Promise\.resolve\(\[\] as FaithDay\)/);
 });
 
 test('Day Orrery exposes five Salah arcs only for Islam and tradition-specific arcs otherwise', () => {
