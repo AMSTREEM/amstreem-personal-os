@@ -152,7 +152,7 @@ test('Room 3 uses the unified FocusWorkspace route and preserves project/task bo
   const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
   assert.match(app, /path="\/actions" element={<LegacyRedirect to="\/focus" \/>}/);
   assert.match(app, /path="\/projects" element={<LegacyRedirect to="\/goals" \/>}/);
-  assert.match(app, /path="\/tasks" element={<LegacyRedirect to="\/focus" \/>}/);
+  assert.match(app, /path="\/tasks" element={<LegacyRedirect to="\/residence" \/>}/);
   assert.match(app, /path="\/focus" element={<FocusWorkspace \/>}/);
   assert.match(shell, /to: '\/focus'/);
   assert.match(shell, /label: 'Focus', to: '\/focus'/);
