@@ -87,7 +87,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /max-age=31536000, immutable/);
   assert.match(server, /RENDER_GIT_COMMIT/);
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
-  assert.match(server, /relativePath === 'index\\.html'/);
+  assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
   assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v6/);
   assert.match(read('client/src/styles.css'), /ATLAS \/ ARCHITECTURAL FULL-BLEED SHELL/);
