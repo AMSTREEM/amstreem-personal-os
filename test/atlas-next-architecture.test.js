@@ -47,23 +47,22 @@ test('project, task, calendar, focus and review records can be linked', () => {
   assert.match(server, /study_minutes:studyMinutes/);
 });
 
-test('four primary destinations plus Qur’an and personal life areas shape the Atlas workspace', () => {
+test('four canonical rooms plus the Muslim-only Qur’an tab shape Atlas navigation', () => {
   const shell = read('client/src/components/AppShell.tsx');
   const settings = read('client/src/pages/SettingsPage.tsx');
   const server = read('server.js');
-  for (const destination of ['Today', 'Focus', 'Goals', 'Deen & Habits']) {
+  for (const destination of ['Today', 'Focus', 'Goals & Projects', 'Second Brain']) {
     assert.ok(shell.includes("label: '" + destination + "'"), 'Missing destination ' + destination);
   }
-  assert.match(shell, /const rooms = \[/);
-  assert.match(shell, /\^\[1-5\]\$/);
+  assert.match(shell, /const rooms = \\[/);
+  assert.match(shell, /\\^\\[1-5\\]\\$/);
   assert.match(shell, /atlas-mobile-dock/);
   assert.match(shell, /atlas-glass-command-bar/);
   assert.match(shell, /atlas-glass-room__indicator/);
-  assert.match(shell, /to="\/quran"/);
+  assert.match(shell, /quickReligion==='islam'/);
+  assert.match(shell, /to="\\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
-  assert.match(shell, /<span>Qur’an<\/span>/);
-  assert.match(shell, /YOUR LIFE AREAS/);
-  assert.match(shell, /lifeAreaNames/);
+  assert.match(shell, /<span>Qur’an<\\/span>/);
   assert.match(settings, /Your life areas/);
   assert.match(settings, /life_areas: selectedLifeAreas/);
   assert.match(server, /'life_areas'/);
@@ -89,7 +88,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v7/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v8/);
   assert.match(read('client/src/styles.css'), /ATLAS \/ ARCHITECTURAL FULL-BLEED SHELL/);
   assert.match(read('client/src/styles.css'), /atlas-glass-command-bar/);
 });
@@ -380,7 +379,7 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.match(quran, /QuranMushafReader/);
   assert.match(quran, /autoOpen/);
   assert.ok(app.includes('path="/quran" element={<QuranRoute />}'));
-  assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
+  assert.match(app, /return religion === 'islam' \\? <QuranPage\\/> : <Navigate to="\\/residence" replace\\/>/);
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
@@ -434,10 +433,10 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   const app = read('client/src/App.tsx');
   const values = read('client/src/pages/ValuesPage.tsx');
   assert.match(shell, /quickReligion === 'islam'/);
-  assert.match(shell, /quickReligion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
+  assert.match(shell, /label: 'Second Brain'/);
   assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
   assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
-  assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
+  assert.match(app, /return religion === 'islam' \\? <QuranPage\\/> : <Navigate to="\\/residence" replace\\/>/);
   assert.match(values, /tradition === 'islam' \? 'Deen & Habits' : tradition === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.doesNotMatch(values, /adminPreview|setSearchParams/);
 });
