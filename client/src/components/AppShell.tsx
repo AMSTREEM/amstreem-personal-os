@@ -196,7 +196,7 @@ export function AppShell() {
           <div className="nav-group__label">PERSONAL TOOLS</div>
           <MotionNavLink to="/quran" end onClick={() => setMobileOpen(false)} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} className={'nav-link room-nav-link ' + (location.pathname === '/quran' ? 'nav-link--active' : '')}>
             {location.pathname === '/quran' && <motion.span className="room-nav-indicator" layoutId="atlas-room-indicator" transition={{ type: 'spring', stiffness: 420, damping: 35, bounce: 0 }} />}
-            <BookOpen size={17} strokeWidth={1.8}/><span>Qur’an</span>
+            <BookOpen size={17} strokeWidth={1.8}/><span>Qur’an</span><kbd>⌘ 5</kbd>
           </MotionNavLink>
           <button type="button" className="nav-link room-nav-link" onClick={() => setMobileOpen(true)}><SlidersHorizontal size={17}/><span>More personal tools</span></button>
         </div>
@@ -261,7 +261,7 @@ export function AppShell() {
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
         <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
         <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
-        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Deen & Habits</span></NavLink>
+        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Deen</span></NavLink>
         <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>
