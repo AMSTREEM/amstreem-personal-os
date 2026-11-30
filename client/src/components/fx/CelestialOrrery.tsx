@@ -56,7 +56,7 @@ export function CelestialOrrery({tasks,habits,prayers,activePrayer,completed,onC
     {ripple>0&&<motion.circle key={ripple} cx="180" cy="180" r="52" fill="none" stroke="var(--accent-strong)" strokeWidth="1.5" initial={{r:52,opacity:.8}} animate={{r:172,opacity:0}} transition={{duration:reduce?.1:.8,ease:'easeOut'}}/>}
     {nodes.map((node,index)=>{
       const p=polar(node.angle,node.radius),done=!!node.item.done;
-      return <motion.g key={node.id} data-node-id={node.id} className={'atlas-orrery__node '+(done?'is-done':'')} initial={false} animate={{x:0,y:0}} transition={{type:'spring',stiffness:180,damping:18}} onPointerUp={dragEnd}>
+      return <motion.g key={node.id} data-node-id={node.id} className={'atlas-orrery__node '+(done?'is-done':'')} initial={false} animate={{x:0,y:0}} transition={{type:'spring',stiffness:180,damping:18}} onPointerDown={event=>event.currentTarget.setPointerCapture(event.pointerId)} onPointerUp={dragEnd}>
        <circle cx={p.x} cy={p.y} r="23" fill="var(--surface-raised)" stroke={done?'var(--accent-strong)':'var(--line-soft)'} strokeWidth="1"/>
        <circle cx={p.x} cy={p.y} r="19" fill="none" stroke="var(--accent)" strokeOpacity=".28" strokeDasharray="2 4"/>
        <foreignObject x={p.x-15} y={p.y-15} width="30" height="30"><button xmlns="http://www.w3.org/1999/xhtml" type="button" className="atlas-orrery__node-button" aria-label={(done?'Reopen ':'Complete ')+node.label} onClick={()=>activate(node)}>{done?<Check size={13}/>:node.kind==='task'?<Circle size={13}/>:<span>{(node.item as Habit).emoji||'•'}</span>}</button></foreignObject>
