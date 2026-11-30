@@ -376,7 +376,7 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
-  assert.match(shell, /faithTabLabel = quickReligion === 'islam' \? 'Deen'/);
+  assert.match(shell, /faithTabLabel = 'Deen & Habits'/);
 });
 
 test('standalone Qur’an route initializes the reader open without an effect-timing flash', () => {
