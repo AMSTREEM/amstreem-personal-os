@@ -357,7 +357,7 @@ test('Atlas inner rooms use bespoke faith, task, chronograph, milestone and libr
   assert.match(selfControl, /self-rhythm-heatmap/);
   assert.match(focus, /<RotaryChronometer/);
   assert.match(chronometer, /length:60/);
-  assert.match(focus, /is-running/);
+  assert.match(chronometer, /is-running/);
   assert.match(focus, /execution-task-check--/);
   assert.match(goals, /goal-milestone-disclosure/);
   assert.match(goals, /goal-meta-chip/);
