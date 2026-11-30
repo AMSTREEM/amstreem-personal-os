@@ -413,6 +413,18 @@ test('Goals room has exactly three segmented workspaces and keeps learning insid
   assert.doesNotMatch(goals, /activeWorkspace==='learning'/);
 });
 
+test('Daily proof shares aggregate-only metrics with verified seven-day consistency bars', () => {
+  const today = read('client/src/pages/TodayPage.tsx');
+  const artifact = read('client/src/components/fx/DailyArtifact.tsx');
+  assert.ok(today.includes('proofConsistency=useMemo'));
+  assert.ok(today.includes('selfControl.data?.history'));
+  assert.match(artifact, /consistency\.forEach/);
+  assert.match(artifact, /navigator\.clipboard/);
+  assert.match(artifact, /navigator\.share/);
+  assert.match(artifact, /No task or journal titles included/);
+  assert.doesNotMatch(artifact, /task\.title|journal\.title/);
+});
+
 test('Focus supports named duration presets, project outcome binding and a completion sonar', () => {
   const workspace = read('client/src/components/FocusWorkspace.tsx');
   const chronometer = read('client/src/components/fx/RotaryChronometer.tsx');
