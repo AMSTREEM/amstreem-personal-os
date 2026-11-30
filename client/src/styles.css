@@ -7454,3 +7454,10 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .daily-rhythm-sanctuary .rhythm-grid{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){.atlas-glass-command-bar *,.atlas-mobile-dock *{transition:none!important;animation:none!important}}
+
+.focus-room-only .execution-focus-panel{min-width:0}
+.focus-room-only .execution-focus-card{min-height:520px;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,3vw,38px);border:1px solid var(--line-soft);border-radius:20px;background:linear-gradient(155deg,var(--atlas-glass),color-mix(in srgb,var(--surface) 46%,transparent));backdrop-filter:blur(22px)}
+.focus-room-only .execution-focus-card>.execution-panel-heading{justify-content:center;text-align:center}
+.focus-room-only .execution-focus-context{width:min(100%,420px);margin:14px auto;text-align:center}
+.focus-room-only .execution-timer-actions{justify-content:center}
+.focus-room-only .execution-focus-panel .execution-workspace-switcher{justify-content:center}
