@@ -5,6 +5,7 @@ import { OdometerNumber } from './OdometerNumber';
 
 type Habit = { done: number };
 type Deen = { prayers?: { completed: number }[] };
+type Faith = { completed: number };
 function dayKey(date: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 }
@@ -18,7 +19,9 @@ export function RollingRhythmRing({ religion = 'none' }: { religion?: string }) 
     queryFn: async () => Promise.all(dates.map(async date => {
       const habits = await api<Habit[]>('/habits?date=' + date).catch(() => []);
       const deen = religion === 'islam' ? await api<Deen>('/deen/summary?date=' + date).catch(() => null) : null;
-      return { date, count: habits.filter(item => !!item.done).length + (deen?.prayers?.filter(item => !!item.completed).length || 0) };
+      const faith = religion === 'christianity' ? await api<Faith[]>('/faith?date=' + date).catch(() => []) : [];
+      const practiceCount = religion === 'islam' ? (deen?.prayers?.filter(item => !!item.completed).length || 0) : religion === 'christianity' ? faith.filter(item => !!item.completed).length : 0;
+      return { date, count: habits.filter(item => !!item.done).length + practiceCount };
     }))
   });
   const activeDays = history.data?.filter(day => day.count > 0).length || 0;

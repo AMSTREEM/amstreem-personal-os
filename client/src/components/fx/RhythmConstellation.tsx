@@ -4,16 +4,21 @@ import { api } from '../../lib/api';
 import { useReducedMotion } from 'motion/react';
 type HabitRow={id:number;done:number};
 type DeenDay={prayers?:{completed:number}[]};
-type DayPoint={date:string;count:number;prayers:number;habits:number;streak:number};
+type FaithDay={completed:number}[];
+type DayPoint={date:string;count:number;practices:number;habits:number;streak:number};
 function keyFor(date:Date){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
 function dayLabel(value:string){return new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));}
-export function RhythmConstellation(){
+export function RhythmConstellation({religion='none'}:{religion?:string}){
  const reduced=useReducedMotion(),canvasRef=useRef<HTMLCanvasElement>(null);
  const dates=useMemo(()=>Array.from({length:30},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(29-i));return keyFor(d);}),[]);
- const history=useQuery({queryKey:['flagship-rhythm-30',dates[0],dates[29]],staleTime:300000,queryFn:async()=>Promise.all(dates.map(async date=>{
-  const [habits,deen]=await Promise.all([api<HabitRow[]>('/habits?date='+date).catch(()=>[] as HabitRow[]),api<DeenDay>('/deen/summary?date='+date).catch(()=>null)]);
-  const habitCount=habits.filter(item=>!!item.done).length,prayerCount=deen?.prayers?.filter(item=>!!item.completed).length||0;
-  return {date,count:habitCount+prayerCount,habits:habitCount,prayers:prayerCount};
+ const history=useQuery({queryKey:['flagship-rhythm-30',dates[0],dates[29],religion],staleTime:300000,queryFn:async()=>Promise.all(dates.map(async date=>{
+  const habitsPromise=api<HabitRow[]>('/habits?date='+date).catch(()=>[] as HabitRow[]);
+  const deenPromise=religion==='islam'?api<DeenDay>('/deen/summary?date='+date).catch(()=>null):Promise.resolve(null);
+  const faithPromise=religion==='christianity'?api<FaithDay>('/faith?date='+date).catch(()=>[] as FaithDay):Promise.resolve([] as FaithDay);
+  const [habits,deen,faith]=await Promise.all([habitsPromise,deenPromise,faithPromise]);
+  const habitCount=habits.filter(item=>!!item.done).length;
+  const practiceCount=religion==='islam'?(deen?.prayers?.filter(item=>!!item.completed).length||0):religion==='christianity'?faith.filter(item=>!!item.completed).length:0;
+  return {date,count:habitCount+practiceCount,habits:habitCount,practices:practiceCount};
  }))});
  const points=useMemo<DayPoint[]>(()=>{let chain=0;return (history.data||[]).map(day=>{chain=day.count>0?chain+1:0;return {...day,streak:chain};});},[history.data]);
  const [selected,setSelected]=useState(29);
@@ -36,9 +41,9 @@ export function RhythmConstellation(){
  },[points,reduced]);
  const chosen=points[selected]||points[points.length-1];
  return <section className="atlas-rhythm-constellation" aria-label="Thirty day rhythm constellation">
-  <div className="atlas-rhythm-constellation__heading"><div><span className="eyebrow">YOUR LAST 30 DAYS</span><h2>Rhythm constellation</h2><p>Recorded prayers and completed habits, connected day by day.</p></div><span className="atlas-rhythm-constellation__total">{points.filter(p=>p.count>0).length}<small>active days</small></span></div>
+  <div className="atlas-rhythm-constellation__heading"><div><span className="eyebrow">YOUR LAST 30 DAYS</span><h2>Rhythm constellation</h2><p>{religion==='islam'?'Recorded Salah and completed habits, connected day by day.':religion==='christianity'?'Recorded faith practices and completed habits, connected day by day.':'Completed habits, connected day by day.'}</p></div><span className="atlas-rhythm-constellation__total">{points.filter(p=>p.count>0).length}<small>active days</small></span></div>
   <canvas ref={canvasRef} aria-label="Interactive 30-day activity ribbon. Tap or drag across a day to inspect its recorded activity."/>
-  <div className="atlas-rhythm-constellation__detail" aria-live="polite">{chosen?<><b>{dayLabel(chosen.date)}</b><span>{chosen.prayers} prayers · {chosen.habits} habits</span><strong>{chosen.streak} day streak chain</strong></>:<span>{history.isLoading?'Reading your activity history…':'No activity recorded in this period yet.'}</span>}</div>
+  <div className="atlas-rhythm-constellation__detail" aria-live="polite">{chosen?<><b>{dayLabel(chosen.date)}</b><span>{chosen.practices} {religion==='islam'?'Salah':religion==='christianity'?'faith practices':'additional practices'} · {chosen.habits} habits</span><strong>{chosen.streak} day streak chain</strong></>:<span>{history.isLoading?'Reading your activity history…':'No activity recorded in this period yet.'}</span>}</div>
   <p className="atlas-rhythm-constellation__hint">Tap or drag across the ribbon to inspect a day.</p>
   {history.isError&&<p className="muted">Your activity history is temporarily unavailable.</p>}
  </section>;
