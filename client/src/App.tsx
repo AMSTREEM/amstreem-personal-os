@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from './lib/api';
 import { useAuth } from './auth/AuthProvider';
 import { AuthPage } from './components/AuthPage';
 import { AppShell } from './components/AppShell';
@@ -26,6 +27,14 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage').then(module => ({
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })));
 
 
+function QuranRoute() {
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
+  const setting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
+  if (settings.isLoading) return <div className="app-loading app-loading--skeleton" aria-label="Loading account settings"/>;
+  return religion === 'islam' ? <QuranPage/> : <Navigate to="/values" replace/>;
+}
+
 function LegacyRedirect({ to }: { to: string }) {
   const location = useLocation();
   return <Navigate to={{ pathname: to, search: location.search, hash: location.hash }} replace />;
@@ -49,7 +58,7 @@ export function App() {
       <Route path="/home" element={<LegacyRedirect to="/residence" />} />
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<ValuesPage />} />
-      <Route path="/quran" element={<QuranPage />} />
+      <Route path="/quran" element={<QuranRoute />} />
       <Route path="/actions" element={<LegacyRedirect to="/focus" />} />
       <Route path="/habits" element={<LegacyRedirect to="/values" />} />
       <Route path="/execution" element={<LegacyRedirect to="/focus" />} />

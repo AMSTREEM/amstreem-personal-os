@@ -58,6 +58,9 @@ export function AppShell() {
 
   const navigate = useNavigate();
   const { user, role, signOut, session, completeOnboarding } = useAuth();
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string, string>>('/settings') });
+  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const quickReligion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
   const queryClient = useQueryClient();
   const reduceMotion = useReducedMotion();
   const [booting, setBooting] = useState(true);
@@ -90,17 +93,17 @@ export function AppShell() {
     return () => window.clearInterval(tick);
   }, []);
   useEffect(() => {
-    const paths = ['/residence','/focus','/goals','/values','/quran'];
+    const paths = quickReligion === 'islam' ? ['/residence','/focus','/goals','/values','/quran'] : ['/residence','/focus','/goals','/values'];
     const onKey = (event: KeyboardEvent) => {
       const el = event.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(el.tagName));
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setCommandOpen(v => !v); setCommandQuery(''); return; }
       if (event.key === 'Escape') { setCommandOpen(false); return; }
-      if (!typing && (event.metaKey || event.ctrlKey) && !event.altKey && /^[1-5]$/.test(event.key)) { event.preventDefault(); setPortalOrigin(window.innerWidth/2,window.innerHeight/2); navigate(paths[Number(event.key)-1]); }
+      if (!typing && (event.metaKey || event.ctrlKey) && !event.altKey && /^[1-5]$/.test(event.key) && Number(event.key) <= paths.length) { event.preventDefault(); setPortalOrigin(window.innerWidth/2,window.innerHeight/2); navigate(paths[Number(event.key)-1]); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  }, [navigate, quickReligion]);
   const focusRemaining = focusTimer.deadline ? Math.max(0, Math.ceil((focusTimer.deadline - clockNow) / 1000)) : focusTimer.remaining;
   const focusActive = !!focusTimer.deadline && focusRemaining > 0;
   const focusClock = String(Math.floor(focusRemaining / 60)).padStart(2,'0') + ':' + String(focusRemaining % 60).padStart(2,'0');
@@ -119,15 +122,15 @@ export function AppShell() {
     } catch (error) { setQuickTaskError(error instanceof Error ? error.message : 'Could not save task.'); }
     finally { setQuickTaskSaving(false); }
   }
+  const visibleRooms = rooms.map(item => item.id === 'sanctuary' ? { ...item, label: quickReligion === 'islam' ? 'Deen & Habits' : quickReligion === 'christianity' ? 'Faith & Habits' : 'Habits & Growth' } : item);
+  const visibleCommandDestinations = commandDestinations.map(item => item.to === '/values' ? { ...item, label: quickReligion === 'islam' ? 'Deen & Habits' : quickReligion === 'christianity' ? 'Faith & Habits' : 'Habits & Growth', detail: quickReligion === 'islam' ? 'Daily practice, personal habits and reflection' : quickReligion === 'christianity' ? 'Devotional practice, Scripture, prayer and fellowship' : 'Daily habits, intention and personal growth' } : item);
   const commandItems = useMemo(() => [
-    ...rooms.map((item,index) => ({label:item.label,detail:'Open room',to:item.to,shortcut:'⌘ '+(index+1),icon:item.icon})),
-    ...commandDestinations.map(item => ({...item,shortcut:''}))
-  ].filter(item => (item.label+' '+item.detail).toLowerCase().includes(commandQuery.toLowerCase())),[commandQuery]);
+    ...visibleRooms.map((item,index) => ({label:item.label,detail:'Open room',to:item.to,shortcut:'⌘ '+(index+1),icon:item.icon})),
+    ...visibleCommandDestinations.map(item => ({...item,shortcut:''}))
+  ].filter(item => (item.label+' '+item.detail).toLowerCase().includes(commandQuery.toLowerCase())),[commandQuery,quickReligion]);
   const location = useLocation();
   const entrancePreset = useEntrancePreset(location.pathname);
-  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string, string>>('/settings') });
   const quickDate = atlasDate();
-  const quickReligion = settings.data?.faith_tradition || settings.data?.religion || 'none';
   const quickDeen = useQuery({ queryKey: ['deen', quickDate], queryFn: () => api<QuickDeen>('/deen/summary?date=' + quickDate), enabled: commandOpen && quickReligion === 'islam' });
   const quickHabits = useQuery({ queryKey: ['habits', quickDate], queryFn: () => api<QuickHabit[]>('/habits?date=' + quickDate), enabled: commandOpen });
   const quickPrayerMutation = useMutation({
@@ -166,7 +169,7 @@ export function AppShell() {
   let selectedLifeAreas: string[] = [];
   try { selectedLifeAreas = settings.data?.life_areas ? JSON.parse(settings.data.life_areas).filter((id: string) => !!lifeAreaNames[id]) : Object.keys(lifeAreaNames); } catch { selectedLifeAreas = Object.keys(lifeAreaNames); }
   // The six core pillars are always available; preferences only control secondary views.
-  const current = rooms.find(item => item.paths.includes(location.pathname));
+  const current = visibleRooms.find(item => item.paths.includes(location.pathname));
   useEffect(() => {
     if (focusActive && focusTimer.kind !== 'break') {
       const activeLabel = focusContext !== 'Focus session' ? focusContext : current?.label || 'Focus Room';
@@ -174,7 +177,7 @@ export function AppShell() {
     } else document.title = 'Amstreem Atlas';
     return () => { document.title = 'Amstreem Atlas'; };
   }, [focusActive, focusTimer.kind, focusClock, focusContext, current?.label]);
-  const faithTabLabel = 'Deen & Habits';
+  const faithTabLabel = quickReligion === 'islam' ? 'Deen & Habits' : quickReligion === 'christianity' ? 'Faith & Habits' : 'Habits & Growth';
   const activeTabs: { label: string; to: string; feature?: string }[] = [];
   return <div className={"app-frame" + (booting ? " atlas-booting" : "")} onPointerDownCapture={event=>setPortalOrigin(event.clientX,event.clientY)}>
     <CursorAura/><SparkBurst/><EnergyVortex/>
@@ -182,7 +185,7 @@ export function AppShell() {
     <motion.header className="atlas-glass-command-bar" initial={false} aria-label="Amstreem Atlas command bar">
       <NavLink to="/residence" className="atlas-glass-brand" aria-label="Amstreem Atlas home"><img src="/assets/brand/amstreem-symbol.svg" alt="" /><span><b>AMSTREEM</b><small>ATLAS / PRIVATE OS</small></span></NavLink>
       <nav className="atlas-glass-rooms" aria-label="Primary rooms">
-        {[...rooms,{id:'quran',label:'Qur’an',to:'/quran',icon:BookOpen,paths:['/quran']}].map((item,index)=>{const Icon=item.icon;const active=item.paths.includes(location.pathname);return <MotionNavLink key={item.id} to={item.to} end className={'atlas-glass-room '+(active?'is-active':'')} onClick={()=>setMobileOpen(false)}>{active&&<motion.span className="atlas-glass-room__indicator" layoutId="atlas-glass-room-active" transition={{type:'spring',stiffness:520,damping:38,bounce:0}}/>}<Icon size={15}/><span>{item.label}</span><kbd>⌘{index+1}</kbd></MotionNavLink>;})}
+        {[...visibleRooms,...(quickReligion==='islam'?[{id:'quran',label:'Qur’an',to:'/quran',icon:BookOpen,paths:['/quran']}]:[])].map((item,index)=>{const Icon=item.icon;const active=item.paths.includes(location.pathname);return <MotionNavLink key={item.id} to={item.to} end className={'atlas-glass-room '+(active?'is-active':'')} onClick={()=>setMobileOpen(false)}>{active&&<motion.span className="atlas-glass-room__indicator" layoutId="atlas-glass-room-active" transition={{type:'spring',stiffness:520,damping:38,bounce:0}}/>}<Icon size={15}/><span>{item.label}</span><kbd>⌘{index+1}</kbd></MotionNavLink>;})}
       </nav>
       <div className="atlas-glass-tools">
         {focusSessionVisible&&<button type="button" className="atlas-live-focus-pill" onClick={()=>navigate('/focus')}><span className={focusActive?'is-running':''}/><Timer size={14}/><b><OdometerNumber value={focusClock}/></b><small>FOCUS</small></button>}
@@ -194,14 +197,14 @@ export function AppShell() {
         </div>
       </div>
     </motion.header>
-    <AnimatePresence initial={false}>{tourOpen && <AtlasWalkthrough onClose={closeTour} onOpenCommand={() => { setCommandOpen(true); setCommandQuery(''); }} />}</AnimatePresence>
+    <AnimatePresence initial={false}>{tourOpen && <AtlasWalkthrough religion={quickReligion} onClose={closeTour} onOpenCommand={() => { setCommandOpen(true); setCommandQuery(''); }} />}</AnimatePresence>
     <motion.aside className={'sidebar ' + (mobileOpen ? 'sidebar--open' : '')} initial={reduceMotion ? false : { x: -12, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
       <NavLink to="/residence" className="sidebar-brand" onClick={() => setMobileOpen(false)}><img className="brand-symbol" src="/assets/brand/amstreem-symbol.svg" alt="" /><span><b>AMSTREEM</b><small>ATLAS</small></span></NavLink>
       <div className="sidebar-caption">YOUR PRIVATE WORKSPACE</div>
       <nav className="primary-nav" aria-label="Primary navigation">
         <div className="nav-group">
           <div className="nav-group__label">YOUR LIFE</div>
-          {rooms.map((item,index) => {
+          {visibleRooms.map((item,index) => {
             const Icon = item.icon;
             const active = item.paths.includes(location.pathname);
             return <MotionNavLink key={item.id} to={item.to} end onClick={() => setMobileOpen(false)} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} className={'nav-link room-nav-link ' + (active ? 'nav-link--active' : '')}>{active && <motion.span className="room-nav-indicator" layoutId="atlas-room-indicator" transition={{ type: 'spring', stiffness: 420, damping: 35, bounce: 0 }} />}<Icon size={17} strokeWidth={1.8} /><span>{item.label}</span><kbd>⌘ {index+1}</kbd></MotionNavLink>;
@@ -209,10 +212,10 @@ export function AppShell() {
         </div>
         <div className="nav-group nav-group--specialist">
           <div className="nav-group__label">PERSONAL TOOLS</div>
-          <MotionNavLink to="/quran" end onClick={() => setMobileOpen(false)} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} className={'nav-link room-nav-link ' + (location.pathname === '/quran' ? 'nav-link--active' : '')}>
+          {quickReligion === 'islam' && <MotionNavLink to="/quran" end onClick={() => setMobileOpen(false)} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} className={'nav-link room-nav-link ' + (location.pathname === '/quran' ? 'nav-link--active' : '')}>
             {location.pathname === '/quran' && <motion.span className="room-nav-indicator" layoutId="atlas-room-indicator" transition={{ type: 'spring', stiffness: 420, damping: 35, bounce: 0 }} />}
             <BookOpen size={17} strokeWidth={1.8}/><span>Qur’an</span><kbd>⌘ 5</kbd>
-          </MotionNavLink>
+          </MotionNavLink>}
           <button type="button" className="nav-link room-nav-link" onClick={() => setMobileOpen(true)}><SlidersHorizontal size={17}/><span>More personal tools</span></button>
         </div>
       </nav>
@@ -225,13 +228,13 @@ export function AppShell() {
         </div>
       </div>
     </motion.aside>
-    {mobileOpen && <><button className="mobile-more-scrim" type="button" aria-label="Close More menu" onClick={() => setMobileOpen(false)} /><motion.aside className="mobile-more-drawer" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} aria-label="More navigation"><div className="mobile-more-drawer__head"><b>More</b><button type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X size={17}/></button></div><nav>{commandDestinations.map(item => { const Icon=item.icon; return <NavLink key={item.to} to={item.to} onClick={() => setMobileOpen(false)}><Icon size={17}/><span>{item.label}</span><ArrowRight size={14}/></NavLink>; })}<div className="mobile-more-life-areas"><span className="eyebrow">YOUR LIFE AREAS</span><div>{selectedLifeAreas.map(id => <span key={id}>{lifeAreaNames[id]}</span>)}</div><NavLink to="/settings" onClick={() => setMobileOpen(false)}>Edit your areas <ArrowRight size={13}/></NavLink></div><NavLink to="/settings" onClick={() => setMobileOpen(false)}><SlidersHorizontal size={17}/><span>Settings</span><ArrowRight size={14}/></NavLink>{role === 'admin' && <NavLink to="/admin" onClick={() => setMobileOpen(false)}><Settings size={17}/><span>Administration</span><ArrowRight size={14}/></NavLink>}<button type="button" onClick={() => { setMobileOpen(false); void signOut(); }}><LogOut size={17}/><span>Sign out</span></button></nav></motion.aside></>}
+    {mobileOpen && <><button className="mobile-more-scrim" type="button" aria-label="Close More menu" onClick={() => setMobileOpen(false)} /><motion.aside className="mobile-more-drawer" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} aria-label="More navigation"><div className="mobile-more-drawer__head"><b>More</b><button type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X size={17}/></button></div><nav>{visibleCommandDestinations.map(item => { const Icon=item.icon; return <NavLink key={item.to} to={item.to} onClick={() => setMobileOpen(false)}><Icon size={17}/><span>{item.label}</span><ArrowRight size={14}/></NavLink>; })}<div className="mobile-more-life-areas"><span className="eyebrow">YOUR LIFE AREAS</span><div>{selectedLifeAreas.map(id => <span key={id}>{lifeAreaNames[id]}</span>)}</div><NavLink to="/settings" onClick={() => setMobileOpen(false)}>Edit your areas <ArrowRight size={13}/></NavLink></div><NavLink to="/settings" onClick={() => setMobileOpen(false)}><SlidersHorizontal size={17}/><span>Settings</span><ArrowRight size={14}/></NavLink>{role === 'admin' && <NavLink to="/admin" onClick={() => setMobileOpen(false)}><Settings size={17}/><span>Administration</span><ArrowRight size={14}/></NavLink>}<button type="button" onClick={() => { setMobileOpen(false); void signOut(); }}><LogOut size={17}/><span>Sign out</span></button></nav></motion.aside></>}
     
     <main className="main-area">
       <motion.div ref={bootContentRef} className="atlas-workspace-boot" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }}>
       <motion.header className="topbar" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18, delay: 0.04 }}>
         
-        <div className="topbar-context"><b>{(current?.label) || (location.pathname === '/values' ? faithTabLabel : location.pathname === '/quran' ? 'Qur’an' : location.pathname === '/habits' ? 'Habits & Self-Control' : location.pathname === '/learning-library' ? 'Education & Learning' : location.pathname === '/reviews-insights' ? 'Growth' : location.pathname === '/admin' ? 'Administration' : location.pathname === '/settings' ? 'Settings' : 'Personal tools')}</b></div>
+        <div className="topbar-context"><b>{(current?.label) || (location.pathname === '/values' ? faithTabLabel : quickReligion === 'islam' && location.pathname === '/quran' ? 'Qur’an' : location.pathname === '/habits' ? 'Habits & Self-Control' : location.pathname === '/learning-library' ? 'Education & Learning' : location.pathname === '/reviews-insights' ? 'Growth' : location.pathname === '/admin' ? 'Administration' : location.pathname === '/settings' ? 'Settings' : 'Personal tools')}</b></div>
         <button className="mobile-more-trigger" type="button" aria-label="More and settings" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}><SlidersHorizontal size={17}/><span>More</span></button>
         <div className="topbar-right"><button className="global-capture-trigger" type="button" onClick={() => {setCommandOpen(true);setCommandQuery('');}}><Search size={14}/><span>Quick capture</span><kbd>⌘ K</kbd></button><button className="tour-launcher" type="button" onClick={() => setTourOpen(true)}><Compass size={14} /> Guided tour</button><span className="privacy-indicator"><span /> PRIVATE BY DESIGN</span><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date())}</span></div>
       </motion.header>
@@ -276,8 +279,8 @@ export function AppShell() {
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
         <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
         <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
-        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Deen</span></NavLink>
-        <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>
+        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>{visibleRooms[3].label}</span></NavLink>
+        {quickReligion === 'islam' && <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>}
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>
     </main>

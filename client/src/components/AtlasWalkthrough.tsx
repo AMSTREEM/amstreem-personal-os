@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-type Props = { onClose: () => void; onOpenCommand?: () => void };
+type Props = { onClose: () => void; onOpenCommand?: () => void; religion?: string };
 
 const stepRoutes = ['/residence', '/actions', '/goals', '/focus', '/growth', '/calendar'];
 
@@ -59,11 +59,11 @@ const steps = [
   }
 ];
 
-export function AtlasWalkthrough({ onClose, onOpenCommand }: Props) {
+export function AtlasWalkthrough({ onClose, onOpenCommand, religion='none' }: Props) {
   const [index, setIndex] = useState(0);
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLElement>(null);
-  const step = steps[index];
+  const step = index === steps.length - 1 ? { ...steps[index], description: religion === 'islam' ? 'Choose the life areas you want to work on. Keep Qur’an and daily faith practices close, alongside the tools that support your wider goals.' : religion === 'christianity' ? 'Choose the life areas you want to work on. Keep devotional practice, Scripture, prayer and fellowship alongside your wider goals.' : 'Choose the life areas you want to work on. Keep habits, learning and personal growth alongside your wider goals.', rows: religion === 'islam' ? ['Your life areas · Your priorities', 'Qur’an · Daily practice · Personal tools', 'Settings · Private by design'] : religion === 'christianity' ? ['Your life areas · Your priorities', 'Devotional · Scripture · Fellowship', 'Settings · Private by design'] : ['Your life areas · Your priorities', 'Habits · Learning · Personal growth', 'Settings · Private by design'] } : steps[index];
 
   const finish = () => onClose();
   const advance = () => {
