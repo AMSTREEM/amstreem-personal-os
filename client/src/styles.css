@@ -7535,3 +7535,6 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .atlas-goal-constellation__legend i.is-milestone{width:7px;height:7px;border-radius:1px;background:var(--success);transform:rotate(45deg)}
 .focus-room-only .atlas-rotary-chronometer__instrument{width:280px!important;max-width:100%}
 @media(max-width:767px){.atlas-goal-constellation__head{align-items:flex-start;flex-direction:column;padding:18px 16px 4px}.atlas-goal-constellation__svg{min-height:240px}.atlas-goal-constellation__legend{padding:10px 16px 14px;gap:10px}}
+
+.atlas-artifact-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:767px){.atlas-artifact-panel footer{align-items:stretch;flex-direction:column;gap:12px}.atlas-artifact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-artifact-actions .button:last-child{grid-column:1/-1}}
