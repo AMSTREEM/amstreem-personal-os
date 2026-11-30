@@ -9,7 +9,8 @@ import { api, json } from '../lib/api';
 import { Button, Card, EmptyState, Field, PageHeader, TextArea, TextInput } from '../components/ui';
 import { SpatialTiltCard } from '../components/fx/SpatialTiltCard';
 import { Cascade } from '../components/Cascade';
-import { LifeConstellation, triggerEnergyVortex } from '../components/fx/AtlasEngines';
+import { triggerEnergyVortex } from '../components/fx/AtlasEngines';
+import { GoalConstellationMap } from '../components/fx/GoalConstellationMap';
 import { CalendarPage } from './CalendarPage';
 
 type Goal = { id: number; title: string; detail: string; target_date: string | null; status: string; category?: string; horizon?:'short-term'|'long-term'; focus_minutes: number };
@@ -91,7 +92,7 @@ export function GoalsPage() {
 
   return <Cascade className="stack growth-horizon-layout goals-horizon">
     <PageHeader eyebrow="DIRECTION / LONG GAME" title="Goals & Projects" description="Keep meaningful outcomes visible, with progress earned through linked tasks, completed lessons and project milestones." />
-    <LifeConstellation goals={(goals.data||[]).map(({id,title})=>({id,title}))} projects={(projects.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} paths={(paths.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} />
+    <GoalConstellationMap goals={(goals.data||[]).map(({id,title})=>({id,title}))} projects={(projects.data||[]).map(({id,title,goal_id,milestones})=>({id,title,goal_id,milestones}))} />
     <AnimatePresence>
       {selectedGoal&&<motion.div className="atlas-goal-drawer-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setSelectedGoalId(null)}>
         <motion.aside className="atlas-goal-drawer" role="dialog" aria-modal="true" aria-label={selectedGoal.title} initial={{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={{opacity:0,x:18}} transition={{type:'spring',stiffness:300,damping:30}} onClick={event=>event.stopPropagation()}>
