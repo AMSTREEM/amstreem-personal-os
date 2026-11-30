@@ -23,14 +23,14 @@ const MotionNavLink = motion.create(NavLink);
 
 const rooms = [
   { id: 'today', label: 'Today', to: '/residence', icon: House, paths: ['/residence'] },
-  { id: 'focus', label: 'Focus & Flow', to: '/focus', icon: Timer, paths: ['/focus'] },
-  { id: 'horizon', label: 'Horizon', to: '/goals', icon: Target, paths: ['/goals'] },
-  { id: 'sanctuary', label: 'Sanctuary', to: '/values', icon: MoonStar, paths: ['/values'] }
+  { id: 'focus', label: 'Focus', to: '/focus', icon: Timer, paths: ['/focus'] },
+  { id: 'horizon', label: 'Goals', to: '/goals', icon: Target, paths: ['/goals'] },
+  { id: 'sanctuary', label: 'Deen & Habits', to: '/values', icon: MoonStar, paths: ['/values'] }
 ];
 
 const commandDestinations = [
-  { label: 'Faith & Spirituality', detail: 'Qur’an, daily practice and spiritual reflection', to: '/values', icon: MoonStar },
-  { label: 'Habits & Self-Control', detail: 'Build routines and personal commitments', to: '/habits', icon: Heart },
+  { label: 'Deen & Habits', detail: 'Salah, daily habits, self-control and private notes', to: '/values', icon: MoonStar },
+  { label: 'Daily Habits', detail: 'Build routines and personal commitments', to: '/habits', icon: Heart },
   { label: 'Education & Learning', detail: 'Learning paths, lessons and private library', to: '/learning-library', icon: GraduationCap },
   { label: 'Projects & Milestones', detail: 'Connect meaningful work to your goals', to: '/goals', icon: Target },
   { label: 'Reviews & Insights', detail: 'Reflect on evidence and patterns over time', to: '/growth', icon: TrendingUp }
@@ -174,7 +174,7 @@ export function AppShell() {
     } else document.title = 'Amstreem Atlas';
     return () => { document.title = 'Amstreem Atlas'; };
   }, [focusActive, focusTimer.kind, focusClock, focusContext, current?.label]);
-  const faithTabLabel = quickReligion === 'islam' ? 'Deen' : quickReligion === 'christianity' ? 'Faith & Reflection' : 'Daily Reflection';
+  const faithTabLabel = 'Deen & Habits';
   const activeTabs: { label: string; to: string; feature?: string }[] = [];
   return <div className={"app-frame" + (booting ? " atlas-booting" : "")} onPointerDownCapture={event=>setPortalOrigin(event.clientX,event.clientY)}>
     <CursorAura/><SparkBurst/><EnergyVortex/>
@@ -260,8 +260,8 @@ export function AppShell() {
       <nav className="atlas-mobile-dock" aria-label="Primary navigation">
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
         <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
-        <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Horizon</span></NavLink>
-        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Sanctuary</span></NavLink>
+        <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
+        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>Deen & Habits</span></NavLink>
         <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>
