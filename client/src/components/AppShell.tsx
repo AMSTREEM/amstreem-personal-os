@@ -24,16 +24,15 @@ const MotionNavLink = motion.create(NavLink);
 const rooms = [
   { id: 'today', label: 'Today', to: '/residence', icon: House, paths: ['/residence'] },
   { id: 'focus', label: 'Focus', to: '/focus', icon: Timer, paths: ['/focus'] },
-  { id: 'horizon', label: 'Goals', to: '/goals', icon: Target, paths: ['/goals'] },
-  { id: 'sanctuary', label: 'Deen & Habits', to: '/values', icon: MoonStar, paths: ['/values'] }
+  { id: 'horizon', label: 'Goals & Projects', to: '/goals', icon: Target, paths: ['/goals'] },
+  { id: 'second-brain', label: 'Second Brain', to: '/learning-library', icon: BookOpen, paths: ['/learning-library'] }
 ];
 
 const commandDestinations = [
-  { label: 'Deen & Habits', detail: 'Salah, daily habits, self-control and private notes', to: '/values', icon: MoonStar },
-  { label: 'Daily Habits', detail: 'Build routines and personal commitments', to: '/habits', icon: Heart },
-  { label: 'Education & Learning', detail: 'Learning paths, lessons and private library', to: '/learning-library', icon: GraduationCap },
-  { label: 'Projects & Milestones', detail: 'Connect meaningful work to your goals', to: '/goals', icon: Target },
-  { label: 'Reviews & Insights', detail: 'Reflect on evidence and patterns over time', to: '/growth', icon: TrendingUp }
+  { label: 'Today', detail: 'Daily command, priorities, habits and faith rhythm', to: '/residence', icon: House },
+  { label: 'Focus', detail: 'Single-task deep work cockpit', to: '/focus', icon: Timer },
+  { label: 'Goals & Projects', detail: 'Direction, milestones and calendar', to: '/goals', icon: Target },
+  { label: 'Second Brain', detail: 'Journal, notes, learning and life telemetry', to: '/learning-library', icon: BookOpen }
 ];
 
 type QuickPrayer = { prayer: string; completed: number; on_time: number };
@@ -123,12 +122,9 @@ export function AppShell() {
     } catch (error) { setQuickTaskError(error instanceof Error ? error.message : 'Could not save task.'); }
     finally { setQuickTaskSaving(false); }
   }
-  const visibleRooms = rooms.map(item => item.id === 'sanctuary' ? { ...item, label: quickReligion === 'islam' ? 'Deen & Habits' : quickReligion === 'christianity' ? 'Faith & Habits' : 'Habits & Growth' } : item);
-  const visibleCommandDestinations = commandDestinations.map(item => item.to === '/values' ? { ...item, label: quickReligion === 'islam' ? 'Deen & Habits' : quickReligion === 'christianity' ? 'Faith & Habits' : 'Habits & Growth', detail: quickReligion === 'islam' ? 'Daily practice, personal habits and reflection' : quickReligion === 'christianity' ? 'Devotional practice, Scripture, prayer and fellowship' : 'Daily habits, intention and personal growth' } : item);
-  const commandItems = useMemo(() => [
-    ...visibleRooms.map((item,index) => ({label:item.label,detail:'Open room',to:item.to,shortcut:'⌘ '+(index+1),icon:item.icon})),
-    ...visibleCommandDestinations.map(item => ({...item,shortcut:''}))
-  ].filter(item => (item.label+' '+item.detail).toLowerCase().includes(commandQuery.toLowerCase())),[commandQuery,quickReligion]);
+  const visibleRooms = rooms;
+  const visibleCommandDestinations = commandDestinations;
+  const commandItems = useMemo(() => visibleRooms.map((item,index) => ({label:item.label,detail:commandDestinations[index]?.detail || 'Open room',to:item.to,shortcut:'⌘ '+(index+1),icon:item.icon})).filter(item => (item.label+' '+item.detail).toLowerCase().includes(commandQuery.toLowerCase())),[commandQuery,quickReligion]);
   const location = useLocation();
   const entrancePreset = useEntrancePreset(location.pathname);
   const quickDate = atlasDate();
@@ -281,7 +277,7 @@ export function AppShell() {
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
         <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
         <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
-        <NavLink to="/values" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><MoonStar size={18}/><span>{visibleRooms[3].label}</span></NavLink>
+        <NavLink to="/learning-library" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><BookOpen size={18}/><span>Brain</span></NavLink>
         {quickReligion === 'islam' && <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>}
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>
