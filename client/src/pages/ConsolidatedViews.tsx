@@ -9,10 +9,10 @@ import { PageHeader } from '../components/ui';
 export function HabitsSelfControlView() {
   const [workspace,setWorkspace]=useState<'habits'|'self-control'|'all'>('habits');
   const switcher=<nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Choose habits workspace">
-    {([{id:'habits',label:'Daily Habits'},{id:'self-control',label:'Self-Control'},{id:'all',label:'Show All'}] as const).map(tab=><button key={tab.id} type="button" className={workspace===tab.id?'is-active':''} aria-pressed={workspace===tab.id} onClick={()=>setWorkspace(tab.id)}>{tab.label}</button>)}
+    {([{id:'habits',label:'Habits'},{id:'self-control',label:'Self-control'},{id:'all',label:'Show All'}] as const).map(tab=><button key={tab.id} type="button" className={workspace===tab.id?'is-active':''} aria-pressed={workspace===tab.id} onClick={()=>setWorkspace(tab.id)}>{tab.label}</button>)}
   </nav>;
   return <div className="stack habits-self-control-view daily-rhythm-sanctuary">
-    <PageHeader eyebrow="ROOM 02 / DAILY RHYTHM" title="Habits & Self-Control" description="Build the routines you want to keep, honour your personal commitments, and learn from the days that do not go to plan." />
+    <PageHeader eyebrow="ROOM 02 / DAILY RHYTHM" title="Deen & Habits" description="Keep your salah, faith, daily habits, self-control and private reflections together in one calm space." />
     <SelfControlPage embedded afterHeatmap={switcher} showTrackerContent={workspace==='self-control'||workspace==='all'} />
     {(workspace==='habits'||workspace==='all') && <section className="habits-module-section habits-module-section--positive">
       <div className="habits-module-heading"><span className="module-kicker">DAILY POSITIVE HABITS</span><h2>Small actions, repeated.</h2><p>Check off the routines you want to build and watch consistency take shape.</p></div>
