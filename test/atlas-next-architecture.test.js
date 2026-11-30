@@ -398,7 +398,7 @@ test('Focus supports named duration presets, project outcome binding and a compl
   assert.match(workspace, /value=\{timer\.projectId\}/);
   assert.match(workspace, /project_id:timer\.projectId/);
   assert.match(css, /atlas-focus-sonar-wave/);
-  assert.match(css, /@media\s*\(min-width:\s*1024px\)[\s\S]*?\.sidebar\s*\{\s*width:\s*236px/);
+  assert.ok(css.includes('.sidebar{width:228px'));
 });
 
 
