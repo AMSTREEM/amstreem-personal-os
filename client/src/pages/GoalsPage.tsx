@@ -32,7 +32,7 @@ export function GoalsPage() {
   const [targetDate, setTargetDate] = useState('');
   const [category, setCategory] = useState('Personal');
   const [horizon,setHorizon]=useState<'short-term'|'long-term'>('long-term');
-  const [activeWorkspace,setActiveWorkspace]=useState<'goals'|'projects'|'learning'|'all'|'calendar'>('goals');
+  const [activeWorkspace,setActiveWorkspace]=useState<'constellation'|'goals-projects'|'calendar'>('constellation');
   const [pendingConstellationTarget,setPendingConstellationTarget]=useState<{kind:'goal'|'project'|'learning';id:number}|null>(null);
   const [selectedGoalId,setSelectedGoalId]=useState<number|null>(null);
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
@@ -67,7 +67,7 @@ export function GoalsPage() {
     const handleConstellationSelect = (event: Event) => {
       const detail = (event as CustomEvent<{kind:'goal'|'project'|'learning';id:number}>).detail;
       if (!detail) return;
-      setActiveWorkspace(detail.kind === 'goal' ? 'goals' : 'all');
+      setActiveWorkspace(detail.kind === 'goal' ? 'constellation' : 'goals-projects');
       if(detail.kind==='goal')setSelectedGoalId(detail.id);
       setPendingConstellationTarget(detail);
     };
@@ -90,7 +90,7 @@ export function GoalsPage() {
   const selectedWork=selectedGoal?workByGoal.get(selectedGoal.id):null;
 
   return <Cascade className="stack growth-horizon-layout goals-horizon">
-    <PageHeader eyebrow="DIRECTION / LONG GAME" title="Goals & Milestones" description="Keep meaningful outcomes visible, with progress earned through linked tasks, completed lessons and project milestones." />
+    <PageHeader eyebrow="DIRECTION / LONG GAME" title="Goals & Projects" description="Keep meaningful outcomes visible, with progress earned through linked tasks, completed lessons and project milestones." />
     <LifeConstellation goals={(goals.data||[]).map(({id,title})=>({id,title}))} projects={(projects.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} paths={(paths.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} />
     <AnimatePresence>
       {selectedGoal&&<motion.div className="atlas-goal-drawer-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setSelectedGoalId(null)}>
@@ -106,10 +106,10 @@ export function GoalsPage() {
         </motion.aside>
       </motion.div>}
     </AnimatePresence>
-    <nav className="growth-workspace-switcher" aria-label="Horizon views">
-      {([{id:'goals',label:'Constellation'},{id:'all',label:'Milestones'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
+    <nav className="growth-workspace-switcher" aria-label="Goals and projects views">
+      {([{id:'constellation',label:'Constellation Map'},{id:'goals-projects',label:'Goals & Projects'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
-    {(activeWorkspace==='goals'||activeWorkspace==='all') && <section id="goals-workspace" className="growth-view-section atlas-constellation-target">
+    {(activeWorkspace==='constellation'||activeWorkspace==='goals-projects') && <section id="goals-workspace" className="growth-view-section atlas-constellation-target">
     <div className="growth-section-heading"><span className="eyebrow">01 / DIRECTION</span><h2>Goals & milestones</h2><p>Set outcomes and let linked work provide the evidence of progress.</p></div>
     <Card>
       <div className="card-heading"><div><h2>Set a direction</h2><p>Describe an outcome, not a vague aspiration.</p></div></div>
@@ -145,19 +145,16 @@ export function GoalsPage() {
             {work.paths.slice(0,2).map(path => <div key={'l'+path.id}><BookOpen size={13}/><span>{path.title}</span><small>{path.lessons.filter(lesson=>lesson.status==='Completed').length}/{path.lessons.length} lessons</small></div>)}
           </div> : <p className="goal-no-work">Give this goal a first step by connecting a project or task.</p>}
           <div className="goal-card__bottom"><span className="goal-meta-chip"><Target size={12}/>{goal.target_date ? 'Target ' + goal.target_date : 'No target date'}</span><span className="goal-meta-chip"><Clock3 size={12}/>{work?.focusMinutes ?? 0}m focus invested</span><span>{work?.completed ?? 0} of {work?.total ?? 0} verified actions</span></div>
-          <div className="goal-link-actions"><Link to="/goals#projects-workspace" className="text-link">Add project <ArrowRight size={13}/></Link><Link to="/execution" className="text-link">Add task <ArrowRight size={13}/></Link></div>
+          <div className="goal-link-actions"><Link to="/goals#projects-workspace" className="text-link">Add project <ArrowRight size={13}/></Link><Link to="/focus" className="text-link">Add task <ArrowRight size={13}/></Link></div>
         </Card></SpatialTiltCard>;
       }) : <Card><EmptyState title="Give your effort a direction." detail="Your active goals will live here. Start with one outcome that genuinely matters." /></Card>}
     </div>
     </section>}
-    {(activeWorkspace==='projects'||activeWorkspace==='all') && <section id="projects-workspace" className="growth-view-section atlas-constellation-target">
+    {(activeWorkspace==='goals-projects') && <section id="projects-workspace" className="growth-view-section atlas-constellation-target">
       <div className="growth-section-heading"><span className="eyebrow">02 / BUILD</span><h2>Projects</h2><p>Turn a goal into a body of work, with target dates, linked goals and meaningful milestones.</p></div>
       <ProjectsPage embedded />
     </section>}
-    {(activeWorkspace==='learning'||activeWorkspace==='all') && <section id="learning-workspace" className="growth-view-section atlas-constellation-target">
-      <div className="growth-section-heading"><span className="eyebrow">03 / DEVELOP</span><h2>Learning paths</h2><p>Connect skills and structured lessons to the direction they support.</p></div>
-      <LearningPage embedded />
-    </section>}
+
     {activeWorkspace==='calendar' && <section id="calendar-workspace" className="growth-view-section"><CalendarPage embedded /></section>}
   </Cascade>;
 }
