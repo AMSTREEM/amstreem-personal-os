@@ -33,7 +33,7 @@ type Announcement = { id: number; title: string; body: string; kind: string; cre
 type DailyReview = { id: number; period_type: 'daily' | 'weekly'; period_start: string; period_end: string; wins: string; challenges: string; lessons: string; next_focus: string; intention: string; priority_task_ids: number[]; alignment_complete: number; shutdown_complete: number; updated_at: string };
 type AnnouncementFeed = { items: Announcement[]; readIds: number[] };
 type CalendarSummary = { streaks: Record<string, { current: number; best: number }> };
-type SelfControlSummary = { summary: { id: number; name: string; symbol: string; streak: number; longest_days: number; last_slip: string | null }[] };
+type SelfControlSummary = { summary: { id: number; name: string; symbol: string; streak: number; longest_days: number; last_slip: string | null }[]; history?: { date: string; checkins: number; clean: number; slips: number; habits: number }[] };
 type StoredTimer = { remaining: number; deadline: number | null; taskId?: string; lessonId?: string; projectId?: string };
 type FocusSession = { session_date: string; minutes: number; focus: string };
 const TIMER_KEY = 'atlas-focus-timer-v1';
@@ -277,6 +277,7 @@ export function TodayPage() {
   const activityPulse = Math.round(scoreDimensions.reduce((sum, item) => sum + item.score, 0) / 3);
 
   const dailyStreak=Math.max(habitStreak,religion==='none'?0:(calendarSummary.data?.streaks.faith.current??0),calendarSummary.data?.streaks.habits.current??0);
+  const proofConsistency=useMemo(()=>Array.from({length:7},(_,index)=>{const date=new Date(today+'T12:00:00');date.setDate(date.getDate()-(6-index));const key=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const row=selfControl.data?.history?.find(item=>item.date===key);return {label:new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',weekday:'short'}).format(date),active:!!row&&(row.checkins+row.habits)>0};}),[today,selfControl.data?.history]);
   const finishRitual=(values:{first:string;second:string;third:string;fourth:string})=>{if(ritualMode==='morning'){setDailyIntention(values.first);saveDaily.mutate({intention:values.first,priority_task_ids:priorityTaskIds,alignment_complete:1},{onSuccess:()=>{playAtlasFeedback('complete');triggerSparkBurst(window.innerWidth/2,window.innerHeight*.42);setRitualMode(null);navigate('/focus');}});}else{setShutdownWins(values.first);setShutdownLessons(values.second);setShutdownChallenges(values.third);setShutdownNextFocus(values.fourth);saveDaily.mutate({wins:values.first,lessons:values.second,challenges:values.third,next_focus:values.fourth,shutdown_complete:[values.first,values.third,values.second,values.fourth].every(v=>v.trim())?1:0},{onSuccess:()=>{playAtlasFeedback('complete');triggerSparkBurst(window.innerWidth/2,window.innerHeight*.42);setRitualMode(null);}});}};
   return <Cascade className="stack today-dashboard">
     <section className="residence-band residence-band--orientation" aria-label="Today's orientation">
@@ -491,6 +492,6 @@ export function TodayPage() {
       </Card></div>
     </section>
     <AnimatePresence>{ritualMode&&<RitualDeck mode={ritualMode} religion={religion} initial={{intention:dailyIntention,wins:shutdownWins,lessons:shutdownLessons,challenges:shutdownChallenges,nextFocus:shutdownNextFocus}} priorityCount={priorityTaskIds.length} activityPulse={activityPulse} onClose={()=>setRitualMode(null)} onComplete={finishRitual}/>}</AnimatePresence>
-    {artifactOpen&&<DailyArtifact date={today} pulse={activityPulse} focusMinutes={overview.data?.todayMin||0} streak={dailyStreak} onClose={()=>setArtifactOpen(false)}/>}
+    {artifactOpen&&<DailyArtifact date={today} pulse={activityPulse} focusMinutes={overview.data?.todayMin||0} streak={dailyStreak} consistency={proofConsistency} onClose={()=>setArtifactOpen(false)}/>}
   </Cascade>;
 }
