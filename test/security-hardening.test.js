@@ -152,7 +152,7 @@ test('Room 3 uses the unified FocusWorkspace route and preserves project/task bo
   assert.match(app, /path="\/tasks" element={<LegacyRedirect to="\/focus" \/>}/);
   assert.match(app, /path="\/focus" element={<FocusWorkspace \/>}/);
   assert.match(shell, /to: '\/focus'/);
-  assert.match(shell, /label: 'Focus & Flow', to: '\/focus'/);
+  assert.match(shell, /label: 'Focus', to: '\/focus'/);
   assert.match(css, /\.execution-heading/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8'), /project/i);
 });
@@ -271,7 +271,7 @@ test('Room 3 has a dedicated Focus Room with safe context handoffs and a persist
   assert.match(app, /path="\/actions" element={<LegacyRedirect to="\/focus" \/>}/);
   assert.match(app, /path="\/focus" element={<FocusWorkspace \/>}/);
   assert.match(shell, /paths: \['\/focus'\]/);
-  assert.match(shell, /label: 'Focus & Flow', to: '\/focus'/);
+  assert.match(shell, /label: 'Focus', to: '\/focus'/);
   assert.match(shell, /navigate\('\/focus'\)/);
   assert.match(shell, /className="atlas-command-dock"/);
   assert.match(workspace, /!isFocusRoute && <section className="execution-projects-panel">/);
