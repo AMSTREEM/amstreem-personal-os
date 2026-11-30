@@ -7232,3 +7232,36 @@ html, body, #root, .app-frame, .main-area, .page-container {
 .atlas-focus-sonar i:nth-child(2) { animation-delay:.13s; }
 @keyframes atlas-focus-sonar-wave { 0% { opacity:.8; transform:scale(.72); } 100% { opacity:0; transform:scale(1.28); } }
 @media(prefers-reduced-motion:reduce) { .atlas-focus-sonar i { animation:none; opacity:0; } }
+
+
+/* First-run Today quickstart and mercy-first rhythm */
+.atlas-today-quickstart{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:12px;margin:18px 0 12px}
+.atlas-today-quickstart__capture,.atlas-today-intention{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;border:1px solid var(--border-subtle,rgba(150,160,185,.18));border-radius:16px;background:var(--surface-card,rgba(255,255,255,.035))}
+.atlas-today-quickstart input,.atlas-today-intention input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit}
+.atlas-today-intention label{white-space:nowrap;font-size:12px;color:var(--text-muted, #9299aa)}
+.atlas-today-quickstart button,.atlas-today-intention button{border:0;border-radius:10px;padding:8px 12px;background:var(--accent-soft,rgba(205,174,116,.16));color:inherit;font-weight:650}
+.atlas-salah-anchors{margin:12px 0;padding:16px;border:1px solid var(--border-subtle,rgba(150,160,185,.18));border-radius:18px;background:var(--surface-card,rgba(255,255,255,.025))}
+.atlas-salah-anchors__heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.atlas-salah-anchors__heading b{font-size:13px}
+.atlas-salah-anchors__list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.atlas-salah-anchors__list span{display:grid;gap:4px;padding:10px;border-radius:12px;background:rgba(150,160,185,.07);border:1px solid transparent}
+.atlas-salah-anchors__list span.is-current{border-color:var(--accent,#c9a66b);background:var(--accent-soft,rgba(205,174,116,.12))}
+.atlas-salah-anchors__list small{font-size:11px;color:var(--text-muted,#9299aa)}
+.atlas-salah-anchors__list b{font-size:13px}
+.atlas-today-view-toggle{display:flex;justify-content:flex-end;gap:4px;margin:14px 0}
+.atlas-today-view-toggle button{border:1px solid var(--border-subtle,rgba(150,160,185,.18));border-radius:999px;padding:8px 13px;background:transparent;color:inherit;font-size:12px}
+.atlas-today-view-toggle button.is-active{background:var(--accent-soft,rgba(205,174,116,.16));border-color:var(--accent,#c9a66b)}
+.atlas-next-best-step{display:grid;gap:5px;margin:12px 0 18px;padding:16px 18px;border-radius:18px;border:1px solid var(--border-subtle,rgba(150,160,185,.18));background:linear-gradient(120deg,rgba(205,174,116,.10),rgba(150,160,185,.035))}
+.atlas-next-best-step>b{font-size:17px}
+.atlas-next-best-step p{margin:0;color:var(--text-muted,#9299aa);font-size:13px}
+.atlas-next-best-step a{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-weight:650;font-size:13px}
+.atlas-rolling-rhythm{display:flex;align-items:center;gap:16px;margin:12px 0;padding:14px 16px;border:1px solid var(--border-subtle,rgba(150,160,185,.18));border-radius:18px;background:var(--surface-card,rgba(255,255,255,.025))}
+.atlas-rolling-rhythm__ring{position:relative;width:72px;height:72px;flex:none}
+.atlas-rolling-rhythm__ring svg{width:100%;height:100%;transform:rotate(0)}
+.atlas-rolling-rhythm__ring>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
+.atlas-rolling-rhythm__ring>span small{font-size:11px;color:var(--text-muted,#9299aa)}
+.atlas-rolling-rhythm__copy{display:grid;gap:4px;min-width:0}
+.atlas-rolling-rhythm__copy>b{font-size:14px}
+.atlas-rolling-rhythm__copy p{margin:0;color:var(--text-muted,#9299aa);font-size:12px}
+.atlas-rolling-rhythm__copy>small{font-size:10px;letter-spacing:.09em;color:var(--text-muted,#9299aa)}
+@media(max-width:720px){.atlas-today-quickstart{grid-template-columns:1fr}.atlas-salah-anchors__heading{align-items:flex-start;flex-direction:column}.atlas-salah-anchors__list{gap:5px}.atlas-salah-anchors__list span{padding:8px 5px}.atlas-salah-anchors__list small{font-size:9px}.atlas-salah-anchors__list b{font-size:11px}.atlas-today-view-toggle{justify-content:stretch}.atlas-today-view-toggle button{flex:1}.atlas-rolling-rhythm{align-items:flex-start}}
