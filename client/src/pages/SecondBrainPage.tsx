@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Brain, CalendarDays, NotebookPen, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
@@ -17,7 +18,11 @@ function dateKey(date: Date) {
 }
 
 export function SecondBrainPage() {
-  const [activeTab, setActiveTab] = useState<'journal'|'library'|'telemetry'>('journal');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'journal'|'library'|'telemetry'>(requestedTab === 'library' || requestedTab === 'telemetry' ? requestedTab : 'journal');
+  useEffect(() => { setActiveTab(requestedTab === 'library' || requestedTab === 'telemetry' ? requestedTab : 'journal'); }, [requestedTab]);
+  const selectTab = (tab: 'journal'|'library'|'telemetry') => { setActiveTab(tab); setSearchParams({ tab }, { replace: true }); };
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
   const religionSetting = (settings.data?.religion || settings.data?.faith_tradition || 'none').toLowerCase();
   const religion = ['none','general','prefer_not_to_say','other','secular'].includes(religionSetting) ? 'none' : religionSetting;
@@ -44,9 +49,9 @@ export function SecondBrainPage() {
   return <div className="second-brain-room">
     <PageHeader eyebrow="ROOM 04 / PERSONAL KNOWLEDGE" title="Second Brain" description="A private place to think clearly, capture what matters, learn deliberately and see the patterns forming over time." />
     <nav className="second-brain-tabs" aria-label="Second Brain sections">
-      <button type="button" className={activeTab === 'journal' ? 'is-active' : ''} aria-pressed={activeTab === 'journal'} onClick={() => setActiveTab('journal')}><NotebookPen size={15}/> Daily Journal</button>
-      <button type="button" className={activeTab === 'library' ? 'is-active' : ''} aria-pressed={activeTab === 'library'} onClick={() => setActiveTab('library')}><BookOpen size={15}/> Notes & Library</button>
-      <button type="button" className={activeTab === 'telemetry' ? 'is-active' : ''} aria-pressed={activeTab === 'telemetry'} onClick={() => setActiveTab('telemetry')}><CalendarDays size={15}/> Habit & Life Telemetry</button>
+      <button type="button" className={activeTab === 'journal' ? 'is-active' : ''} aria-pressed={activeTab === 'journal'} onClick={() => selectTab('journal')}><NotebookPen size={15}/> Daily Journal</button>
+      <button type="button" className={activeTab === 'library' ? 'is-active' : ''} aria-pressed={activeTab === 'library'} onClick={() => selectTab('library')}><BookOpen size={15}/> Notes & Library</button>
+      <button type="button" className={activeTab === 'telemetry' ? 'is-active' : ''} aria-pressed={activeTab === 'telemetry'} onClick={() => selectTab('telemetry')}><CalendarDays size={15}/> Habit & Life Telemetry</button>
     </nav>
     {activeTab === 'journal' && <section className="second-brain-panel">
       <div className="second-brain-section-heading"><div><span className="eyebrow">NOTICE / RECORD / LEARN</span><h2>{journalTitle}</h2><p>Write honestly, revisit earlier entries and carry one useful insight forward.</p></div><Sparkles size={18}/></div>
