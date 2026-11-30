@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, CheckCircle2, Clock3, FolderKanban, Heart, ListChecks, Plus, Target } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -26,6 +27,7 @@ export function GoalsPage() {
   const [horizon,setHorizon]=useState<'short-term'|'long-term'>('long-term');
   const [activeWorkspace,setActiveWorkspace]=useState<'goals'|'projects'|'learning'|'all'|'calendar'>('goals');
   const [pendingConstellationTarget,setPendingConstellationTarget]=useState<{kind:'goal'|'project'|'learning';id:number}|null>(null);
+  const [selectedGoalId,setSelectedGoalId]=useState<number|null>(null);
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
   const projects = useQuery({ queryKey: ['projects'], queryFn: () => api<Project[]>('/projects') });
   const tasks = useQuery({ queryKey: ['tasks'], queryFn: () => api<Task[]>('/tasks') });
@@ -59,6 +61,7 @@ export function GoalsPage() {
       const detail = (event as CustomEvent<{kind:'goal'|'project'|'learning';id:number}>).detail;
       if (!detail) return;
       setActiveWorkspace(detail.kind === 'goal' ? 'goals' : 'all');
+      if(detail.kind==='goal')setSelectedGoalId(detail.id);
       setPendingConstellationTarget(detail);
     };
     window.addEventListener('atlas:constellation-select', handleConstellationSelect);
@@ -76,9 +79,26 @@ export function GoalsPage() {
     setPendingConstellationTarget(null);
   }, [activeWorkspace,pendingConstellationTarget]);
 
+  const selectedGoal=goals.data?.find(goal=>goal.id===selectedGoalId)||null;
+  const selectedWork=selectedGoal?workByGoal.get(selectedGoal.id):null;
+
   return <Cascade className="stack growth-horizon-layout goals-horizon">
     <PageHeader eyebrow="DIRECTION / LONG GAME" title="Goals & Milestones" description="Keep meaningful outcomes visible, with progress earned through linked tasks, completed lessons and project milestones." />
     <LifeConstellation goals={(goals.data||[]).map(({id,title})=>({id,title}))} projects={(projects.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} paths={(paths.data||[]).map(({id,title,goal_id})=>({id,title,goal_id}))} />
+    <AnimatePresence>
+      {selectedGoal&&<motion.div className="atlas-goal-drawer-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setSelectedGoalId(null)}>
+        <motion.aside className="atlas-goal-drawer" role="dialog" aria-modal="true" aria-label={selectedGoal.title} initial={{opacity:0,x:24,y:8}} animate={{opacity:1,x:0,y:0}} exit={{opacity:0,x:18}} transition={{type:'spring',stiffness:300,damping:30}} onClick={event=>event.stopPropagation()}>
+          <div className="atlas-goal-drawer__top"><span className="atlas-instrument-kicker">GOAL / LINKED EVIDENCE</span><button type="button" className="icon-button" onClick={()=>setSelectedGoalId(null)} aria-label="Close goal details">×</button></div>
+          <h2>{selectedGoal.title}</h2><p>{selectedGoal.detail||'A meaningful outcome, built through small connected actions.'}</p>
+          <div className="atlas-goal-drawer__progress"><span>VERIFIED PROGRESS</span><b>{selectedWork?.progress||0}%</b><i><span style={{width:(selectedWork?.progress||0)+'%'}}/></i></div>
+          <div className="atlas-goal-drawer__section"><b>Milestones</b><small>{selectedWork?.completed||0}/{selectedWork?.total||0} linked actions complete</small>
+            {selectedWork?.projects.flatMap(project=>project.milestones).map(milestone=><label key={milestone.id}><input type="checkbox" checked={!!milestone.completed} disabled={toggleMilestone.isPending} onChange={event=>toggleMilestone.mutate({id:milestone.id,completed:event.target.checked})}/><span>{milestone.title}</span></label>)}
+            {!selectedWork?.projects.some(project=>project.milestones.length>0)&&<p>No milestones linked yet. Add them through a connected project.</p>}
+          </div>
+          <div className="atlas-goal-drawer__actions"><Link to={'/focus?focus='+encodeURIComponent(selectedGoal.title)}><Target size={14}/> Focus on this goal</Link><Link to="/goals#projects-workspace">Open linked projects <ArrowRight size={13}/></Link></div>
+        </motion.aside>
+      </motion.div>}
+    </AnimatePresence>
     <nav className="growth-workspace-switcher" aria-label="Horizon views">
       {([{id:'goals',label:'Constellation'},{id:'all',label:'Milestones'},{id:'calendar',label:'Calendar'}] as const).map(tab=><button key={tab.id} type="button" className={activeWorkspace===tab.id?'is-active':''} aria-pressed={activeWorkspace===tab.id} onClick={()=>setActiveWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
