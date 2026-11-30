@@ -111,7 +111,8 @@ test('Self-Control consistency uses dated records and positive habit check-ins, 
   assert.match(server, /return \{\.\.\.habit,streak\}/);
   assert.match(selfControl, /verified clean check-ins/);
   assert.match(rituals, /invalidateQueries\(\{ queryKey: \['self-control'\] \}\)/);
-  assert.match(shell, /label: 'Deen & Habits'/);
+  assert.match(shell, /label: 'Second Brain'/);
+  assert.doesNotMatch(shell, /label: 'Deen & Habits'/);
   assert.match(shell, /Faith & Spirituality/);
   assert.match(shell, /Deen & Habits/);
 });
@@ -219,18 +220,18 @@ test('Room 4 visual craft uses semantic tokens, responsive spacing, motion and r
 
 
 test('Room 4 presents learning, library, reviews and insights together without moving intelligence into Residence', () => {
-  const consolidated = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ConsolidatedViews.tsx'), 'utf8');
+  const brain = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'SecondBrainPage.tsx'), 'utf8');
   const goals = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'GoalsPage.tsx'), 'utf8');
   const learning = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LearningPage.tsx'), 'utf8');
   const library = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LibraryPage.tsx'), 'utf8');
   const reviews = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ReviewsPage.tsx'), 'utf8');
   const insights = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'InsightsPage.tsx'), 'utf8');
   const residence = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'TodayPage.tsx'), 'utf8');
-  assert.match(goals, /<LearningPage embedded \/>/);
   assert.match(goals, /<ProjectsPage embedded \/>/);
-  assert.match(consolidated, /<LibraryPage embedded \/>/);
-  assert.match(consolidated, /<ReviewsPage embedded \/>/);
-  assert.match(consolidated, /<InsightsPage embedded \/>/);
+  assert.match(brain, /<LibraryPage embedded \/>/);
+  assert.match(brain, /<ReviewsPage embedded \/>/);
+  assert.match(brain, /<InsightsPage embedded \/>/);
+  assert.match(brain, /<LearningPage embedded \/>/);
   assert.match(learning, /Start Study Focus/);
   assert.match(library, /reading-items/);
   assert.match(library, /notes/);
@@ -250,7 +251,8 @@ test('Growth & Direction unifies constellation targets while Execution remains t
   const execution = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
   assert.ok(goals.indexOf('<LifeConstellation') < goals.indexOf('id="goals-workspace"'));
   assert.ok(goals.indexOf('id="goals-workspace"') < goals.indexOf('id="projects-workspace"'));
-  assert.ok(goals.indexOf('id="projects-workspace"') < goals.indexOf('id="learning-workspace"'));
+  assert.ok(goals.includes("label:'Goals & Projects'"));
+  assert.doesNotMatch(goals, /id="learning-workspace"/);
   assert.match(goals, /atlas:constellation-select/);
   assert.match(constellation, /atlas:constellation-select/);
   assert.match(goals, /atlas-goal-/);
