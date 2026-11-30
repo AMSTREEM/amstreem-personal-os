@@ -22,7 +22,7 @@ const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ defau
 const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
 const ValuesPage = lazy(() => import('./pages/ValuesPage').then(module => ({ default: module.ValuesPage })));
 const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
-const ReviewsInsightsView = lazy(() => import('./pages/ConsolidatedViews').then(module => ({ default: module.ReviewsInsightsView })));
+const SecondBrainPage = lazy(() => import('./pages/SecondBrainPage').then(module => ({ default: module.SecondBrainPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(module => ({ default: module.SettingsPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })));
 
@@ -54,30 +54,32 @@ export function App() {
   return <Suspense fallback={<div className="app-loading app-loading--skeleton"><img className="brand-symbol" src="/assets/brand/amstreem-symbol.svg" alt="" /><div className="atlas-skeleton-block"/><div className="atlas-skeleton-block atlas-skeleton-block--short"/><div className="atlas-skeleton-block atlas-skeleton-block--wide"/></div>}><Routes>
     <Route element={<AppShell />}>
       <Route index element={<Navigate to="/residence" replace />} />
-      {/* Canonical eight-view destinations */}
+      {/* Four canonical rooms; legacy routes resolve to their single owning room. */}
       <Route path="/residence" element={<TodayPage />} />
       <Route path="/home" element={<LegacyRedirect to="/residence" />} />
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
-      <Route path="/values" element={<ValuesPage />} />
+      <Route path="/values" element={<LegacyRedirect to="/residence" />} />
       <Route path="/quran" element={<QuranRoute />} />
       <Route path="/actions" element={<LegacyRedirect to="/focus" />} />
-      <Route path="/habits" element={<LegacyRedirect to="/values" />} />
+      <Route path="/habits" element={<LegacyRedirect to="/residence" />} />
       <Route path="/execution" element={<LegacyRedirect to="/focus" />} />
       <Route path="/focus" element={<FocusWorkspace />} />
       <Route path="/calendar" element={<LegacyRedirect to="/goals" />} />
       <Route path="/goals" element={<GoalsPage />} />
-      <Route path="/learning-library" element={<LegacyRedirect to="/values" />} />
-      <Route path="/growth" element={<ReviewsInsightsView />} />
-      <Route path="/reviews-insights" element={<LegacyRedirect to="/growth" />} />
+      <Route path="/learning-library" element={<SecondBrainPage />} />
+      <Route path="/growth" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/reviews-insights" element={<LegacyRedirect to="/learning-library" />} />
       {/* Legacy bookmarks and deep links remain valid and preserve query/hash context. */}
-      <Route path="/insights" element={<LegacyRedirect to="/growth" />} />
-      <Route path="/reviews" element={<LegacyRedirect to="/growth" />} />
-      <Route path="/rituals" element={<LegacyRedirect to="/values" />} />
-      <Route path="/self-control" element={<LegacyRedirect to="/values" />} />
+      <Route path="/insights" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/reviews" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/rituals" element={<LegacyRedirect to="/residence" />} />
+      <Route path="/self-control" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/projects" element={<LegacyRedirect to="/goals" />} />
       <Route path="/tasks" element={<LegacyRedirect to="/focus" />} />
-      <Route path="/learning" element={<LegacyRedirect to="/goals" />} />
-      <Route path="/library" element={<LegacyRedirect to="/values" />} />
+      <Route path="/learning" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/library" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/notes" element={<LegacyRedirect to="/learning-library" />} />
+      <Route path="/reading-items" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/admin" element={role === "admin" ? <AdminPage /> : <Navigate to="/today" replace />} />
       <Route path="*" element={<Navigate to="/today" replace />} />
