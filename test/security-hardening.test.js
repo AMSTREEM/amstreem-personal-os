@@ -119,6 +119,7 @@ test('Self-Control consistency uses dated records and positive habit check-ins, 
 
 test('Room 3 records focus completion once and derives linked work metrics from sessions', () => {
   const execution = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
+  const chronometer = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'fx', 'RotaryChronometer.tsx'), 'utf8');
   const learning = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LearningPage.tsx'), 'utf8');
   const goals = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'GoalsPage.tsx'), 'utf8');
   assert.match(server, /session_key TEXT UNIQUE/);
@@ -130,7 +131,8 @@ test('Room 3 records focus completion once and derives linked work metrics from 
   assert.match(server, /parent_task_id INTEGER REFERENCES tasks\(id\) ON DELETE CASCADE/);
   assert.match(server, /goal_id INTEGER REFERENCES goals\(id\) ON DELETE SET NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP\);/);
   assert.match(execution, /ACTIONS \/ DAILY EXECUTION/);
-  assert.match(execution, /\['15','Sprint · 15m'\],\['25','Pomodoro · 25m'\],\['50','Deep · 50m'\]/);
+  assert.match(execution, /<RotaryChronometer/);
+  assert.match(chronometer, /\[25,45,60\]/);
   assert.match(execution, /session_key:timer\.sessionKey/);
   assert.match(execution, /savedKeys\.current\.has\(timer\.sessionKey\)/);
   assert.match(execution, /distractions:timer\.distractions/);
@@ -296,6 +298,7 @@ test('Atlas rooms use distinct spatial layouts, an actionable task inspector and
   const consolidated = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ConsolidatedViews.tsx'), 'utf8');
   const goals = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'GoalsPage.tsx'), 'utf8');
   const focus = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
+  const chronometer = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'fx', 'RotaryChronometer.tsx'), 'utf8');
   assert.ok(css.includes('grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)'));
   assert.ok(css.includes('width:min(100%,820px)'));
   assert.ok(css.includes('.execution-split.has-task-inspector'));
@@ -308,7 +311,8 @@ test('Atlas rooms use distinct spatial layouts, an actionable task inspector and
   assert.match(goals, /goals-horizon/);
   assert.match(focus, /TASK INSPECTOR/);
   assert.match(focus, /inspectedSubtasks/);
-  assert.match(focus, /execution-timer-ring/);
+  assert.match(focus, /<RotaryChronometer/);
+  assert.match(chronometer, /length:60/);
   assert.ok(focus.includes('session_key:timer.sessionKey'));
 });
 
@@ -341,6 +345,7 @@ test('Atlas inner rooms use bespoke faith, task, chronograph, milestone and libr
   const values = read('client/src/pages/ValuesPage.tsx');
   const selfControl = read('client/src/pages/SelfControlPage.tsx');
   const focus = read('client/src/components/FocusWorkspace.tsx');
+  const chronometer = read('client/src/components/fx/RotaryChronometer.tsx');
   const goals = read('client/src/pages/GoalsPage.tsx');
   const learning = read('client/src/pages/LearningPage.tsx');
   const library = read('client/src/pages/LibraryPage.tsx');
@@ -350,7 +355,8 @@ test('Atlas inner rooms use bespoke faith, task, chronograph, milestone and libr
   assert.match(values, /rhythm-prayer-progress/);
   assert.match(values, /Unrecorded/);
   assert.match(selfControl, /self-rhythm-heatmap/);
-  assert.match(focus, /execution-timer-tick/);
+  assert.match(focus, /<RotaryChronometer/);
+  assert.match(chronometer, /length:60/);
   assert.match(focus, /is-running/);
   assert.match(focus, /execution-task-check--/);
   assert.match(goals, /goal-milestone-disclosure/);
@@ -362,6 +368,6 @@ test('Atlas inner rooms use bespoke faith, task, chronograph, milestone and libr
   assert.match(css, /appearance:none/);
   assert.match(css, /grid-template-columns:\s*repeat\(10,minmax\(0,1fr\)\);\s*gap:3px/);
   assert.match(css, /border-radius:4px/);
-  assert.match(css, /execution-timer-tick--major/);
+  assert.match(css, /atlas-rotary-chronometer__presets/);
   assert.match(css, /room4-resource--completed/);
 });
