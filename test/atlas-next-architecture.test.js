@@ -57,6 +57,8 @@ test('four primary destinations plus Qur’an and personal life areas shape the 
   assert.match(shell, /const rooms = \[/);
   assert.match(shell, /\^\[1-5\]\$/);
   assert.match(shell, /atlas-mobile-dock/);
+  assert.match(shell, /atlas-glass-command-bar/);
+  assert.match(shell, /atlas-glass-room__indicator/);
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.match(shell, /<span>Qur’an<\/span>/);
@@ -85,6 +87,11 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /max-age=31536000, immutable/);
   assert.match(server, /RENDER_GIT_COMMIT/);
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
+  assert.match(server, /relativePath === 'index\\.html'/);
+  assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v6/);
+  assert.match(read('client/src/styles.css'), /ATLAS \/ ARCHITECTURAL FULL-BLEED SHELL/);
+  assert.match(read('client/src/styles.css'), /atlas-glass-command-bar/);
 });
 
 
