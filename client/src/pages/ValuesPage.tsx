@@ -132,7 +132,7 @@ export function ValuesPage() {
     {createRecord.isError && <p className="inline-error">{createRecord.error.message}</p>}
     {prayer.isError && <p className="inline-error">{prayer.error.message}</p>}
     </>}
-    {sanctuaryWorkspace === 'habits' && <HabitsSelfControlView />}
+    {sanctuaryWorkspace === 'habits' && <HabitsSelfControlView religion={religion} />}
     {sanctuaryWorkspace === 'library' && <LearningLibraryView />}
     <style>{deenPageStyles}</style>
   </Cascade>;

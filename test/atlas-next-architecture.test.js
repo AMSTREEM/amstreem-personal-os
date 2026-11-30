@@ -470,3 +470,17 @@ test('Day Orrery exposes five Salah arcs only for Islam and tradition-specific a
   assert.match(today, /religion==='islam'\?'Alhamdulillah for…':'What are you grateful for\?'/);
   assert.match(ritual, /religion==='islam'\?'Evening Muhasabah':'Evening Reflection'/);
 });
+
+
+test('shared habits, goal categories and habit prompts follow the selected religion', () => {
+  const shared = read('client/src/pages/ConsolidatedViews.tsx');
+  const rituals = read('client/src/pages/RitualsPage.tsx');
+  const goals = read('client/src/pages/GoalsPage.tsx');
+  const today = read('client/src/pages/TodayPage.tsx');
+  assert.match(shared, /religion==='islam'\\?'Deen & Habits':religion==='christianity'\\?'Faith & Habits':'Habits & Growth'/);
+  assert.match(rituals, /religion==='islam'\\?\"e.g. Read Qur'an/);
+  assert.match(rituals, /religion==='christianity'\\?\"e.g. Read Scripture/);
+  assert.match(goals, /showFaithCategory = religion !== 'none' \\|\\| faithAreaSelected/);
+  assert.match(today, /area.id !== 'faith' \\|\\| religion !== 'none'/);
+  assert.match(today, /religion==='none'\\?'rhythm anchors':'faith \\/ rhythm anchors'/);
+});

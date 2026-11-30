@@ -20,6 +20,9 @@ export function RitualsPage({ embedded = false }: { embedded?: boolean }) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editGoalId, setEditGoalId] = useState('');
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
+  const setting = settings.data?.religion || settings.data?.faith_tradition || 'none';
+  const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
   const weekDates = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const day = new Date(date + 'T12:00:00');
@@ -49,7 +52,7 @@ export function RitualsPage({ embedded = false }: { embedded?: boolean }) {
       <span className="rituals-date">{new Intl.DateTimeFormat(undefined, { weekday:'long', month:'short', day:'numeric' }).format(new Date())}</span>
     </section></Card>
     <Card className="rituals-add-card"><details className="atlas-add-disclosure"><summary>+ Add habit</summary><form className="rituals-add rituals-add--linked" onSubmit={event => { event.preventDefault(); if (title.trim()) create.mutate(); }}>
-      <Field label="ADD A HABIT"><TextInput value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Read 10 pages, walk, revise Qur'an…" required maxLength={100} /></Field>
+      <Field label="ADD A HABIT"><TextInput value={title} onChange={event => setTitle(event.target.value)} placeholder={religion==='islam'?"e.g. Read Qur'an, walk, revise…":religion==='christianity'?"e.g. Read Scripture, walk, revise…":"e.g. Read 10 pages, walk, revise…"} required maxLength={100} /></Field>
       <Field label="LINK TO GOAL (OPTIONAL)"><select className="field-input" value={goalId} onChange={event => setGoalId(event.target.value)}><option value="">No linked goal</option>{goals.data?.filter(goal => goal.status === 'active').map(goal => <option key={goal.id} value={goal.id}>{goal.title}</option>)}</select></Field>
       <Button type="submit" disabled={create.isPending || !title.trim()}><Plus size={15} /> Add habit</Button>
     </form></details></Card>

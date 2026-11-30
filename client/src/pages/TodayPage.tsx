@@ -106,10 +106,10 @@ export function TodayPage() {
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
   const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
   const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
-  let selectedLifeAreas: string[] = lifeAreaCards.map(area => area.id);
+  let selectedLifeAreas: string[] = lifeAreaCards.filter(area => area.id !== 'faith' || religion !== 'none').map(area => area.id);
   try {
     const savedAreas = settings.data?.life_areas ? JSON.parse(settings.data.life_areas) : null;
-    if (Array.isArray(savedAreas)) selectedLifeAreas = savedAreas.filter((id: string) => lifeAreaCards.some(area => area.id === id));
+    if (Array.isArray(savedAreas)) selectedLifeAreas = savedAreas.filter((id: string) => lifeAreaCards.some(area => area.id === id) && (id !== 'faith' || religion !== 'none' || !!settings.data?.life_areas));
   } catch { /* Existing workspaces retain the full default set. */ }
   let showCalendar = true;
   if (settings.data?.features) { try { showCalendar = JSON.parse(settings.data.features).includes('calendar'); } catch { showCalendar = true; } }
@@ -313,7 +313,7 @@ export function TodayPage() {
       <section className="residence-day-ribbon" aria-label="Day progress">
         <div className="residence-day-ribbon__head"><span>DAY PROGRESS</span><b>{timeParts.find(item => item.type === 'hour')?.value}:{timeParts.find(item => item.type === 'minute')?.value} <small>WAT</small></b></div>
         <div className="residence-day-ribbon__track" aria-label={Math.round(dayProgress) + ' percent through the day'}><span className="residence-day-ribbon__elapsed" style={{ width: dayProgress + '%' }}/><i className="residence-day-ribbon__now" style={{ left: dayProgress + '%' }}><b>PRIVATE TIME</b></i></div>
-        <div className="residence-day-ribbon__foot"><span className="residence-day-ribbon__marks">{Array.from({ length: Math.min(8, completedFocusBlocks) }, (_, index) => <i className="is-focus" key={'f' + index}/>)}{Array.from({ length: Math.min(10, completedRhythmAnchors) }, (_, index) => <i className="is-anchor" key={'a' + index}/>)}</span><span>{completedFocusBlocks} focus blocks <em>·</em> {completedRhythmAnchors} faith / rhythm anchors</span></div>
+        <div className="residence-day-ribbon__foot"><span className="residence-day-ribbon__marks">{Array.from({ length: Math.min(8, completedFocusBlocks) }, (_, index) => <i className="is-focus" key={'f' + index}/>)}{Array.from({ length: Math.min(10, completedRhythmAnchors) }, (_, index) => <i className="is-anchor" key={'a' + index}/>)}</span><span>{completedFocusBlocks} focus blocks <em>·</em> {completedRhythmAnchors} {religion==='none'?'rhythm anchors':'faith / rhythm anchors'}</span></div>
       </section>
       {dailyReview?.alignment_complete && !editingAlignment ? <Card className="residence-intention-card">
         <div><span className="eyebrow">TODAY’S DAILY INTENTION</span><span className="residence-intention-mask"><motion.p initial={reduceMotion ? false : { y: "105%", opacity: 0 }} animate={{ y: "0%", opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.28, delay: 0.13, ease: [0.16, 1, 0.3, 1] }}>{dailyReview.intention}</motion.p></span></div>
@@ -349,12 +349,13 @@ export function TodayPage() {
       {lifeAreaCards.filter(area => selectedLifeAreas.includes(area.id)).map(area => {
         const Icon = area.icon;
         const linkedGoals = (goals.data || []).filter(goal => goal.status === 'active' && area.categories.includes((goal.category || '').toLowerCase()));
+        const title = area.id === 'faith' && religion === 'islam' ? 'Deen & Spirituality' : area.title;
         const detail = area.id === 'faith'
-          ? religion === 'islam' ? prayerCount + '/5 salah · ' + (rhythmCompleted || 0) + ' practices today' : (rhythmCompleted || 0) + ' faith activities today'
+          ? religion === 'islam' ? prayerCount + '/5 salah · ' + (rhythmCompleted || 0) + ' practices today' : religion === 'christianity' ? (faithCount || 0) + ' faith activities today' : (rhythmCompleted || 0) + ' personal growth activities today'
           : linkedGoals.length ? linkedGoals.length + ' active outcome' + (linkedGoals.length === 1 ? '' : 's') + ' connected' : area.detail + ' · Add an outcome when ready';
         return <Link className={'residence-pillar atlas-spotlight residence-pillar--' + area.tone} to={area.to} key={area.id}>
           <span className="residence-pillar__icon"><Icon size={19} strokeWidth={1.8}/></span>
-          <div><b>{area.title}</b><small>{detail}</small></div><ArrowRight size={14}/>
+          <div><b>{title}</b><small>{detail}</small></div><ArrowRight size={14}/>
         </Link>;
       })}
     </section>

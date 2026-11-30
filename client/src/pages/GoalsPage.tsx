@@ -20,6 +20,12 @@ type Path = { id:number; title:string; goal_id:number|null; lessons:{id:number;s
 
 export function GoalsPage() {
   const client = useQueryClient();
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
+  const setting = settings.data?.religion || settings.data?.faith_tradition || 'none';
+  const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
+  let faithAreaSelected = false;
+  try { faithAreaSelected = JSON.parse(settings.data?.life_areas || '[]').includes('faith'); } catch { faithAreaSelected = false; }
+  const showFaithCategory = religion !== 'none' || faithAreaSelected;
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
   const [targetDate, setTargetDate] = useState('');
@@ -109,7 +115,7 @@ export function GoalsPage() {
       <details className="atlas-add-disclosure"><summary>+ Add goal</summary><form className="form-stack" onSubmit={event => { event.preventDefault(); if (title.trim()) create.mutate(); }}>
         <Field label="Goal"><TextInput value={title} onChange={event => setTitle(event.target.value)} placeholder="What do you want to make real?" required /></Field>
         <Field label="Why it matters"><TextArea value={detail} onChange={event => setDetail(event.target.value)} placeholder="Add the context that will help you stay oriented." /></Field>
-        <Field label="Category"><select className="field-input" value={category} onChange={event => setCategory(event.target.value)}><option>Personal</option><option>Faith</option><option>Health</option><option>Learning</option><option>Career</option><option>Business</option><option>Finance</option></select></Field>
+        <Field label="Category"><select className="field-input" value={category} onChange={event => setCategory(event.target.value)}><option>Personal</option>{showFaithCategory && <option>Faith</option>}<option>Health</option><option>Learning</option><option>Career</option><option>Business</option><option>Finance</option></select></Field>
         <Field label="Horizon"><select className="field-input" value={horizon} onChange={event=>setHorizon(event.target.value as 'short-term'|'long-term')}><option value="short-term">Short-term</option><option value="long-term">Long-term</option></select></Field>
         <Field label="Target date"><TextInput type="date" value={targetDate} onChange={event => setTargetDate(event.target.value)} /></Field>
         <div><Button type="submit" disabled={create.isPending || !title.trim()}><Plus size={16} /> Add goal</Button></div>
@@ -120,7 +126,7 @@ export function GoalsPage() {
       {goals.data?.length ? goals.data.map(goal => {
         const work = workByGoal.get(goal.id);
         return <SpatialTiltCard key={goal.id} id={'atlas-goal-'+goal.id} className="goal-spatial-wrap atlas-constellation-target"><Card className="goal-card goal-card--connected atlas-spotlight">
-          <div className="goal-card__top"><span className="status-pill">{goal.category || 'Personal'} · {goal.horizon || 'long-term'}</span><Target size={17}/></div>
+          <div className="goal-card__top"><span className="status-pill">{(goal.category || 'Personal').toLowerCase()==='faith'&&religion==='islam'?'Deen':(goal.category || 'Personal').toLowerCase()==='faith'&&religion==='none'&&!faithAreaSelected?'Personal':goal.category || 'Personal'} · {goal.horizon || 'long-term'}</span><Target size={17}/></div>
           <h2>{goal.title}</h2><p>{goal.detail || 'No additional context yet.'}</p>
           <div className="goal-work-summary">
             <div><FolderKanban size={14}/><b>{work?.projects.length ?? 0}</b><small>projects</small></div>
