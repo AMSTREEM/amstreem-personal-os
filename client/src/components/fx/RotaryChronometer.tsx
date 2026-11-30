@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
-type Props={minutes:number;remaining:number;running:boolean;kind:'focus'|'break';onChange:(minutes:number)=>void};
+type Props={minutes:number;remaining:number;running:boolean;kind:'focus'|'break';sessionKey?:string|null;onChange:(minutes:number)=>void};
 const polar=(angle:number,radius:number)=>({x:140+Math.sin(angle)*radius,y:140-Math.cos(angle)*radius});
-export function RotaryChronometer({minutes,remaining,running,kind,onChange}:Props){
+export function RotaryChronometer({minutes,remaining,running,kind,sessionKey,onChange}:Props){
  const reduce=useReducedMotion(),svg=useRef<SVGSVGElement>(null);
  const value=Math.max(5,Math.min(120,minutes)),angle=(value-5)/115*Math.PI*2;
  const knob=polar(angle,108);
@@ -25,6 +25,7 @@ export function RotaryChronometer({minutes,remaining,running,kind,onChange}:Prop
     <path d={Array.from({length:Math.max(2,Math.round(value/120*48))},(_,i)=>{const p=polar(i/48*Math.PI*2,103);return (i?'L':'M')+p.x+' '+p.y;}).join(' ')} fill="none" stroke="var(--accent-strong)" strokeWidth="2.5" strokeLinecap="round"/>
     <motion.circle cx={knob.x} cy={knob.y} r="9" fill="var(--accent-strong)" stroke="var(--surface)" strokeWidth="3" animate={{cx:knob.x,cy:knob.y}} transition={reduce?{duration:0}:{type:'spring',stiffness:260,damping:24}}/>
     <circle cx="140" cy="140" r="76" fill="var(--surface-raised)" stroke="var(--line-soft)"/>
+    {running&&kind==='focus'&&[0,1,2].map(index=><motion.circle key={(sessionKey||'focus')+'-'+index} className="atlas-rotary-sonar-ring" cx="140" cy="140" r="76" fill="none" stroke="var(--accent-strong)" strokeWidth="1" initial={{r:76,opacity:.42}} animate={{r:110,opacity:0}} transition={{duration:2.4,delay:index*.8,repeat:Infinity,ease:'easeOut'}}/>)}
     <text x="140" y="111" textAnchor="middle" className="atlas-rotary-chronometer__kicker">{running?'SESSION RUNNING':kind==='break'?'RECOVERY':'SET DURATION'}</text>
     <text x="140" y="157" textAnchor="middle" className="atlas-rotary-chronometer__time">{running?time:value+'m'}</text>
     <text x="140" y="180" textAnchor="middle" className="atlas-rotary-chronometer__hint">{running?'PROTECT YOUR ATTENTION':'DRAG TO ADJUST'}</text>
