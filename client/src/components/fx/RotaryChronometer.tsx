@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Pause, Play } from 'lucide-react';
 
 type Props={minutes:number;remaining:number;running:boolean;kind:'focus'|'break';onChange:(minutes:number)=>void};
 const polar=(angle:number,radius:number)=>({x:140+Math.sin(angle)*radius,y:140-Math.cos(angle)*radius});
