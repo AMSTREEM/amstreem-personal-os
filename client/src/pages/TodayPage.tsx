@@ -282,6 +282,7 @@ export function TodayPage() {
           <label htmlFor="atlas-morning-intention">Morning intention</label><input id="atlas-morning-intention" value={dailyIntention} onChange={event => setDailyIntention(event.target.value)} placeholder="What is the ONE thing that makes today a win?" maxLength={500}/><button type="submit" disabled={saveDaily.isPending || !dailyIntention.trim()}>{dailyReview?.intention ? 'Update' : 'Save'}</button>
         </form>
       </div>
+      {religion === 'islam' && <Link className="residence-quran-resume" to="/quran"><BookOpen size={15}/> Open Qur’an · Hifz P.{hifzPage} <ArrowRight size={13}/></Link>}
       <div className="atlas-salah-anchors" aria-label="Your day, anchored around salah">
         <div className="atlas-salah-anchors__heading"><span className="eyebrow">A DAY WITH NATURAL ANCHORS</span><b>Current rhythm: {localHour < 11 ? 'Morning · Fajr' : localHour < 15 ? 'Midday · Dhuhr' : localHour < 18 ? 'Afternoon · Asr' : localHour < 20 ? 'Evening · Maghrib' : 'Night · Isha'}</b></div>
         <div className="atlas-salah-anchors__list">{[{name:'Morning',prayer:'Fajr',active:localHour>=5&&localHour<11},{name:'Midday',prayer:'Dhuhr',active:localHour>=11&&localHour<15},{name:'Afternoon',prayer:'Asr',active:localHour>=15&&localHour<18},{name:'Evening',prayer:'Maghrib',active:localHour>=18&&localHour<20},{name:'Night',prayer:'Isha',active:localHour>=20||localHour<5}].map(item=><span key={item.prayer} className={item.active?'is-current':''}><small>{item.name}</small><b>{item.prayer}</b></span>)}</div>
