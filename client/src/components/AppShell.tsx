@@ -179,6 +179,21 @@ export function AppShell() {
   return <div className={"app-frame" + (booting ? " atlas-booting" : "")} onPointerDownCapture={event=>setPortalOrigin(event.clientX,event.clientY)}>
     <CursorAura/><SparkBurst/><EnergyVortex/>
     <MobileInstallPrompt />
+    <motion.header className="atlas-glass-command-bar" initial={false} aria-label="Amstreem Atlas command bar">
+      <NavLink to="/residence" className="atlas-glass-brand" aria-label="Amstreem Atlas home"><img src="/assets/brand/amstreem-symbol.svg" alt="" /><span><b>AMSTREEM</b><small>ATLAS / PRIVATE OS</small></span></NavLink>
+      <nav className="atlas-glass-rooms" aria-label="Primary rooms">
+        {[...rooms,{id:'quran',label:'Qur’an',to:'/quran',icon:BookOpen,paths:['/quran']}].map((item,index)=>{const Icon=item.icon;const active=item.paths.includes(location.pathname);return <MotionNavLink key={item.id} to={item.to} end className={'atlas-glass-room '+(active?'is-active':'')} onClick={()=>setMobileOpen(false)}>{active&&<motion.span className="atlas-glass-room__indicator" layoutId="atlas-glass-room-active" transition={{type:'spring',stiffness:520,damping:38,bounce:0}}/>}<Icon size={15}/><span>{item.label}</span><kbd>⌘{index+1}</kbd></MotionNavLink>;})}
+      </nav>
+      <div className="atlas-glass-tools">
+        {focusSessionVisible&&<button type="button" className="atlas-live-focus-pill" onClick={()=>navigate('/focus')}><span className={focusActive?'is-running':''}/><Timer size={14}/><b><OdometerNumber value={focusClock}/></b><small>FOCUS</small></button>}
+        <button type="button" className="atlas-command-trigger" onClick={()=>{setCommandOpen(true);setCommandQuery('');}}><Search size={15}/><span>Command</span><kbd>⌘K</kbd></button>
+        <button type="button" className="atlas-glass-tool" aria-label="Themes and settings" title="Themes & settings" onClick={()=>navigate('/settings')}><SlidersHorizontal size={16}/></button>
+        <div className="atlas-glass-profile">
+          <button type="button" className="atlas-glass-tool atlas-glass-avatar" aria-label="Profile menu" aria-expanded={profileOpen} onClick={()=>setProfileOpen(v=>!v)}>{(user?.name||user?.username||'A').slice(0,1).toUpperCase()}</button>
+          {profileOpen&&<div className="atlas-glass-profile__menu"><b>{user?.name||'Your workspace'}</b><small>{user?.email||user?.username}</small><button type="button" onClick={()=>{setProfileOpen(false);void signOut();}}><LogOut size={14}/> Sign out</button></div>}
+        </div>
+      </div>
+    </motion.header>
     <AnimatePresence initial={false}>{tourOpen && <AtlasWalkthrough onClose={closeTour} onOpenCommand={() => { setCommandOpen(true); setCommandQuery(''); }} />}</AnimatePresence>
     <motion.aside className={'sidebar ' + (mobileOpen ? 'sidebar--open' : '')} initial={reduceMotion ? false : { x: -12, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
       <NavLink to="/residence" className="sidebar-brand" onClick={() => setMobileOpen(false)}><img className="brand-symbol" src="/assets/brand/amstreem-symbol.svg" alt="" /><span><b>AMSTREEM</b><small>ATLAS</small></span></NavLink>
