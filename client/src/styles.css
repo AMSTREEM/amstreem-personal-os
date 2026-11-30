@@ -7265,3 +7265,83 @@ html, body, #root, .app-frame, .main-area, .page-container {
 .atlas-rolling-rhythm__copy p{margin:0;color:var(--text-muted,#9299aa);font-size:12px}
 .atlas-rolling-rhythm__copy>small{font-size:10px;letter-spacing:.09em;color:var(--text-muted,#9299aa)}
 @media(max-width:720px){.atlas-today-quickstart{grid-template-columns:1fr}.atlas-salah-anchors__heading{align-items:flex-start;flex-direction:column}.atlas-salah-anchors__list{gap:5px}.atlas-salah-anchors__list span{padding:8px 5px}.atlas-salah-anchors__list small{font-size:9px}.atlas-salah-anchors__list b{font-size:11px}.atlas-today-view-toggle{justify-content:stretch}.atlas-today-view-toggle button{flex:1}.atlas-rolling-rhythm{align-items:flex-start}}
+
+
+/* Atlas instrument language — Swiss grid, quiet glass, theme-native accents */
+:root{--atlas-glass:color-mix(in srgb,var(--surface) 82%,transparent);--atlas-hairline:var(--line-soft);--atlas-telemetry:11px}
+.sidebar{width:228px;border-right:1px solid var(--line-soft);background:color-mix(in srgb,var(--sidebar) 92%,transparent);backdrop-filter:blur(20px)}
+.main-area{margin-left:228px}
+.topbar{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(20px);border-bottom:1px solid var(--line-soft)}
+.room-nav-link{border-radius:7px;border:1px solid transparent;letter-spacing:-.01em}
+.room-nav-link kbd,.atlas-instrument-kicker,.atlas-orrery__score>span,.atlas-orrery__legend,.atlas-orrery__active>span,.atlas-goal-drawer__progress>span{font:600 var(--atlas-telemetry)/1.2 "DM Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.atlas-today-quickstart{gap:0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);background:var(--atlas-glass);backdrop-filter:blur(20px)}
+.atlas-today-quickstart__capture,.atlas-today-intention{border:0;border-radius:0;background:transparent;box-shadow:none}
+.atlas-today-quickstart__capture{border-right:1px solid var(--line-soft)}
+.atlas-today-intention{gap:12px}
+.atlas-salah-anchors{border:0;border-radius:0;border-bottom:1px solid var(--line-soft);background:transparent;padding:13px 0}
+.atlas-salah-anchors__list span{border:0;border-left:1px solid var(--line-soft);border-radius:0;background:transparent}
+.atlas-salah-anchors__list span.is-current{border-left:2px solid var(--accent-strong);background:var(--accent-wash)}
+.atlas-today-view-toggle{justify-content:flex-start;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
+.atlas-today-view-toggle button{border:0;border-radius:4px;padding:8px 13px;color:var(--muted);font:600 10px "DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.atlas-today-view-toggle button.is-active{background:var(--accent-wash);color:var(--accent-strong);box-shadow:inset 0 -1px var(--accent-strong)}
+.atlas-orrery{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(320px,1fr) minmax(180px,.55fr);align-items:center;gap:18px;padding:22px 0;border-bottom:1px solid var(--line-soft)}
+.atlas-orrery__head{align-self:start}.atlas-orrery__head h2{margin:8px 0 5px;font-size:clamp(22px,2vw,30px);letter-spacing:-.04em;font-weight:600}.atlas-orrery__head p{max-width:260px;color:var(--muted);font-size:12px;line-height:1.65}
+.atlas-orrery__score{display:grid;gap:8px;margin-top:24px}.atlas-orrery__score b{font:500 28px/1 "DM Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.05em}.atlas-orrery__score small{font:500 10px "DM Mono",monospace;color:var(--muted)}
+.atlas-orrery__stage{position:relative;display:grid;place-items:center;min-width:0}
+.atlas-orrery__stage svg{width:min(100%,360px);height:auto;overflow:visible;touch-action:pan-y}
+.atlas-orrery__prayer-label{font:600 8px "DM Mono",monospace;letter-spacing:.1em;fill:var(--muted)}
+.atlas-orrery__core-label,.atlas-orrery__core-sub{font:600 8px "DM Mono",monospace;letter-spacing:.16em;fill:var(--muted)}
+.atlas-orrery__core-score{font:500 24px "DM Mono",monospace;letter-spacing:-.06em;fill:var(--text);font-variant-numeric:tabular-nums}
+.atlas-orrery__node{cursor:grab;touch-action:none}.atlas-orrery__node:active{cursor:grabbing}
+.atlas-orrery__node-button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--accent-strong);font:600 13px "DM Mono",monospace;cursor:pointer}
+.atlas-orrery__node-label{font:500 8px "DM Mono",monospace;letter-spacing:.015em;fill:var(--muted);pointer-events:none}
+.atlas-orrery__node.is-done .atlas-orrery__node-label{fill:var(--accent-strong)}
+.atlas-orrery__centre-hint{display:flex;align-items:center;gap:6px;margin-top:-2px;color:var(--subtle);font:500 9px "DM Mono",monospace;letter-spacing:.04em}
+.atlas-orrery__legend{display:grid;gap:13px;align-self:center;color:var(--muted);font-size:9px}
+.atlas-orrery__legend span{display:flex;align-items:center;gap:9px}
+.atlas-orrery__legend i{width:7px;height:7px;border-radius:50%;background:var(--accent-strong)}
+.atlas-orrery__legend i.is-habit{background:var(--accent)}.atlas-orrery__legend i.is-prayer{width:16px;height:2px;border-radius:0}
+.atlas-orrery__active{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--accent-strong)}
+.atlas-orrery__active b{font:600 12px "DM Mono",monospace}.atlas-orrery__active small{grid-column:1/-1;color:var(--muted);font-size:11px}
+.atlas-rotary-chronometer{display:grid;justify-items:center;gap:12px;padding:8px 0 16px}
+.atlas-rotary-chronometer__instrument{width:min(100%,300px);aspect-ratio:1;display:grid;place-items:center}
+.atlas-rotary-chronometer svg{width:100%;height:auto;overflow:visible;touch-action:none;cursor:crosshair}
+.atlas-rotary-chronometer svg:focus-visible{outline:1px solid var(--accent-strong);outline-offset:4px;border-radius:50%}
+.atlas-rotary-chronometer__kicker,.atlas-rotary-chronometer__hint{font:600 8px "DM Mono",monospace;letter-spacing:.13em;fill:var(--muted)}
+.atlas-rotary-chronometer__time{font:500 34px "DM Mono",monospace;letter-spacing:-.06em;fill:var(--text);font-variant-numeric:tabular-nums}
+.atlas-rotary-chronometer__presets{display:flex;gap:0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.atlas-rotary-chronometer__presets button{display:flex;align-items:center;gap:5px;padding:10px 18px;border:0;border-right:1px solid var(--line-soft);background:transparent;color:var(--muted);font:600 12px "DM Mono",monospace}
+.atlas-rotary-chronometer__presets button:last-child{border-right:0}
+.atlas-rotary-chronometer__presets button.is-active{background:var(--accent-wash);color:var(--accent-strong)}
+.atlas-rotary-chronometer__presets small{font-size:8px;letter-spacing:.08em}
+.execution-focus-context{border:0;border-left:2px solid var(--accent-strong);border-radius:0;background:var(--accent-wash)}
+.execution-timer-actions{border-top:1px solid var(--line-soft);padding-top:14px}
+.atlas-goal-drawer-backdrop{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:rgba(0,0,0,.28);backdrop-filter:blur(4px)}
+.atlas-goal-drawer{width:min(440px,100%);height:100%;overflow:auto;padding:28px clamp(20px,4vw,34px);border-left:1px solid var(--line-soft);background:var(--surface);box-shadow:-18px 0 48px rgba(0,0,0,.12)}
+.atlas-goal-drawer__top{display:flex;justify-content:space-between;align-items:center}
+.atlas-goal-drawer h2{margin:30px 0 8px;font-size:30px;letter-spacing:-.04em;line-height:1.08}
+.atlas-goal-drawer>p{color:var(--muted);font-size:13px;line-height:1.65}
+.atlas-goal-drawer__progress{display:grid;grid-template-columns:1fr auto;gap:10px;margin:26px 0;padding:16px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.atlas-goal-drawer__progress>span{font-size:9px;color:var(--muted)}.atlas-goal-drawer__progress>b{font:500 17px "DM Mono",monospace}
+.atlas-goal-drawer__progress>i{grid-column:1/-1;height:2px;background:var(--line-soft)}.atlas-goal-drawer__progress>i>span{display:block;height:100%;background:var(--accent-strong)}
+.atlas-goal-drawer__section{display:grid;gap:12px}.atlas-goal-drawer__section>b{font-size:14px}.atlas-goal-drawer__section>small{color:var(--muted);font:10px "DM Mono",monospace}
+.atlas-goal-drawer__section label{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:12px}
+.atlas-goal-drawer__section label input{accent-color:var(--accent-strong)}.atlas-goal-drawer__section p{color:var(--muted);font-size:12px}
+.atlas-goal-drawer__actions{display:grid;gap:10px;margin-top:28px}.atlas-goal-drawer__actions a{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line-soft);color:var(--accent-strong);font-size:12px}
+.atlas-rolling-rhythm{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;border:0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);border-radius:0;background:transparent;padding:14px 0}
+.atlas-rolling-rhythm__matrix{display:flex;align-items:center;gap:8px}
+.atlas-rolling-rhythm__matrix span{display:grid;justify-items:center;gap:5px;color:var(--subtle);font:9px "DM Mono",monospace}
+.atlas-rolling-rhythm__matrix i{width:7px;height:7px;border:1px solid var(--line-soft);border-radius:50%;background:transparent}
+.atlas-rolling-rhythm__matrix span.is-active i{border-color:var(--accent-strong);background:var(--accent-strong);box-shadow:0 0 0 3px var(--accent-wash)}
+.atlas-rolling-rhythm__copy>span.eyebrow{font:600 9px "DM Mono",monospace;letter-spacing:.1em}
+.atlas-rolling-rhythm__copy>b{font-size:13px;letter-spacing:-.02em}
+.atlas-rolling-rhythm__copy p{max-width:420px;font-size:11px;line-height:1.5}
+.atlas-rolling-rhythm__copy>small{font:600 9px "DM Mono",monospace;letter-spacing:.1em;color:var(--accent-strong)}
+.atlas-constellation{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);border-radius:0;background:var(--atlas-glass);backdrop-filter:blur(20px)}
+.atlas-constellation__heading h2{letter-spacing:-.04em}.atlas-constellation__legend i{box-shadow:none}
+.atlas-constellation canvas{filter:saturate(.62);touch-action:pan-y}
+.atlas-ritual-deck{border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);backdrop-filter:blur(20px);box-shadow:0 24px 70px rgba(0,0,0,.18)}
+.atlas-ritual-deck header,.atlas-ritual-deck footer{border-color:var(--line-soft)}
+@media(max-width:1000px){.atlas-orrery{grid-template-columns:1fr 1.2fr}.atlas-orrery__legend{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap}.atlas-orrery__head{grid-column:1/-1}.atlas-orrery__score{margin-top:10px}}
+@media(max-width:767px){.sidebar{width:252px}.main-area{margin-left:0}.topbar{height:60px;padding-inline:16px}.atlas-mobile-dock{bottom:calc(12px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(20px);background:color-mix(in srgb,var(--surface) 86%,transparent);border:1px solid var(--line-soft);box-shadow:0 8px 26px rgba(0,0,0,.12)}.atlas-mobile-dock__item{min-width:44px;min-height:44px}.atlas-today-quickstart{grid-template-columns:1fr}.atlas-today-quickstart__capture{border-right:0;border-bottom:1px solid var(--line-soft)}.atlas-orrery{grid-template-columns:1fr;gap:12px}.atlas-orrery__head{display:flex;justify-content:space-between;gap:12px}.atlas-orrery__score{margin:4px 0 0;text-align:right}.atlas-orrery__stage svg{width:min(100%,340px)}.atlas-orrery__legend{grid-column:auto}.atlas-rolling-rhythm{grid-template-columns:64px 1fr;gap:12px}.atlas-rolling-rhythm__matrix{grid-column:1/-1;justify-content:space-between}.atlas-goal-drawer-backdrop{align-items:flex-end}.atlas-goal-drawer{width:100%;height:min(82vh,680px);border:1px solid var(--line-soft);border-radius:16px 16px 0 0;padding:22px 20px calc(28px + env(safe-area-inset-bottom))}.atlas-rotary-chronometer__instrument{width:min(100%,280px)}}
+@media(prefers-reduced-motion:reduce){.atlas-orrery *,.atlas-rotary-chronometer *{animation:none!important;transition:none!important}}
