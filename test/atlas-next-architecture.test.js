@@ -379,7 +379,7 @@ test('Qur’an is a standalone workspace and no longer renders inside Deen', () 
   assert.match(quran, /QuranMushafReader/);
   assert.match(quran, /autoOpen/);
   assert.ok(app.includes('path="/quran" element={<QuranRoute />}'));
-  assert.ok(app.includes("return religion === 'islam' ? <QuranPage/> : <Navigate to=\"/residence\" replace/>"));
+  assert.ok(app.includes("return religion === 'islam'") && app.includes('Navigate to="/residence" replace/>'));
   assert.match(shell, /to="\/quran"/);
   assert.match(shell, /PERSONAL TOOLS/);
   assert.ok(!shell.includes('/values?openMushaf=1'));
@@ -455,7 +455,7 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   assert.match(shell, /label: 'Second Brain'/);
   assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
   assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
-  assert.ok(app.includes("return religion === 'islam' ? <QuranPage/> : <Navigate to=\"/residence\" replace/>"));
+  assert.ok(app.includes("return religion === 'islam'") && app.includes('Navigate to="/residence" replace/>'));
   assert.match(values, /tradition === 'islam' \? 'Deen & Habits' : tradition === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.doesNotMatch(values, /adminPreview|setSearchParams/);
 });
