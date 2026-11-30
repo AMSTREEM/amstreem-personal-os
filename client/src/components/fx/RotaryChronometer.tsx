@@ -12,7 +12,7 @@ export function RotaryChronometer({minutes,remaining,running,kind,onChange}:Prop
   if(running)return;
   const rect=event.currentTarget.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*280-140,y=(event.clientY-rect.top)/rect.height*280-140;
   let a=Math.atan2(x,-y);if(a<0)a+=Math.PI*2;
-  onChange(Math.max(5,Math.min(120,Math.round((5+a/(Math.PI*2)*115)/5)*5));
+  onChange(Math.max(5,Math.min(120,Math.round((5+a/(Math.PI*2)*115)/5)*5)));
  };
  const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  return <section className={'atlas-rotary-chronometer '+(running?'is-running':'')} aria-label="Focus session duration dial">
