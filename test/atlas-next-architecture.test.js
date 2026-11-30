@@ -436,7 +436,7 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   assert.match(shell, /quickReligion === 'islam'/);
   assert.match(shell, /quickReligion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
-  assert.match(shell, /quickReligion === 'islam' && <NavLink to="\/quran"/);
+  assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
   assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
   assert.match(values, /tradition === 'islam' \? 'Deen & Habits' : tradition === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
   assert.doesNotMatch(values, /adminPreview|setSearchParams/);
