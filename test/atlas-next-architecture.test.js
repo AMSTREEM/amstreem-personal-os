@@ -434,7 +434,7 @@ test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', ()
   const values = read('client/src/pages/ValuesPage.tsx');
   assert.match(shell, /quickReligion === 'islam'/);
   assert.match(shell, /quickReligion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
-  assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
+  assert.match(shell, /quickReligion==='islam'\?\[\{id:'quran'/);
   assert.match(shell, /quickReligion === 'islam' && <NavLink to="\/quran"/);
   assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
   assert.match(values, /religion === 'islam' \? 'Deen & Habits' : religion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
@@ -457,6 +457,7 @@ test('tradition-specific telemetry never calls the wrong faith API', () => {
 test('Day Orrery exposes five Salah arcs only for Islam and tradition-specific arcs otherwise', () => {
   const orrery = read('client/src/components/fx/CelestialOrrery.tsx');
   const today = read('client/src/pages/TodayPage.tsx');
+  const ritual = read('client/src/components/fx/RitualDeck.tsx');
   assert.match(orrery, /religion==='islam' \? islamicAnchors : religion==='christianity' \? christianAnchors : secularAnchors/);
   assert.match(orrery, /Daily Devotional/);
   assert.match(orrery, /Scripture Reading/);
@@ -464,4 +465,6 @@ test('Day Orrery exposes five Salah arcs only for Islam and tradition-specific a
   assert.match(today, /NATURAL TIME-OF-DAY ANCHORS/);
   assert.match(today, /EVENING MUHASABAH/);
   assert.match(today, /Evening Reflection/);
+  assert.match(today, /religion==='islam'\?'Alhamdulillah for…':'What are you grateful for\?'/);
+  assert.match(ritual, /religion==='islam'\?'Evening Muhasabah':'Evening Reflection'/);
 });
