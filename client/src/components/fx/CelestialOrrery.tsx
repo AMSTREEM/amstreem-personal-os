@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Check, Circle, Orbit, Sun } from 'lucide-react';
+import { Check, Circle, Orbit, Sun } from 'lucide-react';
 import { OdometerNumber } from './OdometerNumber';
 
 type Task = { id:number; title:string; done:number };
