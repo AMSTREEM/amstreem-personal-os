@@ -276,7 +276,7 @@ export function AppShell() {
         <NavLink to="/residence" end className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><House size={18}/><span>Today</span></NavLink>
         <NavLink to="/focus" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Compass size={18}/><span>Focus</span></NavLink>
         <NavLink to="/goals" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><Target size={18}/><span>Goals</span></NavLink>
-        <NavLink to="/learning-library" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><BookOpen size={18}/><span>Brain</span></NavLink>
+        <NavLink to="/learning-library" className={({isActive}) => 'atlas-mobile-dock__item ' + (isActive ? 'is-active' : '')}><BookOpen size={18}/><span>Second Brain</span></NavLink>
         {quickReligion === 'islam' && <NavLink to="/quran" className={({isActive}) => 'atlas-mobile-dock__item atlas-mobile-dock__quran ' + (isActive ? 'is-active' : '')} onClick={() => setMobileOpen(false)}><BookOpen size={18}/><span>Qur’an</span></NavLink>}
       </nav>
       <footer className="app-footer"><span>AMSTREEM ATLAS</span><span>Make room for what matters.</span></footer>

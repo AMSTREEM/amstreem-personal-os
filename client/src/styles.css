@@ -7538,3 +7538,8 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 
 .atlas-artifact-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media(max-width:767px){.atlas-artifact-panel footer{align-items:stretch;flex-direction:column;gap:12px}.atlas-artifact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-artifact-actions .button:last-child{grid-column:1/-1}}
+
+.atlas-insight-whisper{position:relative;z-index:2;width:min(100%,920px);display:flex;align-items:center;gap:12px;margin:0 auto;padding:9px 13px;border-left:2px solid var(--accent-strong);background:linear-gradient(90deg,var(--accent-wash),transparent 88%);color:var(--muted)}
+.atlas-insight-whisper>span{flex:0 0 auto;color:var(--accent-strong);font:600 9px "JetBrains Mono",monospace;letter-spacing:.12em}
+.atlas-insight-whisper p{margin:0;font-size:11px;line-height:1.5}
+@media(max-width:767px){.atlas-insight-whisper{align-items:flex-start;flex-direction:column;gap:4px;padding:9px 11px}.atlas-insight-whisper p{font-size:10px}}
