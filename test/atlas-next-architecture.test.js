@@ -51,7 +51,7 @@ test('four primary destinations plus Qur’an and personal life areas shape the 
   const shell = read('client/src/components/AppShell.tsx');
   const settings = read('client/src/pages/SettingsPage.tsx');
   const server = read('server.js');
-  for (const destination of ['Today', 'Focus & Flow', 'Horizon', 'Sanctuary']) {
+  for (const destination of ['Today', 'Focus', 'Goals', 'Deen & Habits']) {
     assert.ok(shell.includes("label: '" + destination + "'"), 'Missing destination ' + destination);
   }
   assert.match(shell, /const rooms = \[/);
