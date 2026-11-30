@@ -104,7 +104,7 @@ export function TodayPage() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const tick = window.setInterval(() => setWallClock(Date.now()), 30000); return () => window.clearInterval(tick); }, []);
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
-  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
   const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
   let selectedLifeAreas: string[] = lifeAreaCards.map(area => area.id);
   try {
@@ -474,20 +474,20 @@ export function TodayPage() {
       </div>
       <div id="evening-shutdown" className={showShutdownPrompt ? 'residence-shutdown-highlight' : ''}><Card className={'residence-shutdown-card ' + (showShutdownPrompt ? 'is-highlighted' : '')}>
         <div className="residence-section-heading">
-          <div><span className="eyebrow">04 / EVENING SHUTDOWN</span><h2>Evening Muhasabah.</h2><p>Notice what happened without judgement. Leave tomorrow a little easier.</p></div>
+          <div><span className="eyebrow">04 / {religion==='islam'?'EVENING MUHASABAH':'EVENING REFLECTION'}</span><h2>{religion==='islam'?'Evening Muhasabah':'Evening Reflection'}.</h2><p>Notice what happened without judgement. Leave tomorrow a little easier.</p></div>
           <span className={'residence-workflow-state ' + (dailyReview?.shutdown_complete ? 'is-complete' : '')}>{dailyReview?.shutdown_complete ? 'Closed' : 'Open'}</span>
         </div>
         <form className="residence-shutdown-form" onSubmit={event => { event.preventDefault(); saveDaily.mutate({ wins: shutdownWins, challenges: shutdownChallenges, lessons: shutdownLessons, next_focus: shutdownNextFocus, shutdown_complete: [shutdownWins, shutdownChallenges, shutdownLessons, shutdownNextFocus].every(value => value.trim()) ? 1 : 0 }); }}>
-          <label className="residence-field"><span>Alhamdulillah for…</span><textarea value={shutdownWins} onChange={event => setShutdownWins(event.target.value)} rows={2} maxLength={5000} placeholder="One blessing, effort or moment you are grateful for…" /></label>
+          <label className="residence-field"><span>{religion==='islam'?'Alhamdulillah for…':'What are you grateful for?'}</span><textarea value={shutdownWins} onChange={event => setShutdownWins(event.target.value)} rows={2} maxLength={5000} placeholder="One blessing, effort or moment you are grateful for…" /></label>
           <label className="residence-field"><span>What slipped, and why?</span><textarea value={shutdownChallenges} onChange={event => setShutdownChallenges(event.target.value)} rows={2} maxLength={5000} placeholder="What got in the way? Be honest, not harsh." /></label>
           <label className="residence-field"><span>What did you learn?</span><textarea value={shutdownLessons} onChange={event => setShutdownLessons(event.target.value)} rows={2} maxLength={5000} placeholder="What will you remember from today?" /></label>
           <label className="residence-field"><span>Tomorrow’s #1 focus</span><textarea value={shutdownNextFocus} onChange={event => setShutdownNextFocus(event.target.value)} rows={2} maxLength={5000} placeholder="What is the single most important thing to begin tomorrow?" /></label>
-          <div className="residence-workflow-footer"><small>{dailyReview?.shutdown_complete ? "Today's shutdown is saved. You can still edit it." : 'Fill all four reflections to mark the day as closed. Partial notes can be saved as a draft.'}</small><button className="button button--secondary" type="submit" disabled={saveDaily.isPending || ![shutdownWins, shutdownChallenges, shutdownLessons, shutdownNextFocus].some(value => value.trim())}>{saveDaily.isPending ? 'Saving…' : [shutdownWins, shutdownChallenges, shutdownLessons, shutdownNextFocus].every(value => value.trim()) ? 'Complete evening shutdown' : 'Save reflection draft'}</button></div>
+          <div className="residence-workflow-footer"><small>{dailyReview?.shutdown_complete ? "Today's shutdown is saved. You can still edit it." : 'Fill all four reflections to mark the day as closed. Partial notes can be saved as a draft.'}</small><button className="button button--secondary" type="submit" disabled={saveDaily.isPending || ![shutdownWins, shutdownChallenges, shutdownLessons, shutdownNextFocus].some(value => value.trim())}>{saveDaily.isPending ? 'Saving…' : [shutdownWins, shutdownChallenges, shutdownLessons, shutdownNextFocus].every(value => value.trim()) ? (religion==='islam'?'Complete Muhasabah':'Complete evening reflection') : 'Save reflection draft'}</button></div>
           {saveDaily.isError && <p className="inline-error">{saveDaily.error.message}</p>}
         </form>
       </Card></div>
     </section>
-    <AnimatePresence>{ritualMode&&<RitualDeck mode={ritualMode} initial={{intention:dailyIntention,wins:shutdownWins,lessons:shutdownLessons,challenges:shutdownChallenges,nextFocus:shutdownNextFocus}} priorityCount={priorityTaskIds.length} activityPulse={activityPulse} onClose={()=>setRitualMode(null)} onComplete={finishRitual}/>}</AnimatePresence>
+    <AnimatePresence>{ritualMode&&<RitualDeck mode={ritualMode} religion={religion} initial={{intention:dailyIntention,wins:shutdownWins,lessons:shutdownLessons,challenges:shutdownChallenges,nextFocus:shutdownNextFocus}} priorityCount={priorityTaskIds.length} activityPulse={activityPulse} onClose={()=>setRitualMode(null)} onComplete={finishRitual}/>}</AnimatePresence>
     {artifactOpen&&<DailyArtifact date={today} pulse={activityPulse} focusMinutes={overview.data?.todayMin||0} streak={dailyStreak} onClose={()=>setArtifactOpen(false)}/>}
   </Cascade>;
 }

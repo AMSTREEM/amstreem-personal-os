@@ -29,7 +29,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ defau
 
 function QuranRoute() {
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string,string>>('/settings') });
-  const setting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const setting = settings.data?.religion || settings.data?.faith_tradition || 'none';
   const religion = setting === 'general' || setting === 'prefer_not_to_say' ? 'none' : setting;
   if (settings.isLoading) return <div className="app-loading app-loading--skeleton" aria-label="Loading account settings"/>;
   return religion === 'islam' ? <QuranPage/> : <Navigate to="/values" replace/>;

@@ -59,7 +59,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const { user, role, signOut, session, completeOnboarding } = useAuth();
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Record<string, string>>('/settings') });
-  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
   const quickReligion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
   const queryClient = useQueryClient();
   const reduceMotion = useReducedMotion();

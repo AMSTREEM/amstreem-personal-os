@@ -41,7 +41,7 @@ export function ValuesPage() {
   const [intercession, setIntercession] = useState('');
   const [intercessionDetail, setIntercessionDetail] = useState('');
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
-  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religionSetting = settings.data?.religion || settings.data?.faith_tradition || 'none';
   const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
   const tradition = religion === 'islam' || religion === 'christianity' ? religion : 'general';
   const deen = useQuery({ queryKey: ['deen', date], queryFn: () => api<Deen>('/deen/summary?date=' + date), enabled: religion === 'islam' });
