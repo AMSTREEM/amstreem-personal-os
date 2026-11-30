@@ -7461,3 +7461,47 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .focus-room-only .execution-focus-context{width:min(100%,420px);margin:14px auto;text-align:center}
 .focus-room-only .execution-timer-actions{justify-content:center}
 .focus-room-only .execution-focus-panel .execution-workspace-switcher{justify-content:center}
+
+
+/* ATLAS FOUR-ROOM GRID / STRICT ALIGNMENT */
+:root{--atlas-room-max:1180px;--atlas-grid-gap:20px}
+.page-container{width:min(calc(100% - 40px),var(--atlas-room-max))!important;max-width:var(--atlas-room-max)!important;margin-inline:auto!important;padding-inline:0!important}
+.room-view-transition{width:100%;max-width:var(--atlas-room-max);margin-inline:auto}
+.room-view-transition>.stack,.room-view-transition>.growth-horizon-layout{width:100%;max-width:var(--atlas-room-max);margin-inline:auto;gap:var(--atlas-grid-gap)!important}
+.room-view-transition .content-grid,.room-view-transition .goal-grid,.room-view-transition .library-grid,.room-view-transition .calendar-workspace-grid,.room-view-transition .residence-grid,.room-view-transition .rhythm-grid{gap:var(--atlas-grid-gap)!important}
+.room-view-transition .atlas-card,.room-view-transition .surface-card,.room-view-transition .room4-card,.room-view-transition .execution-panel-card,.room-view-transition .goal-card,.room-view-transition .calendar-month-card,.room-view-transition .calendar-day-agenda{border:1px solid var(--line)!important;border-radius:14px!important;background:color-mix(in srgb,var(--surface) 82%,transparent)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:none!important}
+.room-view-transition .atlas-card:before{opacity:var(--spotlight-opacity,0);background:radial-gradient(340px circle at var(--spotlight-x,50%) var(--spotlight-y,50%),color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%)}
+.today-dashboard{width:100%;max-width:var(--atlas-room-max);margin-inline:auto}
+.today-dashboard>.residence-band--execution .residence-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:var(--atlas-grid-gap)!important}
+.second-brain-room{display:grid;gap:var(--atlas-grid-gap);width:100%;max-width:var(--atlas-room-max);margin-inline:auto}
+.second-brain-room__intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:6px 0 4px}
+.second-brain-room__intro h1{margin:8px 0;font-size:clamp(34px,4vw,54px);letter-spacing:-.055em}
+.second-brain-room__intro p{max-width:620px;margin:0;color:var(--muted);line-height:1.6}
+.second-brain-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--atlas-glass);backdrop-filter:blur(18px)}
+.second-brain-tabs button{min-height:42px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .18s,color .18s,border-color .18s}
+.second-brain-tabs button.is-active{border-color:var(--line);background:var(--surface-raised);color:var(--text);box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.second-brain-panel{display:grid;gap:var(--atlas-grid-gap);min-width:0}
+.second-brain-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.second-brain-section-heading h2{margin:4px 0;font-size:20px;letter-spacing:-.035em}
+.second-brain-section-heading p{margin:0;color:var(--muted);font-size:12px}
+.atlas-90day-matrix{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:5px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--atlas-glass);backdrop-filter:blur(18px)}
+.atlas-90day-cell{aspect-ratio:1;border:1px solid var(--line-soft);border-radius:3px;background:color-mix(in srgb,var(--surface-raised) 60%,transparent)}
+.atlas-90day-cell.is-active{border-color:var(--accent-strong);background:var(--accent-strong);box-shadow:0 0 0 2px var(--accent-wash)}
+.atlas-90day-cell.is-partial{border-color:var(--accent);background:var(--accent-wash)}
+.atlas-90day-legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;flex-wrap:wrap}
+.atlas-90day-legend i{width:9px;height:9px;border:1px solid var(--line-soft);border-radius:2px;background:var(--surface-raised)}
+.atlas-90day-legend i.is-active{border-color:var(--accent-strong);background:var(--accent-strong)}
+.goals-horizon .growth-workspace-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--atlas-glass)}
+.goals-horizon .growth-workspace-switcher button{min-height:42px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted)}
+.goals-horizon .growth-workspace-switcher button.is-active{border-color:var(--line);background:var(--surface-raised);color:var(--text)}
+.focus-room-only .execution-heading,.focus-room-only .execution-split.focus-room-layout{width:min(100%,560px);max-width:560px;margin-inline:auto;grid-template-columns:minmax(0,1fr)!important}
+.focus-room-only .execution-focus-card{min-height:0;padding:22px}
+@media(max-width:767px){
+ .page-container{width:calc(100% - 28px)!important;padding-inline:0!important}
+ .today-dashboard>.residence-band--execution .residence-grid{grid-template-columns:minmax(0,1fr)!important}
+ .second-brain-room__intro{align-items:flex-start;flex-direction:column}
+ .second-brain-tabs{grid-template-columns:1fr}
+ .second-brain-tabs button{justify-content:flex-start;text-align:left}
+ .atlas-90day-matrix{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:12px}
+ .room-view-transition .content-grid,.room-view-transition .goal-grid,.room-view-transition .library-grid,.room-view-transition .calendar-workspace-grid,.room-view-transition .residence-grid{grid-template-columns:minmax(0,1fr)!important}
+}
