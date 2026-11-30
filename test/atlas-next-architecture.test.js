@@ -89,7 +89,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v6/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v7/);
   assert.match(read('client/src/styles.css'), /ATLAS \/ ARCHITECTURAL FULL-BLEED SHELL/);
   assert.match(read('client/src/styles.css'), /atlas-glass-command-bar/);
 });
@@ -425,4 +425,43 @@ test('Vite separates high-cost runtime libraries into cacheable vendor chunks', 
     assert.ok(config.includes(chunk), 'Missing vendor chunk ' + chunk);
   }
   assert.match(config, /manualChunks\(id\)/);
+});
+
+
+test('faith-gated navigation and routes isolate Qur’an to Muslim accounts', () => {
+  const shell = read('client/src/components/AppShell.tsx');
+  const app = read('client/src/App.tsx');
+  const values = read('client/src/pages/ValuesPage.tsx');
+  assert.match(shell, /quickReligion === 'islam'/);
+  assert.match(shell, /quickReligion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
+  assert.match(shell, /quickReligion === 'islam' && <MotionNavLink to="\/quran"/);
+  assert.match(shell, /quickReligion === 'islam' && <NavLink to="\/quran"/);
+  assert.match(app, /return religion === 'islam' \? <QuranPage\/> : <Navigate to="\/values" replace\/>/);
+  assert.match(values, /religion === 'islam' \? 'Deen & Habits' : religion === 'christianity' \? 'Faith & Habits' : 'Habits & Growth'/);
+  assert.doesNotMatch(values, /adminPreview|setSearchParams/);
+});
+
+test('tradition-specific telemetry never calls the wrong faith API', () => {
+  const today = read('client/src/pages/TodayPage.tsx');
+  const ring = read('client/src/components/fx/RollingRhythmRing.tsx');
+  const constellation = read('client/src/components/fx/RhythmConstellation.tsx');
+  assert.match(today, /enabled: religion === 'islam'/);
+  assert.match(today, /enabled: religion === 'christianity'/);
+  assert.match(ring, /religion === 'islam' \? await api<Deen>/);
+  assert.match(ring, /religion === 'christianity' \? await api<Faith\[]>/);
+  assert.match(constellation, /religion==='islam'\?api<DeenDay>/);
+  assert.match(constellation, /religion==='christianity'\?api<FaithDay>/);
+  assert.match(constellation, /religion==='none'/);
+});
+
+test('Day Orrery exposes five Salah arcs only for Islam and tradition-specific arcs otherwise', () => {
+  const orrery = read('client/src/components/fx/CelestialOrrery.tsx');
+  const today = read('client/src/pages/TodayPage.tsx');
+  assert.match(orrery, /religion==='islam' \? islamicAnchors : religion==='christianity' \? christianAnchors : secularAnchors/);
+  assert.match(orrery, /Daily Devotional/);
+  assert.match(orrery, /Scripture Reading/);
+  assert.match(orrery, /Fellowship/);
+  assert.match(today, /NATURAL TIME-OF-DAY ANCHORS/);
+  assert.match(today, /EVENING MUHASABAH/);
+  assert.match(today, /Evening Reflection/);
 });

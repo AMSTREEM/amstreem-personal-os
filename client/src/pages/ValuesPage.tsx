@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Check, HeartHandshake, MoonStar, Plus, RotateCcw, Sparkles, Timer } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../auth/AuthProvider';
+import { Link } from 'react-router-dom';
 import { api, json } from '../lib/api';
 import { Button, Card, EmptyState, Field, PageHeader, TextArea, TextInput } from '../components/ui';
 import { Cascade } from '../components/Cascade';
@@ -23,8 +22,6 @@ function dateKey() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa
 
 export function ValuesPage() {
   const client = useQueryClient();
-  const { role } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
   const date = dateKey();
   const [faithWorkspace, setFaithWorkspace] = useState<'primary'|'secondary'|'tertiary'|'all'>('primary');
   const [sanctuaryWorkspace, setSanctuaryWorkspace] = useState<'faith'|'habits'|'library'>('faith');
@@ -44,18 +41,13 @@ export function ValuesPage() {
   const [intercession, setIntercession] = useState('');
   const [intercessionDetail, setIntercessionDetail] = useState('');
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
-  const traditionMutation = useMutation({
-    mutationFn: (value: 'islam'|'christianity'|'general') => api<Settings>('/settings', json('PATCH', { faith_tradition: value })),
-    onSuccess: () => { void client.invalidateQueries({ queryKey: ['settings'] }); void client.invalidateQueries({ queryKey: ['overview'] }); void client.invalidateQueries({ queryKey: ['deen'] }); void client.invalidateQueries({ queryKey: ['quran-logs'] }); void client.invalidateQueries({ queryKey: ['rhythm-records'] }); void client.invalidateQueries({ queryKey: ['rhythm-summary'] }); }
-  });
-  const religion = settings.data?.faith_tradition || settings.data?.religion || 'none';
-  const requestedTradition = searchParams.get('tradition');
-  const adminPreview = role === 'admin' && ['islam','christianity','general'].includes(requestedTradition || '') ? requestedTradition : null;
-  const tradition = adminPreview || (religion === 'islam' || religion === 'christianity' ? religion : 'general');
-  const deen = useQuery({ queryKey: ['deen', date], queryFn: () => api<Deen>('/deen/summary?date=' + date), enabled: tradition === 'islam' });
+  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
+  const tradition = religion === 'islam' || religion === 'christianity' ? religion : 'general';
+  const deen = useQuery({ queryKey: ['deen', date], queryFn: () => api<Deen>('/deen/summary?date=' + date), enabled: religion === 'islam' });
   const records = useQuery({ queryKey: ['rhythm-records', date], queryFn: () => api<RhythmRecord[]>('/rhythm/records?date=' + date) });
   const createRecord = useMutation({
-    mutationFn: (entry: { record_type: string; title: string; detail?: string; status?: RhythmRecord['status']; record_date?: string }) => api<RhythmRecord>('/rhythm/records', json('POST', { record_date: date, status: 'completed', ...entry, ...(adminPreview ? { admin_tradition: adminPreview } : {}) })),
+    mutationFn: (entry: { record_type: string; title: string; detail?: string; status?: RhythmRecord['status']; record_date?: string }) => api<RhythmRecord>('/rhythm/records', json('POST', { record_date: date, status: 'completed', ...entry })),
     onSuccess: () => { void client.invalidateQueries({ queryKey: ['rhythm-records', date] }); void client.invalidateQueries({ queryKey: ['rhythm-summary'] }); void client.invalidateQueries({ queryKey: ['overview'] }); }
   });
   const updateRecord = useMutation({
@@ -67,21 +59,22 @@ export function ValuesPage() {
     mutationFn: (entry: { item: Prayer; status: 'pending'|'on_time'|'qada' }) => api('/deen/prayer', json('PATCH', { date, prayer: entry.item.prayer, completed: entry.status === 'pending' ? 0 : 1, on_time: entry.status === 'on_time' ? 1 : 0 })),
     onSuccess: () => { void client.invalidateQueries({ queryKey: ['deen', date] }); void client.invalidateQueries({ queryKey: ['overview'] }); }
   });
-  const recordsFor = (type: string) => (records.data || []).filter(item => item.record_type === type);
+  const activeRecords = (records.data || []).filter(item => item.tradition === (religion === 'none' ? 'general' : religion));
+  const recordsFor = (type: string) => activeRecords.filter(item => item.record_type === type);
   const add = (type: string, title: string, detail = '', status: RhythmRecord['status'] = 'completed') => createRecord.mutate({ record_type: type, title, detail, status });
   const setPrayerStatus = (item: Prayer, status: string) => prayer.mutate({ item, status: status as 'pending'|'on_time'|'qada' });
   const prayerCount = deen.data?.prayers.filter(item => !!item.completed).length ?? 0;
-  const recordList = (types: string[]) => (records.data || []).filter(item => types.includes(item.record_type));
+  const recordList = (types: string[]) => activeRecords.filter(item => types.includes(item.record_type));
   const recordRow = (item: RhythmRecord, answerable = false) => <div className="rhythm-record-row" key={item.id}><span className={'rhythm-record-status rhythm-record-status--' + item.status}>{item.status === 'completed' ? <Check size={13}/> : item.status === 'answered' ? <HeartHandshake size={13}/> : null}</span><div><b>{item.title}</b>{item.detail && <small>{item.detail}</small>}</div>{answerable && item.status === 'active' ? <button type="button" className="text-link" onClick={() => updateRecord.mutate({id:item.id,status:'answered'})}>Mark answered</button> : ['planned','completed'].includes(item.status) && ['sunnah','adhkar','jumuah','prayer_rhythm','daily_intention'].includes(item.record_type) ? <button type="button" className="text-link" onClick={() => updateRecord.mutate({id:item.id,status:item.status==='completed'?'planned':'completed'})}>{item.status==='completed'?'Return to plan':'Mark complete'}</button> : <span className="rhythm-record-label">{item.status}</span>}</div>;
 
   return <Cascade className="stack rhythm-page daily-rhythm-sanctuary">
-    <PageHeader eyebrow={tradition === 'islam' ? 'FAITH / DAILY RHYTHM' : tradition === 'christianity' ? 'FAITH & REFLECTION' : 'PERSONAL REFLECTION'} title={tradition === 'islam' ? 'Faith & Rhythm' : tradition === 'christianity' ? 'Faith & Reflection' : 'Clarity & Reflection'} description="A calm space for daily practice, reading and reflection." action={<div className="atlas-segmented-switcher deen-tradition-switcher" role="group" aria-label="Choose your tradition">{(['islam','christianity','general'] as const).map(value => <button key={value} type="button" className={tradition===value?'is-active':''} aria-pressed={tradition===value} disabled={traditionMutation.isPending} onClick={() => { if(adminPreview) setSearchParams(value==='general'?{}:{tradition:value}); else traditionMutation.mutate(value); }}>{value==='islam'?'Islam':value==='christianity'?'Christianity':'General'}</button>)}</div>}/>
-    <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Sanctuary sections">
-      {([{id:'faith',label:'Faith & Rhythm'},{id:'habits',label:'Habits & Self-Control'},{id:'library',label:'Private Library'}] as const).map(tab=><button key={tab.id} type="button" className={sanctuaryWorkspace===tab.id?'is-active':''} aria-pressed={sanctuaryWorkspace===tab.id} onClick={()=>setSanctuaryWorkspace(tab.id)}>{tab.label}</button>)}
+    <PageHeader eyebrow={tradition === 'islam' ? 'DEEN / DAILY RHYTHM' : tradition === 'christianity' ? 'FAITH / DAILY RHYTHM' : 'PERSONAL GROWTH'} title={tradition === 'islam' ? 'Deen & Habits' : tradition === 'christianity' ? 'Faith & Habits' : 'Habits & Growth'} description={tradition === 'islam' ? 'A private space for daily practice, reading and reflection.' : tradition === 'christianity' ? 'A private space for devotion, Scripture, prayer and fellowship.' : 'A calm space for habits, intention and personal growth.'}/>
+    <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Workspace sections">
+      {([{id:'faith',label:tradition==='islam'?'Deen & Reflection':tradition==='christianity'?'Faith & Habits':'Daily Intention'},{id:'habits',label:'Habits & Self-Control'},{id:'library',label:'Private Library'}] as const).map(tab=><button key={tab.id} type="button" className={sanctuaryWorkspace===tab.id?'is-active':''} aria-pressed={sanctuaryWorkspace===tab.id} onClick={()=>setSanctuaryWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
     {sanctuaryWorkspace === 'faith' && <>
-    <RollingRhythmRing religion={tradition}/>
-    <RhythmConstellation/>
+    <RollingRhythmRing religion={religion}/>
+    <RhythmConstellation religion={religion}/>
     {tradition === 'islam' && <div className="rhythm-branch" data-faith-workspace={faithWorkspace}>
       <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Choose faith workspace">{["Salah & Adhkar","Qur'an & Hifz","Jumu'ah & Muhasabah","Show All"].map((label,index)=><button key={label} type="button" className={faithWorkspace===(['primary','secondary','tertiary','all'][index])?'is-active':''} aria-pressed={faithWorkspace===(['primary','secondary','tertiary','all'][index])} onClick={()=>setFaithWorkspace(['primary','secondary','tertiary','all'][index] as 'primary'|'secondary'|'tertiary'|'all')}>{label}</button>)}</nav>
       <div className="rhythm-grid">
@@ -125,7 +118,7 @@ export function ValuesPage() {
         <Card className="faith-section-secondary"><div className="module-panel-head"><div><span className="module-kicker">SCRIPTURE MEMORY</span><h2>Keep a verse close.</h2></div></div><details className="atlas-add-disclosure"><summary>+ Add record</summary><form className="form-stack" onSubmit={event=>{event.preventDefault();if(memory.trim())add('scripture_memory','Scripture memory',memory);setMemory('');}}><Field label="VERSE / PASSAGE"><TextArea value={memory} onChange={event=>setMemory(event.target.value)} rows={3} placeholder="Reference and verse text or memory note"/></Field><Button type="submit" disabled={!memory.trim()||createRecord.isPending}>Save memory</Button></form></details>{recordList(['scripture_memory']).map(item=>recordRow(item))}</Card>
         <Card className="faith-section-tertiary"><div className="module-panel-head"><div><span className="module-kicker">SUNDAY SERMON NOTES</span><h2>Listen, notice, apply.</h2></div></div><details className="atlas-add-disclosure"><summary>+ Add record</summary><form className="form-stack" onSubmit={event=>{event.preventDefault();if(sermon.trim())add('sermon_note','Sunday sermon',sermon);setSermon('');}}><Field label="NOTES"><TextArea value={sermon} onChange={event=>setSermon(event.target.value)} rows={3} placeholder="Key passage, insight and one application"/></Field><Button type="submit" disabled={!sermon.trim()||createRecord.isPending}>Save sermon notes</Button></form></details>{recordList(['sermon_note']).map(item=>recordRow(item))}</Card>
       </div>
-      <Card className="faith-section-tertiary"><div className="module-panel-head"><div><span className="module-kicker">P-R-A-Y REFLECTION</span><h2>Pause · Rejoice · Ask · Yield</h2></div></div><details className="atlas-add-disclosure"><summary>+ Add record</summary><form className="form-stack" onSubmit={event=>{event.preventDefault();if(pray.trim())add('pray_reflection','P-R-A-Y reflection',pray);setPray('');}}><Field label="TODAY’S REFLECTION"><TextArea value={pray} onChange={event=>setPray(event.target.value)} rows={4} placeholder="What are you rejoicing in, asking for, and yielding today?"/></Field><Button type="submit" disabled={!pray.trim()||createRecord.isPending}>Save reflection</Button></form></details>{recordList(['pray_reflection']).map(item=>recordRow(item))}<div className="rhythm-focus-link"><span>Set aside a quiet devotional block.</span><Link className="button button--secondary" to="/focus?focus=Devotional%20Focus"><Timer size={14}/> Start Devotional Focus</Link></div></Card>
+      <Card className="faith-section-tertiary"><div className="module-panel-head"><div><span className="module-kicker">EVENING REFLECTION</span><h2>Close the day with clarity.</h2></div></div><details className="atlas-add-disclosure"><summary>+ Add record</summary><form className="form-stack" onSubmit={event=>{event.preventDefault();if(pray.trim())add('pray_reflection','P-R-A-Y reflection',pray);setPray('');}}><Field label="TODAY’S REFLECTION"><TextArea value={pray} onChange={event=>setPray(event.target.value)} rows={4} placeholder="What are you grateful for, what needs attention, and what comes next?"/></Field><Button type="submit" disabled={!pray.trim()||createRecord.isPending}>Save reflection</Button></form></details>{recordList(['pray_reflection']).map(item=>recordRow(item))}<div className="rhythm-focus-link"><span>Set aside a quiet devotional block.</span><Link className="button button--secondary" to="/focus?focus=Devotional%20Focus"><Timer size={14}/> Start Devotional Focus</Link></div></Card>
     </div>}
     {tradition === 'general' && <div className="rhythm-branch" data-faith-workspace={faithWorkspace}>
       <section className="rhythm-intro surface-card"><div><span className="eyebrow">CLARITY · DAILY PRACTICE</span><h2>Choose what deserves your attention.</h2><p>Keep a simple record of intention, useful ideas and an honest evening review.</p></div><div className="rhythm-intro-stat"><b>{recordList(['daily_intention','wisdom_note','evening_reflection']).length}</b><small>RECORDS TODAY</small></div></section>

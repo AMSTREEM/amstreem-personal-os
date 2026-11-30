@@ -27,7 +27,7 @@ type Settings = Record<string, string>;
 type Prayer = { prayer: string; completed: number; on_time: number };
 type Deen = { date: string; prayers: Prayer[]; quran: { activity: string; pages: number; entries: number }[]; tahajjud: { woke_up: number; prayed: number } };
 type Faith = { activity: string; completed: number };
-type RhythmSummary = { date: string; tradition: string; completed: number; planned: number; total: number; records: { id: number; record_type: string; title: string; status: string }[] };
+type RhythmSummary = { date: string; tradition: string; completed: number; planned: number; total: number; records: { id: number; record_type: string; title: string; status: string; tradition?: string }[] };
 type Goal = { id: number; title: string; target_date: string | null; status: string; category?: string };
 type Announcement = { id: number; title: string; body: string; kind: string; created_at: string; published_at: string | null };
 type DailyReview = { id: number; period_type: 'daily' | 'weekly'; period_start: string; period_end: string; wins: string; challenges: string; lessons: string; next_focus: string; intention: string; priority_task_ids: number[]; alignment_complete: number; shutdown_complete: number; updated_at: string };
@@ -88,7 +88,7 @@ export function TodayPage() {
   const localHour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
   const rhythm = localHour < 11 ? 'morning' : localHour < 17 ? 'day' : 'evening';
   const rhythmCopy = rhythm === 'morning'
-    ? {eyebrow:'MORNING RHYTHM',title:'Begin with intention.',detail:'Set your direction, tend to your Deen, and choose the few priorities that matter today.'}
+    ? {eyebrow:'MORNING RHYTHM',title:'Begin with intention.',detail:'Set your direction and choose the few priorities that matter today.'}
     : rhythm === 'day'
       ? {eyebrow:'DAY RHYTHM',title:'Give your attention a direction.',detail:'Move important work forward. Protect a focus block and keep learning in motion.'}
       : {eyebrow:'EVENING RHYTHM',title:'Close the day with clarity.',detail:'Review what was done, complete your check-ins, and leave tomorrow a little easier.'};
@@ -104,7 +104,8 @@ export function TodayPage() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const tick = window.setInterval(() => setWallClock(Date.now()), 30000); return () => window.clearInterval(tick); }, []);
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
-  const religion = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religionSetting = settings.data?.faith_tradition || settings.data?.religion || 'none';
+  const religion = religionSetting === 'general' || religionSetting === 'prefer_not_to_say' ? 'none' : religionSetting;
   let selectedLifeAreas: string[] = lifeAreaCards.map(area => area.id);
   try {
     const savedAreas = settings.data?.life_areas ? JSON.parse(settings.data.life_areas) : null;
@@ -124,6 +125,10 @@ export function TodayPage() {
   const deen = useQuery({ queryKey: ['deen', today], queryFn: () => api<Deen>('/deen/summary?date=' + today), enabled: religion === 'islam' });
   const faith = useQuery({ queryKey: ['faith', today], queryFn: () => api<Faith[]>('/faith?date=' + today), enabled: religion === 'christianity' });
   const rhythmSummary = useQuery({ queryKey: ['rhythm-summary', today], queryFn: () => api<RhythmSummary>('/rhythm/summary?date=' + today) });
+  const rhythmRecords = (rhythmSummary.data?.records || []).filter(item => item.tradition === (religion === 'none' ? 'general' : religion));
+  const rhythmCompleted = rhythmRecords.filter(item => item.status === 'completed').length;
+  const rhythmPlanned = rhythmRecords.filter(item => item.status === 'planned').length;
+  const rhythmTotal = rhythmCompleted + rhythmPlanned;
   const learning = useQuery({ queryKey: ['learning-paths'], queryFn: () => api<{ id: number; title: string; lessons: { id: number; title: string; status: string }[] }[]>('/learning/paths'), enabled: !!timer.lessonId || rhythm === 'day' });
   const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
   const calendarSummary = useQuery({ queryKey: ['calendar-summary', today.slice(0, 7)], queryFn: () => api<CalendarSummary>('/calendar?month=' + today.slice(0, 7)) });
@@ -194,6 +199,7 @@ export function TodayPage() {
   const totalLessons = learning.data?.reduce((sum, path) => sum + path.lessons.length, 0) ?? 0;
   const prayerCount = deen.data?.prayers.filter(item => !!item.completed).length ?? 0;
   const faithCount = faithPractices.filter(activity => !!faith.data?.find(item => item.activity === activity)?.completed).length;
+  const activeAnchor = religion === 'islam' ? (localHour < 11 ? 'Fajr' : localHour < 15 ? 'Dhuhr' : localHour < 18 ? 'Asr' : localHour < 20 ? 'Maghrib' : 'Isha') : religion === 'christianity' ? (localHour < 11 ? 'Daily Devotional' : localHour < 15 ? 'Scripture Reading' : localHour < 18 ? 'Prayer' : 'Fellowship') : (localHour < 11 ? 'Morning' : localHour < 15 ? 'Midday' : localHour < 18 ? 'Afternoon' : localHour < 20 ? 'Evening' : 'Night');
   const quranPages = deen.data?.quran.reduce((sum, item) => sum + item.pages, 0) ?? 0;
   const target = Math.max(1, overview.data?.dailyTarget || 80);
   const focusPercent = Math.min(100, Math.round((overview.data?.todayMin || 0) / target * 100));
@@ -204,7 +210,7 @@ export function TodayPage() {
   const activeLesson = timer.lessonId ? learning.data?.flatMap(path => path.lessons.map(lesson => ({ ...lesson, pathTitle: path.title }))).find(lesson => String(lesson.id) === timer.lessonId) : null;
   const activeFocusContext = activeTask ? 'Task · ' + activeTask.title : activeLesson ? 'Learning · ' + activeLesson.pathTitle + ' / ' + activeLesson.title : 'Unlinked focus session';
   const completedFocusBlocks = (focusSessions.data || []).filter(item => item.session_date === today).length;
-  const completedRhythmAnchors = religion === 'islam' ? prayerCount + (rhythmSummary.data?.completed || 0) : religion === 'christianity' ? faithCount + (rhythmSummary.data?.completed || 0) : (rhythmSummary.data?.completed || 0);
+  const completedRhythmAnchors = religion === 'islam' ? prayerCount + (rhythmCompleted || 0) : religion === 'christianity' ? faithCount + (rhythmCompleted || 0) : (rhythmCompleted || 0);
   const timeParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(wallClock));
   const currentMinutes = Number(timeParts.find(item => item.type === 'hour')?.value || 0) * 60 + Number(timeParts.find(item => item.type === 'minute')?.value || 0);
   const dayProgress = Math.max(0, Math.min(100, currentMinutes / 1440 * 100));
@@ -246,8 +252,8 @@ export function TodayPage() {
   const scoreDimensions = useMemo(() => {
     let faithScore = 0;
     let faithDetail = 'No faith activity recorded yet';
-    const completedPractices = rhythmSummary.data?.completed || 0;
-    const plannedPractices = rhythmSummary.data?.total || 0;
+    const completedPractices = rhythmCompleted || 0;
+    const plannedPractices = rhythmTotal || 0;
     if (religion === 'islam') {
       const quranSessions = deen.data?.quran.reduce((sum, item) => sum + item.entries, 0) || 0;
       const total = 5 + plannedPractices + quranSessions;
@@ -259,7 +265,7 @@ export function TodayPage() {
       faithDetail = faithCount + ' faith practices · ' + completedPractices + ' completed activities';
     } else {
       faithScore = completedPractices / Math.max(3, plannedPractices) * 100;
-      faithDetail = completedPractices + ' completed · ' + (rhythmSummary.data?.planned || 0) + ' planned';
+      faithDetail = completedPractices + ' completed · ' + (rhythmPlanned || 0) + ' planned';
     }
     return [
       { label: religion === 'islam' ? 'Deen' : religion === 'christianity' ? 'Faith' : 'Clarity', score: faithScore, detail: faithDetail },
@@ -283,23 +289,23 @@ export function TodayPage() {
         </form>
       </div>
       {religion === 'islam' && <Link className="residence-quran-resume" to="/quran"><BookOpen size={15}/> Open Qur’an · Hifz P.{hifzPage} <ArrowRight size={13}/></Link>}
-      <div className="atlas-salah-anchors" aria-label="Your day, anchored around salah">
-        <div className="atlas-salah-anchors__heading"><span className="eyebrow">A DAY WITH NATURAL ANCHORS</span><b>Current rhythm: {localHour < 11 ? 'Morning · Fajr' : localHour < 15 ? 'Midday · Dhuhr' : localHour < 18 ? 'Afternoon · Asr' : localHour < 20 ? 'Evening · Maghrib' : 'Night · Isha'}</b></div>
-        <div className="atlas-salah-anchors__list">{[{name:'Morning',prayer:'Fajr',active:localHour>=5&&localHour<11},{name:'Midday',prayer:'Dhuhr',active:localHour>=11&&localHour<15},{name:'Afternoon',prayer:'Asr',active:localHour>=15&&localHour<18},{name:'Evening',prayer:'Maghrib',active:localHour>=18&&localHour<20},{name:'Night',prayer:'Isha',active:localHour>=20||localHour<5}].map(item=><span key={item.prayer} className={item.active?'is-current':''}><small>{item.name}</small><b>{item.prayer}</b></span>)}</div>
+      <div className="atlas-salah-anchors" aria-label={religion==='islam'?'Your day, anchored around the five daily prayers':religion==='christianity'?'Your daily faith rhythm':'Natural time-of-day anchors'}>
+        <div className="atlas-salah-anchors__heading"><span className="eyebrow">{religion==='islam'?'FIVE DAILY PRAYER HORIZONS':religion==='christianity'?'FAITH & DAILY RHYTHM':'NATURAL TIME-OF-DAY ANCHORS'}</span><b>Current rhythm: {activeAnchor}</b></div>
+        <div className="atlas-salah-anchors__list">{(religion==='islam'?[{name:'Fajr',active:activeAnchor==='Fajr'},{name:'Dhuhr',active:activeAnchor==='Dhuhr'},{name:'Asr',active:activeAnchor==='Asr'},{name:'Maghrib',active:activeAnchor==='Maghrib'},{name:'Isha',active:activeAnchor==='Isha'}]:religion==='christianity'?[{name:'Daily Devotional',active:activeAnchor==='Daily Devotional'},{name:'Scripture Reading',active:activeAnchor==='Scripture Reading'},{name:'Prayer',active:activeAnchor==='Prayer'},{name:'Fellowship',active:activeAnchor==='Fellowship'}]:[{name:'Morning',active:activeAnchor==='Morning'},{name:'Midday',active:activeAnchor==='Midday'},{name:'Afternoon',active:activeAnchor==='Afternoon'},{name:'Evening',active:activeAnchor==='Evening'},{name:'Night',active:activeAnchor==='Night'}]).map(item=><span key={item.name} className={item.active?'is-current':''}><small>{item.name}</small><b>{item.active?'NOW':' '}</b></span>)}</div>
       </div>
       <RollingRhythmRing religion={religion}/>
       <div className="atlas-today-view-toggle" role="group" aria-label="Choose Today layout"><button type="button" className={todayView==='orrery'?'is-active':''} aria-pressed={todayView==='orrery'} onClick={()=>setTodayView('orrery')}>Orrery View</button><button type="button" className={todayView==='compact'?'is-active':''} aria-pressed={todayView==='compact'} onClick={()=>setTodayView('compact')}>Compact List</button></div>
-      {todayView==='orrery' && <CelestialOrrery tasks={pinnedPriorityTasks.slice(0,3)} habits={habitList.slice(0,3)} prayers={deen.data?.prayers||[]} activePrayer={localHour<11?'Fajr':localHour<15?'Dhuhr':localHour<18?'Asr':localHour<20?'Maghrib':'Isha'} completed={pinnedPriorityTasks.filter(item=>item.done).length+completedHabits+prayerCount} onCompleteTask={item=>{const task=tasks.data?.find(row=>row.id===item.id);if(task)toggleTask.mutate(task);}} onFocusTask={item=>navigate('/focus?task='+item.id)} onCompleteHabit={item=>{const habit=habitList.find(row=>row.id===item.id);if(habit)toggleHabit.mutate(habit);}} onPrayer={item=>{const prayer=deen.data?.prayers.find(row=>row.prayer===item.prayer);if(prayer)togglePrayer.mutate(prayer);}}/>}
+      {todayView==='orrery' && <CelestialOrrery tasks={pinnedPriorityTasks.slice(0,3)} habits={habitList.slice(0,3)} prayers={religion==='islam'?(deen.data?.prayers||[]):[]} faithActivities={religion==='christianity'?(faith.data||[]):[]} religion={religion} activeAnchor={activeAnchor} completed={pinnedPriorityTasks.filter(item=>item.done).length+completedHabits+(religion==='islam'?prayerCount:religion==='christianity'?faithCount:0)} onCompleteTask={item=>{const task=tasks.data?.find(row=>row.id===item.id);if(task)toggleTask.mutate(task);}} onFocusTask={item=>navigate('/focus?task='+item.id)} onCompleteHabit={item=>{const habit=habitList.find(row=>row.id===item.id);if(habit)toggleHabit.mutate(habit);}} onPrayer={item=>{const prayer=deen.data?.prayers.find(row=>row.prayer===item.prayer);if(prayer)togglePrayer.mutate(prayer);}} onFaith={activity=>{const item=faith.data?.find(row=>row.activity===activity);if(item)toggleFaith.mutate(item);}}/>}
       <div className="atlas-next-best-step">
         <span className="eyebrow">NEXT BEST STEP</span>
         {openTasks[0] ? <><b>{openTasks[0].title}</b><p>Your next unfinished priority. Take one small step now.</p><Link to={'/focus?task='+openTasks[0].id}>Start focus <ArrowRight size={14}/></Link></> : religion==='islam' && prayerCount<5 ? <><b>Record your next salah</b><p>A gentle reminder to return to the prayer when its time arrives.</p><Link to="/values">Open Salah check-in <ArrowRight size={14}/></Link></> : religion==='islam' ? <><b>Continue your Qur’an</b><p>Resume from your saved Hifz or Muraja’ah page {hifzPage}.</p><Link to="/quran">Open Qur’an <ArrowRight size={14}/></Link></> : <><b>Choose one meaningful action</b><p>Open your goals and decide what deserves attention next.</p><Link to="/goals">View goals <ArrowRight size={14}/></Link></>}
       </div>
       <CelestialHorizon/>
-      <div className="atlas-ritual-launchers"><button type="button" className="button button--secondary" onClick={()=>setRitualMode('morning')}><Sun size={14}/> Start Morning Kickoff</button><button type="button" className="button button--ghost" onClick={()=>setRitualMode('evening')}><MoonStar size={14}/> Evening Shutdown</button>{(prioritiesCompleted||completedFocusBlocks>0)&&<button type="button" className="button button--artifact" onClick={()=>setArtifactOpen(true)}><Sparkles size={14}/> Daily Artifact</button>}</div>
+      <div className="atlas-ritual-launchers"><button type="button" className="button button--secondary" onClick={()=>setRitualMode('morning')}><Sun size={14}/> Start Morning Kickoff</button><button type="button" className="button button--ghost" onClick={()=>setRitualMode('evening')}><MoonStar size={14}/> {religion==='islam'?'Evening Muhasabah':'Evening Reflection'}</button>{(prioritiesCompleted||completedFocusBlocks>0)&&<button type="button" className="button button--artifact" onClick={()=>setArtifactOpen(true)}><Sparkles size={14}/> Daily Artifact</button>}</div>
       <section className="residence-rhythm"><div><span className="eyebrow">{rhythmCopy.eyebrow}</span><span className="residence-rhythm-title-mask"><motion.h2 initial={reduceMotion ? false : { y: "105%", opacity: 0 }} animate={{ y: "0%", opacity: 1 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.28, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}>{rhythmCopy.title}</motion.h2></span><p>{rhythmCopy.detail}</p></div><span className="residence-rhythm-time">{new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())} WAT</span></section>
       {yesterdayReview?.shutdown_complete && yesterdayReview.next_focus?.trim() && <div className="residence-carryforward"><span className="eyebrow">YOUR FIRST MEANINGFUL STEP</span><p>{yesterdayReview.next_focus}</p><small>Carried forward from yesterday’s shutdown</small></div>}
     <section className="residence-rhythm-action" aria-live="polite">
-      {showShutdownPrompt ? <><div><span className="eyebrow">EVENING SHUTDOWN</span><b>{prioritiesCompleted ? 'Your three priorities are complete. Close the loop.' : 'Make space to close the day.'}</b><p>Capture what moved forward and choose tomorrow’s first meaningful step.</p></div><Link to="#evening-shutdown">Begin shutdown <ArrowRight size={13}/></Link></>
+      {showShutdownPrompt ? <><div><span className="eyebrow">{religion==='islam'?'EVENING MUHASABAH':'EVENING REFLECTION'}</span><b>{prioritiesCompleted ? 'Your three priorities are complete. Close the loop.' : 'Make space to close the day.'}</b><p>Capture what moved forward and choose tomorrow’s first meaningful step.</p></div><Link to="#evening-shutdown">{religion==='islam'?'Begin Muhasabah':'Begin reflection'} <ArrowRight size={13}/></Link></>
       : rhythm === 'morning' ? <><div><span className="eyebrow">SET YOUR DIRECTION</span><b>{religion === 'islam' ? prayerCount + ' of 5 prayers recorded so far' : priorityTasks.length ? 'Your first priorities are ready' : 'Choose your first priority'}</b><p>{priorityTasks.length ? priorityTasks.slice(0,3).map(task => task.title).join(' · ') : 'Keep the start of the day simple: intention, one anchor, and a meaningful next step.'}</p></div><Link to={religion === 'islam' ? '/values' : '/tasks'}>{religion === 'islam' ? 'Open Deen' : 'Set priorities'} <ArrowRight size={13}/></Link></>
       : rhythm === 'day' ? <><div><span className="eyebrow">PROTECT DEEP WORK</span><b>{openTasks.length} open priorities · {totalLessons ? completedLessons + '/' + totalLessons + ' lessons complete' : 'Learning progress when you add a path'}</b><p>{focusRunning ? 'Your focus block is already underway. Keep your attention on the current session.' : 'Choose one important task, then give it a protected block of attention.'}</p></div><Link to={focusRunning ? '/focus' : '/tasks'}>{focusRunning ? 'Return to focus' : 'Choose a task'} <ArrowRight size={13}/></Link></>
       : <><div><span className="eyebrow">CLOSE THE DAY GENTLY</span><b>{pendingHabits} habits remaining{religion === 'islam' ? ' · ' + (5-prayerCount) + ' prayers not yet recorded' : ''}</b><p>{tomorrowTasks.length ? tomorrowTasks.length + ' task' + (tomorrowTasks.length === 1 ? '' : 's') + ' already planned for tomorrow.' : 'Review today honestly, then leave tomorrow one clear next step.'}</p></div><Link to="/reviews">Open daily reflection <ArrowRight size={13}/></Link></>}
@@ -344,7 +350,7 @@ export function TodayPage() {
         const Icon = area.icon;
         const linkedGoals = (goals.data || []).filter(goal => goal.status === 'active' && area.categories.includes((goal.category || '').toLowerCase()));
         const detail = area.id === 'faith'
-          ? religion === 'islam' ? prayerCount + '/5 salah · ' + (rhythmSummary.data?.completed || 0) + ' practices today' : (rhythmSummary.data?.completed || 0) + ' faith activities today'
+          ? religion === 'islam' ? prayerCount + '/5 salah · ' + (rhythmCompleted || 0) + ' practices today' : (rhythmCompleted || 0) + ' faith activities today'
           : linkedGoals.length ? linkedGoals.length + ' active outcome' + (linkedGoals.length === 1 ? '' : 's') + ' connected' : area.detail + ' · Add an outcome when ready';
         return <Link className={'residence-pillar atlas-spotlight residence-pillar--' + area.tone} to={area.to} key={area.id}>
           <span className="residence-pillar__icon"><Icon size={19} strokeWidth={1.8}/></span>
@@ -395,15 +401,15 @@ export function TodayPage() {
           </motion.div>)}</AnimatePresence></div> : <div className="residence-priority-empty">Your pinned priorities will appear here after you save Morning Alignment. <button type="button" className="text-link" onClick={() => setEditingAlignment(true)}>Set today’s plan</button></div>}
         </Card>
         {religion === 'islam' ? <Card className="residence-faith-card">
-          <div className="residence-section-heading"><div><span className="eyebrow">DEEN & REFLECTION</span><h2>Today's Salah</h2><p>{prayerCount} of 5 salah recorded · {rhythmSummary.data?.completed || 0} additional practices completed</p></div><Link to="/values" className="text-link">Open Deen <ArrowRight size={13}/></Link></div>
+          <div className="residence-section-heading"><div><span className="eyebrow">DEEN & REFLECTION</span><h2>Today's Salah</h2><p>{prayerCount} of 5 salah recorded · {rhythmCompleted || 0} additional practices completed</p></div><Link to="/values" className="text-link">Open Deen <ArrowRight size={13}/></Link></div>
           <div className="residence-prayer-list">{(deen.data?.prayers || []).map(item => <label className={'residence-prayer ' + (item.completed ? 'is-complete' : '')} key={item.prayer}><input type="checkbox" checked={!!item.completed} onChange={() => togglePrayer.mutate(item)} /><span>{item.prayer}</span><small>{item.completed ? 'Recorded' : 'Not recorded'}</small></label>)}</div>
           <div className="residence-faith-footer"><BookOpen size={14}/><span>{quranPages} Qur’an pages · {calendarSummary.data?.streaks.faith.current ?? 0}-day faith streak</span><Link to="/values">Open Qur’an journey</Link></div>
         </Card> : religion === 'christianity' ? <Card className="residence-faith-card">
-          <div className="residence-section-heading"><div><span className="eyebrow">FAITH & REFLECTION</span><h2>Today's practices</h2><p>{faithCount} legacy practices · {rhythmSummary.data?.completed || 0} faith activities completed</p></div><Link to="/values" className="text-link">Open reflection <ArrowRight size={13}/></Link></div>
+          <div className="residence-section-heading"><div><span className="eyebrow">FAITH & REFLECTION</span><h2>Today's practices</h2><p>{faithCount} legacy practices · {rhythmCompleted || 0} faith activities completed</p></div><Link to="/values" className="text-link">Open reflection <ArrowRight size={13}/></Link></div>
           <div className="residence-prayer-list">{faithPractices.map(activity => { const item = faith.data?.find(row => row.activity === activity) || { activity, completed: 0 }; return <label className={'residence-prayer ' + (item.completed ? 'is-complete' : '')} key={activity}><input type="checkbox" checked={!!item.completed} onChange={() => toggleFaith.mutate(item)} /><span>{activity[0].toUpperCase() + activity.slice(1)}</span><small>{item.completed ? 'Recorded' : 'Not recorded'}</small></label>; })}</div>
           <div className="residence-faith-footer"><Flame size={14}/><span>{calendarSummary.data?.streaks.faith.current ?? 0}-day faith streak</span></div>
         </Card> : <Card className="residence-faith-card residence-faith-card--optional">
-          <div className="residence-section-heading"><div><span className="eyebrow">CLARITY & REFLECTION</span><h2>Your daily clarity.</h2><p>{rhythmSummary.data?.completed || 0} activities completed · {rhythmSummary.data?.planned || 0} planned</p></div><MoonStar size={18}/></div>
+          <div className="residence-section-heading"><div><span className="eyebrow">CLARITY & REFLECTION</span><h2>Your daily clarity.</h2><p>{rhythmCompleted || 0} activities completed · {rhythmPlanned || 0} planned</p></div><MoonStar size={18}/></div>
           <Link className="text-link" to="/values">Open Clarity & Reflection <ArrowRight size={13}/></Link>
         </Card>}
 
