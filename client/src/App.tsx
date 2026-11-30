@@ -32,7 +32,7 @@ function QuranRoute() {
   const normalizedReligion = setting.toLowerCase();
   const religion = ['general','prefer_not_to_say','other','none','secular'].includes(normalizedReligion) ? 'none' : normalizedReligion;
   if (settings.isLoading) return <div className="app-loading app-loading--skeleton" aria-label="Loading account settings"/>;
-  return religion === 'islam' ? <QuranPage/> : <Navigate to="/values" replace/>;
+  return religion === 'islam' ? <QuranPage/> : <Navigate to="/residence" replace/>;
 }
 
 function LegacyRedirect({ to }: { to: string }) {
@@ -74,7 +74,7 @@ export function App() {
       <Route path="/rituals" element={<LegacyRedirect to="/residence" />} />
       <Route path="/self-control" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/projects" element={<LegacyRedirect to="/goals" />} />
-      <Route path="/tasks" element={<LegacyRedirect to="/focus" />} />
+      <Route path="/tasks" element={<LegacyRedirect to="/residence" />} />
       <Route path="/learning" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/library" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/notes" element={<LegacyRedirect to="/learning-library" />} />
