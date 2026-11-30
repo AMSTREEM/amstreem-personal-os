@@ -249,7 +249,7 @@ test('Growth & Direction unifies constellation targets while Execution remains t
   const learning = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LearningPage.tsx'), 'utf8');
   const constellation = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'fx', 'AtlasEngines.tsx'), 'utf8');
   const execution = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
-  assert.ok(goals.indexOf('<LifeConstellation') < goals.indexOf('id="goals-workspace"'));
+  assert.ok(goals.indexOf('<GoalConstellationMap') < goals.indexOf('id="goals-workspace"'));
   assert.ok(goals.indexOf('id="goals-workspace"') < goals.indexOf('id="projects-workspace"'));
   assert.ok(goals.includes("label:'Goals & Projects'"));
   assert.doesNotMatch(goals, /id="learning-workspace"/);
