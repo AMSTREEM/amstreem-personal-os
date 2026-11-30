@@ -8,6 +8,7 @@ import { Button, Card, EmptyState, Field, PageHeader, TextArea, TextInput } from
 import { Cascade } from '../components/Cascade';
 import { playAtlasFeedback } from '../lib/microFeedback';
 import { RhythmConstellation } from '../components/fx/RhythmConstellation';
+import { RollingRhythmRing } from '../components/fx/RollingRhythmRing';
 import { triggerSparkBurst } from '../components/fx/SparkBurst';
 import { HabitsSelfControlView, LearningLibraryView } from './ConsolidatedViews';
 
@@ -79,6 +80,7 @@ export function ValuesPage() {
       {([{id:'faith',label:'Faith & Rhythm'},{id:'habits',label:'Habits & Self-Control'},{id:'library',label:'Private Library'}] as const).map(tab=><button key={tab.id} type="button" className={sanctuaryWorkspace===tab.id?'is-active':''} aria-pressed={sanctuaryWorkspace===tab.id} onClick={()=>setSanctuaryWorkspace(tab.id)}>{tab.label}</button>)}
     </nav>
     {sanctuaryWorkspace === 'faith' && <>
+    <RollingRhythmRing religion={tradition}/>
     <RhythmConstellation/>
     {tradition === 'islam' && <div className="rhythm-branch" data-faith-workspace={faithWorkspace}>
       <nav className="growth-workspace-switcher atlas-segmented-switcher" aria-label="Choose faith workspace">{["Salah & Adhkar","Qur'an & Hifz","Jumu'ah & Muhasabah","Show All"].map((label,index)=><button key={label} type="button" className={faithWorkspace===(['primary','secondary','tertiary','all'][index])?'is-active':''} aria-pressed={faithWorkspace===(['primary','secondary','tertiary','all'][index])} onClick={()=>setFaithWorkspace(['primary','secondary','tertiary','all'][index] as 'primary'|'secondary'|'tertiary'|'all')}>{label}</button>)}</nav>
