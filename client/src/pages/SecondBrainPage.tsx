@@ -22,7 +22,15 @@ export function SecondBrainPage() {
   const religionSetting = (settings.data?.religion || settings.data?.faith_tradition || 'none').toLowerCase();
   const religion = ['none','general','prefer_not_to_say','other','secular'].includes(religionSetting) ? 'none' : religionSetting;
   const today = dateKey(new Date());
+  const windowEnds = useMemo(() => {
+    const end = new Date(today + 'T12:00:00');
+    const prior30 = new Date(end); prior30.setDate(prior30.getDate() - 30);
+    const prior60 = new Date(end); prior60.setDate(prior60.getDate() - 60);
+    return { prior30: dateKey(prior30), prior60: dateKey(prior60) };
+  }, [today]);
   const telemetry = useQuery({ queryKey: ['self-control', today], queryFn: () => api<Telemetry>('/self-control?date=' + today), enabled: activeTab === 'telemetry' });
+  const telemetryPrior30 = useQuery({ queryKey: ['self-control', windowEnds.prior30], queryFn: () => api<Telemetry>('/self-control?date=' + windowEnds.prior30), enabled: activeTab === 'telemetry' });
+  const telemetryPrior60 = useQuery({ queryKey: ['self-control', windowEnds.prior60], queryFn: () => api<Telemetry>('/self-control?date=' + windowEnds.prior60), enabled: activeTab === 'telemetry' });
   const days = useMemo(() => {
     const end = new Date(today + 'T12:00:00');
     return Array.from({ length: 90 }, (_, index) => {
@@ -31,7 +39,7 @@ export function SecondBrainPage() {
       return dateKey(date);
     });
   }, [today]);
-  const activity = new Map((telemetry.data?.history || []).map(item => [item.date, item]));
+  const activity = new Map([...(telemetryPrior60.data?.history || []), ...(telemetryPrior30.data?.history || []), ...(telemetry.data?.history || [])].map(item => [item.date, item]));
   const journalTitle = religion === 'islam' ? 'Daily Journal & Muhasabah' : 'Daily Journal & Reflection';
   return <div className="second-brain-room">
     <PageHeader eyebrow="ROOM 04 / PERSONAL KNOWLEDGE" title="Second Brain" description="A private place to think clearly, capture what matters, learn deliberately and see the patterns forming over time." />
@@ -52,7 +60,7 @@ export function SecondBrainPage() {
     {activeTab === 'telemetry' && <section className="second-brain-panel">
       <div className="second-brain-section-heading"><div><span className="eyebrow">CONSISTENCY / PATTERNS / PROGRESS</span><h2>90-day consistency window</h2><p>Only dated activity returned by your workspace is illuminated; an empty cell means no record is available for that day.</p></div><CalendarDays size={18}/></div>
       <Card className="atlas-90day-card">
-        <div className="card-heading"><div><h2>Daily activity matrix</h2><p>Last 90 calendar days · habit and self-control records</p></div><span className="status-pill">{(telemetry.data?.history || []).filter(item => item.checkins + item.habits > 0).length} recorded days</span></div>
+        <div className="card-heading"><div><h2>Daily activity matrix</h2><p>Last 90 calendar days · habit and self-control records</p></div><span className="status-pill">{Array.from(activity.values()).filter(item => item.checkins + item.habits > 0).length} recorded days</span></div>
         <div className="atlas-90day-matrix" role="img" aria-label="Ninety-day activity matrix. Active cells represent dates with recorded habit or self-control activity.">
           {days.map(date => { const item = activity.get(date); const count = item ? item.checkins + item.habits : 0; const level = count > 0 ? (item && item.slips > 0 && item.clean === 0 ? 'is-partial' : 'is-active') : ''; return <span key={date} className={'atlas-90day-cell ' + level} title={date + (count ? ' · ' + count + ' recorded check-ins' : ' · no returned record')}/>; })}
         </div>
