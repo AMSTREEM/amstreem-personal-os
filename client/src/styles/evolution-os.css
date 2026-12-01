@@ -776,3 +776,37 @@ button{white-space:normal;overflow-wrap:anywhere}
  .atlas-v3-top-actions{gap:1px!important}
  .atlas-v3-top-actions .atlas-v3-icon-button,.atlas-v3-top-actions .atlas-v3-quran-top{width:23px!important;min-width:23px!important}
 }
+
+
+/* Final fit corrections: four real header cells on phones; linear momentum */
+@media(max-width:767px){
+ .atlas-v3-topbar{grid-template-columns:26px minmax(76px,auto) minmax(0,1fr) auto!important;gap:4px!important;padding:0 6px!important}
+ .atlas-v3-topbar-brand{grid-column:2;min-width:0!important}
+ .atlas-v3-topbar-modes{grid-column:3;min-width:0!important;width:100%}
+ .atlas-v3-top-actions{grid-column:4;min-width:0!important}
+}
+@media(max-width:390px){
+ .atlas-v3-topbar{grid-template-columns:25px minmax(72px,auto) minmax(0,1fr) auto!important;gap:3px!important;padding:0 5px!important}
+ .atlas-v3-topbar-brand{gap:3px!important}
+ .atlas-v3-topbar-brand b{font-size:7px!important;letter-spacing:0!important}
+ .atlas-v3-topbar-mode{font-size:7px!important;padding:0 2px!important;letter-spacing:-.035em}
+ .atlas-v3-top-actions{gap:1px!important}
+ .atlas-v3-top-actions .atlas-v3-icon-button,.atlas-v3-top-actions .atlas-v3-quran-top{width:24px!important;min-width:24px!important}
+}
+.lp-orbit-stage{
+ display:grid!important;position:static!important;inset:auto!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ margin:16px 0 12px!important;gap:12px!important;place-items:stretch!important;
+}
+.lp-orbit-stage svg,.lp-orbit-stage>.atlas-v3-spark-burst{display:none!important}
+.lp-orbit-score{
+ position:static!important;inset:auto!important;transform:none!important;
+ display:grid!important;grid-template-columns:auto 1fr;align-items:center;
+ justify-content:start;gap:2px 12px;pointer-events:auto!important
+}
+.lp-orbit-score strong{grid-row:span 2;font-size:42px!important;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.lp-orbit-score strong small{font-size:18px}
+.lp-orbit-score>span{align-self:end;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--muted)}
+.lp-orbit-score>em{align-self:start;font-size:11px;font-style:normal;color:var(--muted)}
+.lp-progress-track{display:block;width:100%;height:8px;min-height:8px;overflow:visible;border-radius:99px;background:var(--surface-3)}
+.lp-progress-track>i{display:block;height:8px;min-height:8px;max-width:100%;border-radius:inherit;background:var(--accent);transition:width .25s ease}
