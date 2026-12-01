@@ -9,6 +9,7 @@ export function FocusCockpit(){
  const [minutes,setMinutes]=useState(45),[remaining,setRemaining]=useState(2700),[running,setRunning]=useState(false),[taskId,setTaskId]=useState(params.get('task')||''),[focus,setFocus]=useState('Deep, deliberate work');
  const sessions=useQuery({queryKey:['sessions'],queryFn:()=>api<any[]>('/sessions')});
  useEffect(()=>{if(!running)return;const id=window.setInterval(()=>setRemaining(v=>{if(v<=1){setRunning(false);return 0}return v-1}),1000);return()=>window.clearInterval(id)},[running]);
+ useEffect(()=>{if(!taskId||!tasks.data?.length||/^\\d+$/.test(taskId))return;const match=tasks.data.find(t=>t.title.toLowerCase()===taskId.toLowerCase());if(match)setTaskId(String(match.id));},[taskId,tasks.data]);
  const selected=(tasks.data||[]).find(t=>String(t.id)===taskId);
  const save=useMutation({mutationFn:()=>api('/sessions',json('POST',{minutes:Math.max(1,Math.round((minutes*60-remaining)/60)),focus:focus.trim()||'Deep work',task_id:selected?.id||null,project_id:selected?.project_id||null,session_kind:'focus',session_key:'atlas-v2-'+Date.now(),distractions:[]})),onSuccess:()=>{client.invalidateQueries({queryKey:['sessions']});client.invalidateQueries({queryKey:['tasks']});setRemaining(minutes*60)}});
  const setDial=(value:number)=>{const next=Math.max(5,Math.min(120,Math.round(value/5)*5));setMinutes(next);setRemaining(next*60)};
