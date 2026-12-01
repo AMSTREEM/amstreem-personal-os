@@ -7,6 +7,7 @@ import { api, json } from '../lib/api';
 import { todayKey, useAtlasHabits, useAtlasProjects, useAtlasSettings, useAtlasTasks } from '../v2/atlasData';
 import { AtlasCompanionRail } from './AtlasCompanionRail';
 import '../styles/evolution-os.css';
+import '../styles/atlas-architecture.css';
 
 type Mode = 'life-planner' | 'student-os' | 'second-brain';
 type CaptureKind = 'task' | 'project' | 'expense' | 'note' | 'habit' | 'exam';
