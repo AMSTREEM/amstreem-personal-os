@@ -122,3 +122,5 @@
 .atlas-v2-student-capture input,.atlas-v2-assignment-capture input{min-width:120px;flex:1;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:10px}
 .atlas-v2-student-capture button,.atlas-v2-assignment-capture button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--surface-raised);color:var(--text);font-size:10px}
 .atlas-v2-student-note{color:var(--muted);font-size:9px}
+
+.atlas-v2-odometer{display:inline-block;animation:atlasOdometerIn .55s cubic-bezier(.2,.8,.2,1) both;font-variant-numeric:tabular-nums}@keyframes atlasOdometerIn{from{opacity:.25;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.atlas-v2-odometer{animation:none}}
