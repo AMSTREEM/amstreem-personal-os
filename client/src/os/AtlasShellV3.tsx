@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Activity, BookOpen, Brain, CalendarDays, Command, LayoutDashboard, Menu, Settings2, ShieldCheck, Wallet, X } from 'lucide-react';
@@ -44,7 +44,7 @@ export function AtlasShellV3() {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
-  const capture = async (event: React.FormEvent) => {
+  const capture = async (event: FormEvent) => {
     event.preventDefault();
     const title = quickText.trim();
     if (!title) return;
