@@ -23,7 +23,7 @@ export function StudentCommandWorkspace() {
     ...(courses.data||[]).filter(c=>c.target_date).map(c=>({id:'course-'+c.id,title:c.title,kind:'Exam / course target',date:c.target_date!,tag:c.subject||'COURSE'})),
     ...((tasks.data||[]) as (AtlasTask & {category?:string})[]).filter(t=>!t.done&&t.due_date&&(t.category==='Learning'||t.project_title)).map(t=>({id:'task-'+t.id,title:t.title,kind:'Assignment',date:t.due_date!,tag:t.project_title||'LEARNING'}))
   ].map(x=>({...x,days:Math.ceil((new Date(x.date+'T12:00:00').getTime()-today.getTime())/86400000)})).sort((a,b)=>a.days-b.days).slice(0,6),[courses.data,tasks.data,today.toDateString()]);
-  const learningTasks = (tasks.data||[]).filter(t=>t.category==='Learning'&&!t.parent_task_id) as (AtlasTask & {status?:string})[];
+  const learningTasks = ((tasks.data||[]) as (AtlasTask & {category?:string;status?:string})[]).filter(t=>t.category==='Learning'&&!t.parent_task_id);
   const lanes = [
     {label:'To study',rows:learningTasks.filter(t=>!t.done&&t.status!=='In Progress')},
     {label:'In progress',rows:learningTasks.filter(t=>!t.done&&t.status==='In Progress')},
