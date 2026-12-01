@@ -116,3 +116,9 @@
 
 .atlas-v2-shortcut-settings{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}.atlas-v2-shortcut-settings summary{cursor:pointer}.atlas-v2-shortcut-settings>div{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.atlas-v2-shortcut-settings label{display:grid;gap:5px}.atlas-v2-shortcut-settings input,.atlas-v2-shortcut-settings select{width:110px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}.atlas-v2-shortcut-settings>button{margin:7px 8px 0 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-raised);color:var(--text);font-size:9px}
 .atlas-v2-flash-stage{perspective:1000px}.atlas-v2-flash-stage.is-flipped{transform:rotateY(180deg)}.atlas-v2-flash-stage.is-flipped>*{transform:rotateY(180deg)}
+
+.atlas-v2-frame h1,.atlas-v2-frame h2,.atlas-v2-frame h3{font-family:Geist,Inter,system-ui,sans-serif;letter-spacing:-.035em}
+.atlas-v2-student-capture,.atlas-v2-assignment-capture{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.atlas-v2-student-capture input,.atlas-v2-assignment-capture input{min-width:120px;flex:1;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:10px}
+.atlas-v2-student-capture button,.atlas-v2-assignment-capture button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--surface-raised);color:var(--text);font-size:10px}
+.atlas-v2-student-note{color:var(--muted);font-size:9px}
