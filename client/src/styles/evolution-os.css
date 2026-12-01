@@ -303,7 +303,7 @@ dialog,[role="dialog"],.modal,.modal-sheet{border:1px solid var(--line);border-r
 .evo-assignment-lanes>section>article>div b{overflow-wrap:anywhere}
 .evo-assignment-lanes>section>article>button{width:100%;justify-content:center;min-height:34px;font-size:10px}
 .evo-study-chronometer{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,56px);max-width:850px;margin:8px auto 0}
-.evo-study-dial-wrap{position:relative;width:min(100%,300px);aspect-ratio:1;margin:auto;touch-action:none}
+.evo-study-dial-wrap{position:relative;width:min(100%,260px);aspect-ratio:1;margin:auto;touch-action:none}
 .evo-study-dial-wrap>svg{position:relative;z-index:2;width:100%;height:100%;overflow:visible;cursor:grab;touch-action:none}
 .evo-study-dial-wrap>svg:active{cursor:grabbing}
 .evo-study-dial-track{fill:none;stroke:var(--line);stroke-width:1.5}
@@ -334,6 +334,6 @@ dialog,[role="dialog"],.modal,.modal-sheet{border:1px solid var(--line);border-r
 .atlas-v2-flash-grades button{font-variant-numeric:tabular-nums}
 .atlas-v2-memory-curve{width:100%;max-width:520px;height:auto;margin:12px auto 0;display:block}
 .atlas-v2-memory-curve text{fill:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.08em}
-@media(max-width:760px){.evo-study-chronometer{grid-template-columns:1fr;gap:14px}.evo-study-dial-wrap{width:min(100%,280px)}.evo-student-deadline-capture{grid-template-columns:1fr 1fr}.evo-student-deadline-capture input:first-child{grid-column:1/-1}.evo-student-deadline-capture button{min-height:38px}}
+@media(max-width:760px){.evo-study-chronometer{grid-template-columns:1fr;gap:14px}.evo-study-dial-wrap{width:min(100%,260px)}.evo-student-deadline-capture{grid-template-columns:1fr 1fr}.evo-student-deadline-capture input:first-child{grid-column:1/-1}.evo-student-deadline-capture button{min-height:38px}}
 @media(max-width:390px){.evo-student-deadline-capture{grid-template-columns:1fr}.evo-student-deadline-capture input:first-child{grid-column:auto}.evo-radar-scales{font-size:6.5px}.evo-study-presets{display:grid;grid-template-columns:1fr}.evo-study-presets button{width:100%}.evo-study-dial-wrap{width:min(100%,260px)}}
 @media(prefers-reduced-motion:reduce){.evo-study-sonar,.atlas-v2-flash-stage{animation:none!important;transition:none!important}}
