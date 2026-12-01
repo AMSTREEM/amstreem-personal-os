@@ -88,7 +88,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v9/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v10/);
   const v2 = read('client/src/styles/atlas-v2.css');
   assert.match(v2, /\.atlas-v2-frame/);
   assert.match(v2, /\.atlas-v2-telemetry/);
@@ -498,3 +498,26 @@ test('shared habits, goal categories and habit prompts follow the selected relig
   assert.ok(today.includes("area.id !== 'faith' || religion !== 'none'"));
   assert.ok(today.includes("religion==='none'?'rhythm anchors':'faith / rhythm anchors'"));
 });;
+
+test('Atlas Evolution OS adds workspace modes, finance, SM-2 recall and evidence timeline without schema migration', () => {
+  const server = read('server.js');
+  const frame = read('client/src/v2/AtlasOSFrame.tsx');
+  const today = read('client/src/v2/TodayCanvas.tsx');
+  const expenses = read('client/src/v2/ExpenseInstrument.tsx');
+  const flashcards = read('client/src/v2/FlashcardStudio.tsx');
+  const evolution = read('client/src/v2/EvolutionInstrument.tsx');
+  for (const mode of ['life-planner','student-os','second-brain']) assert.ok(frame.includes(mode));
+  assert.match(server, /app\.get\('\/api\/expenses'/);
+  assert.match(server, /app\.post\('\/api\/expenses\/shortcut'/);
+  assert.match(server, /app\.get\('\/api\/flashcards'/);
+  assert.match(server, /app\.patch\('\/api\/flashcards\/:id\/review'/);
+  assert.match(server, /app\.get\('\/api\/evolution'/);
+  assert.match(server, /atlas_task_events/);
+  assert.match(server, /atlas_habit_events/);
+  assert.match(server, /atlas_elimination_events/);
+  assert.match(expenses, /One-tap shortcuts/);
+  assert.match(flashcards, /again.*hard.*good.*easy/s);
+  assert.match(evolution, /Share growth snapshot/);
+  assert.match(today, /mode==='student-os'/);
+  assert.match(today, /mode==='second-brain'/);
+});
