@@ -52,7 +52,7 @@ export function App() {
         <Route path="/evolution" element={<EvolutionPage/>}/>
         <Route path="/focus" element={<FocusCockpit/>}/>
         <Route path="/goals" element={<HorizonConstellation/>}/>
-        <Route path="/quran" element={<QuranRoute/>}/>
+        <Route path="/quran" element={<QuranRoute />}/>
         <Route path="/settings" element={<SettingsPage/>}/>
         <Route path="/admin" element={role === 'admin' ? <AdminPage/> : <Navigate to="/residence" replace/>}/>
         <Route path="/home" element={<LegacyRedirect to="/residence"/>}/>
