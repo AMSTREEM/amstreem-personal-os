@@ -14,14 +14,15 @@ const themeBackgrounds: Record<string, string> = {
   'crimson-velvet': '#14060A',
   'midnight-bloom': '#0A0A1F',
   'afterglow-amber': '#1A082E',
-  'rose-gold': '#FFF4EC'
+  'rose-gold': '#FFF4EC',
+  'steel-sky': '#F1F5F9'
 };
 function applyTheme(themeId: string) {
   if (!themeBackgrounds[themeId]) return;
   localStorage.setItem('atlas_theme', themeId);
   const root = document.documentElement;
   root.setAttribute('data-theme', themeId);
-  root.style.colorScheme = ['warm-alabaster','rose-gold'].includes(themeId) ? 'light' : 'dark';
+  root.style.colorScheme = ['warm-alabaster','rose-gold','steel-sky'].includes(themeId) ? 'light' : 'dark';
   root.style.backgroundColor = themeBackgrounds[themeId];
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', themeBackgrounds[themeId]);
@@ -46,7 +47,8 @@ const themes = [
     { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Deep burgundy · Velvet rose', colors: ['#14060A','#240A12','#4A3A40','#D98A9B'] },
     { id: 'midnight-bloom', name: 'Midnight Bloom', note: 'Midnight indigo · Bloom pink', colors: ['#0A0A1F','#161233','#3D2473','#D35199'] },
     { id: 'afterglow-amber', name: 'Afterglow Amber', note: 'Deep twilight · Sunset amber', colors: ['#1A082E','#24103B','#4C2875','#FFC371'] },
-    { id: 'rose-gold', name: 'Rose Gold', note: 'Soft blush · Rose-gold metal', colors: ['#FFF4EC','#FFFFFF','#E8C2B3','#8A595B'] }
+    { id: 'rose-gold', name: 'Rose Gold', note: 'Soft blush · Rose-gold metal', colors: ['#FFF4EC','#FFFFFF','#E8C2B3','#8A595B'] },
+    { id: 'steel-sky', name: 'Steel Sky', note: 'Cool slate · Quiet architectural blue', colors: ['#F1F5F9','#FFFFFF','#E2E8F0','#475569'] }
   ]}
 ];
 export function SettingsPage() {
