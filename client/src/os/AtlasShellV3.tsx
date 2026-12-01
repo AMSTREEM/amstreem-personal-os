@@ -34,6 +34,7 @@ export function AtlasShellV3() {
     if (next === mode) return;
     await api('/settings', json('PATCH', { workspace_mode: next }));
     await client.invalidateQueries({ queryKey: ['settings'] });
+    navigate('/residence');
   };
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => {
