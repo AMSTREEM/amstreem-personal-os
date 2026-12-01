@@ -7,8 +7,6 @@ import { todayKey, useAtlasHabits, useAtlasSettings, type AtlasHabit } from '../
 
 type Prayer = { prayer: string; completed: number | boolean };
 type FaithItem = { activity: string; completed: number | boolean };
-const dayKey = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
-
 export function AtlasCompanionRail() {
   const client = useQueryClient();
   const date = todayKey();
