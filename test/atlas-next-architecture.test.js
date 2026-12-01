@@ -618,6 +618,8 @@ test('Second Brain sanctuary includes interactive knowledge vault, 365-day evolu
   assert.match(brain, /ease_factor/);
   assert.match(brain, /packNote/);
   assert.match(brain, /unpackNote/);
+  assert.match(brain, /onMouseEnter/);
+  assert.match(brain, /activeGoal/);
   assert.match(brain, /navigator\.share/);
   assert.match(css, /evo-brain-split/);
   assert.match(css, /evo-brain-heatmap/);
