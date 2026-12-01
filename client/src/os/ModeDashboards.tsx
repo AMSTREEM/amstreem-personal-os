@@ -7,6 +7,7 @@ import { useAtlasGoals, useAtlasTasks, type AtlasTask } from '../v2/atlasData';
 import { StudentWorkspace } from '../v2/StudentWorkspace';
 import { FlashcardStudio } from '../v2/FlashcardStudio';
 import { SecondBrainVault } from '../v2/SecondBrainVault';
+import { FocusCockpit } from '../v2/FocusCockpit';
 import { EvolutionInstrument } from '../v2/EvolutionInstrument';
 
 type Course = { id:number; title:string; subject:string; target_date?:string; lessons:{id:number;title:string;status:string}[] };
@@ -25,8 +26,8 @@ export function StudentCommandWorkspace() {
   ].map(x=>({...x,days:Math.ceil((new Date(x.date+'T12:00:00').getTime()-today.getTime())/86400000)})).sort((a,b)=>a.days-b.days).slice(0,6),[courses.data,tasks.data,today.toDateString()]);
   const learningTasks = ((tasks.data||[]) as (AtlasTask & {category?:string;status?:string})[]).filter(t=>t.category==='Learning'&&!t.parent_task_id);
   const lanes = [
-    {label:'To study',rows:learningTasks.filter(t=>!t.done&&t.status!=='In Progress')},
-    {label:'In progress',rows:learningTasks.filter(t=>!t.done&&t.status==='In Progress')},
+    {label:'To study',rows:learningTasks.filter(t=>!t.done&&(t.focus_minutes||0)===0)},
+    {label:'In progress',rows:learningTasks.filter(t=>!t.done&&(t.focus_minutes||0)>0)},
     {label:'Submitted',rows:learningTasks.filter(t=>!!t.done)}
   ];
   const hours = (tasks.data||[]).reduce((sum,t)=>sum+(t.focus_minutes||0),0)/60;
@@ -41,6 +42,7 @@ export function StudentCommandWorkspace() {
     <section className="evo-student-board"><div className="evo-section-heading"><div><span className="evo-kicker">COURSE INTELLIGENCE</span><h2>Your academic portfolio</h2></div><span>{courses.data?.length||0} COURSES</span></div><StudentWorkspace/></section>
     <section className="evo-panel"><div className="evo-section-heading"><div><span className="evo-kicker">ASSIGNMENT PIPELINE</span><h2>Move work forward</h2></div><button className="evo-button" onClick={()=>navigate('/database')}>Open shared database <ArrowRight size={14}/></button></div><div className="evo-assignment-lanes">{lanes.map(l=><section key={l.label}><header><b>{l.label}</b><span>{l.rows.length}</span></header>{l.rows.slice(0,5).map(t=><article key={t.id}><b>{t.title}</b><small>{t.due_date||'No deadline'}</small></article>)}{!l.rows.length&&<p>No items here yet.</p>}</section>)}</div></section>
     <section className="evo-panel"><div className="evo-section-heading"><div><span className="evo-kicker">ACTIVE RECALL / SM-2</span><h2>Strengthen what you know</h2></div><span className="evo-key-hint">SPACE TO FLIP · 1–4 TO RATE</span></div><FlashcardStudio/></section>
+    <section className="evo-panel"><div className="evo-section-heading"><div><span className="evo-kicker">TACTILE FOCUS CHRONOMETER</span><h2>Protect a block of attention.</h2></div></div><FocusCockpit/></section>
   </div>;
 }
 
