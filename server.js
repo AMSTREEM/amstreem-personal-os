@@ -1632,8 +1632,7 @@ app.get('/api/evolution',(q,s)=>{
  const faithMap=new Map(faith.map(x=>[x.day,x.completed])),quranMap=new Map(quran.map(x=>[x.day,x.completed]));
  const days=rows.map(x=>({...x,faith_completed:faithMap.get(x.date)||0,quran_sessions:quranMap.get(x.date)||0}));
  const aggregate=(list)=>list.reduce((a,x)=>({tasks:a.tasks+x.tasks,habit_checkins:a.habit_checkins+x.habit_checkins,clean_days:a.clean_days+x.clean_days,focus_minutes:a.focus_minutes+x.focus_minutes,goals_completed:a.goals_completed+x.goals_completed,faith_completed:a.faith_completed+x.faith_completed,quran_sessions:a.quran_sessions+x.quran_sessions}),{tasks:0,habit_checkins:0,clean_days:0,focus_minutes:0,goals_completed:0,faith_completed:0,quran_sessions:0});
- const split=days.length-90;
- s.json({start:from,end:to,days,then:aggregate(days.slice(0,Math.max(0,split))),now:aggregate(days.slice(-90)),religion});
+ s.json({start:from,end:to,days,then:aggregate(days.slice(-180,-90)),now:aggregate(days.slice(-90)),religion});
 });
 
 app.get('/api/expenses',(q,s)=>{
@@ -1656,6 +1655,7 @@ app.post('/api/expenses/shortcut',(q,s)=>{
  const entries=readWorkspaceSetting('atlas_expenses',[]),entry={id:crypto.randomUUID(),amount:Math.round(amount*100)/100,category,note,date,created_at:new Date().toISOString(),source:'shortcut'};
  entries.unshift(entry);writeWorkspaceSetting('atlas_expenses',entries.slice(0,5000));s.status(201).json({ok:true,entry});
 });
+app.patch('/api/expenses/preferences',(q,s)=>{if(q.body.currency!==undefined){if(!['NGN','USD'].includes(q.body.currency))return s.status(400).json({error:'Choose NGN or USD.'});writeWorkspaceSetting('currency',q.body.currency);}s.json({currency:readWorkspaceSetting('currency','NGN')});});
 app.patch('/api/expenses/shortcuts',(q,s)=>{
  if(!Array.isArray(q.body.shortcuts)||q.body.shortcuts.length>20)return s.status(400).json({error:'Provide up to 20 shortcuts.'});
  const shortcuts=q.body.shortcuts.map((x,i)=>({id:String(x.id||i).slice(0,40),label:String(x.label||'').trim().slice(0,32),category:String(x.category||'Other').trim().slice(0,48),amount:Math.max(0,Number(x.amount)||0)}));
