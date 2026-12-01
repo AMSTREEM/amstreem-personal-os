@@ -89,7 +89,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v10/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v11/);
   const v2 = read('client/src/styles/atlas-v2.css');
   assert.match(v2, /\.atlas-v2-frame/);
   assert.match(v2, /\.atlas-v2-telemetry/);
@@ -227,7 +227,7 @@ test('Feel & Tactile micro-craft keeps browser title, numeric alignment and moti
   assert.match(shell, /document\.title = 'Amstreem Atlas'/);
   assert.match(shell, /whileTap=\{\{ scale: 0\.985 \}\}/);
   assert.match(ui, /whileTap=\{\{ scale: 0\.985 \}\}/);
-  assert.match(css, /font-variant-numeric: tabular-nums/);
+  assert.match(css, /font-variant-numeric\\s*:\\s*tabular-nums/);
 });
 
 test('Web Audio micro-feedback is zero-dependency, opt-in, quiet and tied to check-offs and Focus completion', () => {
