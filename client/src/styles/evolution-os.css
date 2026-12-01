@@ -213,7 +213,7 @@ dialog,[role="dialog"],.modal,.modal-sheet{border:1px solid var(--line);border-r
 .lp-view-switch button.is-active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px #0002}
 .lp-capture{display:flex;align-items:center;gap:9px;min-width:0;padding:5px 7px 5px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-raised)}
 .lp-capture>svg{flex:none;color:var(--accent)}
-.lp-capture input{height:36px;min-height:36px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;font-size:12px}
+.lp-capture input{height:36px;min-height:36px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;font-size:12px}.lp-capture select{width:auto;max-width:140px;min-height:32px;height:32px;padding:0 7px;font-size:9px}
 .lp-capture kbd{padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font:10px var(--telemetry-font)}
 .lp-capture button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent)}
 .lp-view-meta{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px;color:var(--muted);font:600 9px var(--telemetry-font);letter-spacing:.08em}
