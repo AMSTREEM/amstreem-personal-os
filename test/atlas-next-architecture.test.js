@@ -643,7 +643,7 @@ test('Atlas unified workspace provides nine themes, responsive companion rails a
   assert.match(companion, /enabled: islam/);
   assert.match(companion, /enabled: christianity/);
   assert.match(architecture, /grid-template-columns:minmax\(0,1fr\) 270px/);
-  assert.match(styles, /@media\(max-width:767px\)/);
+  assert.match(architecture, /@media\(max-width:767px\)/);
   assert.match(architecture, /data-theme="steel-sky"/);
   assert.match(settings, /name: 'Steel Sky'/);
   assert.match(worker, /amstreem-atlas-shell-v20/);
