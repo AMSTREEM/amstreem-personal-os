@@ -10,7 +10,8 @@
       'crimson-velvet':'#14060A',
       'midnight-bloom':'#0A0A1F',
       'afterglow-amber':'#1A082E',
-      'rose-gold':'#FFF4EC'
+      'rose-gold':'#FFF4EC',
+      'steel-sky':'#F1F5F9'
     };
     if (!theme || !backgrounds[theme]) { theme = 'onyx-contrast'; localStorage.setItem('atlas_theme', theme); }
     if (theme && backgrounds[theme]) {
