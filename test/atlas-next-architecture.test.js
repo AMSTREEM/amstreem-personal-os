@@ -89,7 +89,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v11/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v14/);
   const v2 = read('client/src/styles/atlas-v2.css');
   assert.match(v2, /\.atlas-v2-frame/);
   assert.match(v2, /\.atlas-v2-telemetry/);
@@ -214,6 +214,28 @@ test('four executive themes share a compact token-driven design system', () => {
   assert.ok(css.length < 25000, 'Base stylesheet must stay below 25 KB');
   assert.match(css, /--bg:#09090B/);
   assert.match(css, /--accent:#C8B282/);
+});
+
+test('eight architectural themes persist through Settings and the floating command shell', () => {
+  const css = read('client/src/styles/evolution-os.css');
+  const settings = read('client/src/pages/SettingsPage.tsx');
+  const shell = read('client/src/os/AtlasShellV3.tsx');
+  const server = read('server.js');
+  const themeInit = read('client/public/theme-init.js');
+  const themes = ['onyx-contrast','warm-alabaster','spacex-telemetry','nocturne-violet','crimson-velvet','midnight-bloom','afterglow-amber','rose-gold'];
+  for (const theme of themes) {
+    assert.ok(css.includes('data-theme="'+theme+'"'), 'Missing CSS palette '+theme);
+    assert.ok(settings.includes("id: '"+theme+"'"), 'Missing Settings palette '+theme);
+    assert.ok(server.includes("'"+theme+"'"), 'Server does not persist '+theme);
+    assert.ok(themeInit.includes("'"+theme+"'"), 'Theme bootstrap does not recognize '+theme);
+  }
+  assert.match(shell, /layoutId="atlas-workspace-mode-pill"/);
+  assert.match(shell, /import '\.\.\/styles\/evolution-os\.css'/);
+  assert.match(shell, /isIslam && <button className="atlas-v3-icon-button atlas-v3-quran-top"/);
+  assert.match(css, /height:56px/);
+  assert.match(css, /height:50px/);
+  assert.match(css, /min-height:38px/);
+  assert.match(css, /backdrop-filter:blur\(22px\)/);
 });
 
 test('Feel & Tactile micro-craft keeps browser title, numeric alignment and motion feedback accessible', () => {
