@@ -61,8 +61,9 @@ export function SettingsPage() {
       setName(settings.data.display_name || '');
       setNorthStar(settings.data.north_star || '');
       setTarget(settings.data.daily_target || '80');
-      setTheme(settings.data.theme || 'obsidian-graphite');
-      applyTheme(settings.data.theme || 'obsidian-graphite');
+      const savedTheme = themeBackgrounds[settings.data.theme] ? settings.data.theme : 'obsidian-graphite';
+      setTheme(savedTheme);
+      applyTheme(savedTheme);
       setWorkspaceMode((settings.data.workspace_mode as 'life-planner'|'student-os'|'second-brain') || 'life-planner');
       try { setFeatures(settings.data.features ? JSON.parse(settings.data.features).map((feature: string) => feature === 'values' ? 'deen' : feature) : ['calendar','focus','rituals','selfcontrol','learning','library','deen']); } catch { setFeatures(['calendar','focus','rituals','selfcontrol','learning','library','deen']); }
       const defaultAreas = religion === 'none' ? defaultLifeAreas.filter(id => id !== 'faith') : defaultLifeAreas;
