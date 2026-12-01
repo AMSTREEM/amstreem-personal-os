@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -520,4 +521,9 @@ test('Atlas Evolution OS adds workspace modes, finance, SM-2 recall and evidence
   assert.match(evolution, /Share growth snapshot/);
   assert.match(today, /mode==='student-os'/);
   assert.match(today, /mode==='second-brain'/);
+});
+
+test('server entrypoint parses cleanly after API extensions', () => {
+  const result = spawnSync(process.execPath, ['--check', path.join(root, 'server.js')], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
