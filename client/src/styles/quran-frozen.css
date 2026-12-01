@@ -4,4 +4,1097 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-}\n
+}
+@media (max-width: 767px){
+.quran-mobile-launch{
+    display: block;
+    margin: 12px;
+    padding: 20px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+  }
+.quran-mobile-launch > div > div{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.quran-mobile-launch button{
+    min-height:42px; padding:9px 16px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-shell{
+    position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column;
+    width:100%; height:100dvh; overflow-x:hidden; overflow-y:auto;
+    overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+    color:var(--text-primary); background:var(--bg-canvas);
+    font-family:inherit; scrollbar-width:none;
+  }
+.quran-mobile-shell::-webkit-scrollbar{ display:none; }
+.quran-mobile-header{
+    position:sticky; top:0; z-index:30; flex:0 0 auto;
+    background:var(--bg-canvas); border-bottom:1px solid var(--border-hairline);
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+  }
+.quran-mobile-top-row{
+    width:min(100%, 1040px); margin-inline:auto; min-height:48px; padding:8px 20px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+  }
+.quran-mobile-surah-trigger{
+    min-width:0; display:flex; align-items:center; gap:8px; padding:0;
+    border:0; color:var(--text-primary); background:transparent;
+    font-size:16px; font-weight:650; text-align:left; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+.quran-mobile-surah-trigger span{ color:var(--text-secondary); font-size:20px; }
+.quran-mobile-header-actions{ display:flex; flex:0 0 auto; align-items:center; gap:12px; }
+.quran-mobile-header-actions > button{
+    width:34px; height:34px; display:grid; place-items:center; padding:0;
+    border:0; border-radius:50%; color:var(--text-primary); background:transparent;
+  }
+.quran-mobile-header-actions > button:active{ background:var(--bg-surface); }
+.quran-mobile-mode-tabs{ width:min(100%, 680px); margin-inline:auto; display:grid; grid-template-columns:1fr 1fr; min-height:46px; padding:0 16px; }
+.quran-mobile-mode-tabs button{
+    position:relative; min-height:44px; padding:8px 4px 10px; border:0;
+    color:var(--text-secondary); background:transparent; font-size:14px; font-weight:600;
+  }
+.quran-mobile-mode-tabs button.is-active{ color:var(--text-primary); }
+.quran-mobile-mode-tabs button.is-active::after{
+    content:""; position:absolute; bottom:0; left:18%; right:18%; height:3px;
+    border-radius:3px 3px 0 0; background:var(--accent,#d9ae59);
+  }
+.quran-mobile-mode-tabs small{ margin-left:4px; color:var(--text-secondary); font-size:10px; }
+.quran-mobile-tajweed-center{ width:min(100%, 680px); margin-inline:auto; display:flex; justify-content:center; padding:8px 16px 10px; }
+.quran-mobile-tajweed-center button{
+    min-height:27px; padding:4px 12px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-secondary); background:var(--bg-surface);
+    font-size:11px; font-weight:600;
+  }
+.quran-mobile-sticky-meta{
+    min-height:28px; padding:6px 16px 0; box-sizing:border-box;
+    display:flex; justify-content:space-between; align-items:center;
+    color:var(--text-secondary); font-size:12px; line-height:1.2;
+  }
+.quran-mobile-sticky-meta span:first-child{ display:flex; align-items:center; gap:6px; color:var(--text-primary); }
+.quran-mobile-sticky-row{
+    min-height:42px; padding:4px 12px 6px 16px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border-bottom:1px solid var(--border-hairline);
+  }
+.quran-mobile-sticky-row .quran-mobile-surah-trigger{ font-size:14px; max-width:45%; }
+.quran-mobile-sticky-row .quran-mobile-header-actions{ gap:5px; }
+.quran-mobile-compact-toggle{
+    display:flex; align-items:center; padding:3px; border:1px solid var(--border-hairline);
+    border-radius:999px; background:var(--bg-surface);
+  }
+.quran-mobile-compact-toggle button{
+    min-height:27px; padding:3px 9px; border:0; border-radius:999px;
+    color:var(--text-secondary); background:transparent; font-size:11px;
+  }
+.quran-mobile-compact-toggle button.is-active{ color:var(--text-primary); background:var(--bg-canvas); box-shadow:0 1px 4px rgba(0,0,0,.16); }
+.quran-mobile-tajweed-sticky{ padding-top:5px; padding-bottom:7px; }
+.quran-mobile-tajweed-legend{
+    position:sticky; top:142px; z-index:20; width:min(100%, 920px); box-sizing:border-box; margin-inline:auto; padding:12px 20px;
+    color:var(--text-primary); background:var(--bg-surface);
+    border:1px solid var(--border-hairline); border-radius:0 0 14px 14px; font-size:12px;
+  }
+.quran-mobile-tajweed-legend > div{ display:flex; flex-wrap:wrap; gap:12px; margin-top:7px; }
+.quran-mobile-content{ width:min(100%, 960px); flex:1 0 auto; margin-inline:auto; padding:18px clamp(12px, 2.4vw, 24px) 48px; box-sizing:border-box; }
+.quran-mobile-loading,.quran-mobile-error{ padding:28px 18px; text-align:center; color:var(--text-secondary); }
+.quran-mobile-error button{ display:block; margin:12px auto; padding:8px 16px; border:1px solid var(--border-hairline); border-radius:999px; color:var(--text-primary); background:var(--bg-surface); }
+.quran-mobile-hero{
+    width:min(100% - 8px, 820px); margin:12px auto 18px; padding:18px; box-sizing:border-box; border-radius:16px;
+    background:var(--bg-surface); border:1px solid var(--border-hairline);
+  }
+.quran-mobile-hero-main{ display:grid; grid-template-columns:minmax(88px, .34fr) minmax(0,1fr); align-items:center; gap:14px; }
+.quran-mobile-hero-arabic{
+    color:var(--text-primary); font-family:"UthmanicHafs","Amiri Quran",serif;
+    font-size:clamp(34px,9vw,48px); line-height:1.55; text-align:center;
+  }
+.quran-mobile-hero-copy{ min-width:0; }
+.quran-mobile-hero-copy h2{ margin:0; color:var(--text-primary); font-size:17px; line-height:1.35; font-weight:650; }
+.quran-mobile-hero-subtitle{ margin:4px 0 7px; color:var(--text-secondary); font-size:14px; }
+.quran-mobile-hero-description{ margin:0; color:var(--text-secondary); font-size:11px; line-height:1.48; }
+.quran-mobile-bookmark-modes{ display:flex; gap:8px; margin-top:14px; }
+.quran-mobile-bookmark-modes button{
+    flex:1; min-height:35px; border:1px solid var(--border-hairline); border-radius:999px;
+    color:var(--text-secondary); background:var(--bg-canvas); font-size:12px; font-weight:600;
+  }
+.quran-mobile-bookmark-modes button.is-active{ color:var(--text-primary); border-color:var(--accent,#d9ae59); background:var(--bg-surface); }
+.quran-mobile-bismillah{ padding:16px 18px 12px; text-align:center; }
+.quran-mobile-bismillah > div{ font-size:clamp(25px,7vw,32px)!important; line-height:1.8; }
+.quran-mobile-bismillah p{ margin:8px 0 0; color:var(--text-secondary); font-size:13px; line-height:1.5; }
+.quran-mobile-page-block{
+    width:min(100%, 820px); margin:0 auto 18px; padding:10px 0 8px;
+    box-sizing:border-box; border:1px solid var(--border-hairline); border-radius:18px;
+    background:var(--bg-surface); overflow:hidden;
+  }
+.quran-mobile-page-arabic{
+    width:100%; max-width:760px; margin:0 auto; padding:14px clamp(16px, 4vw, 34px) 22px; box-sizing:border-box; color:var(--text-primary);
+    text-align:center; direction:rtl; line-height:2.25; word-spacing:2px;
+    overflow-wrap:normal; unicode-bidi:plaintext;
+  }
+.quran-mobile-page-arabic .quran-mobile-medallion{ margin-inline:2px; }
+.quran-mobile-page-divider{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    margin:8px 22px 14px; color:var(--text-secondary); font-size:13px;
+  }
+.quran-mobile-page-divider span{ height:1px; flex:1; background:var(--border-hairline); }
+.quran-mobile-page-divider b{ min-width:18px; text-align:center; font-weight:500; }
+.quran-mobile-page-quick,.quran-mobile-bottom-nav{
+    width:min(100%, 820px); box-sizing:border-box; margin:0 auto;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch;
+    gap:12px; padding:12px 16px 20px;
+  }
+.quran-mobile-page-quick button,.quran-mobile-bottom-nav button{
+    width:100%; min-width:0; min-height:44px; box-sizing:border-box;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:8px 10px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-primary); background:var(--bg-surface);
+    font-size:clamp(10px,2.45vw,12px); line-height:1.15; white-space:nowrap;
+  }
+.quran-mobile-page-quick button:disabled,.quran-mobile-bottom-nav button:disabled{ opacity:.35; }
+.quran-mobile-tajweed-center button{ display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.quran-mobile-tajweed-center button.is-active{ color:var(--accent,#d9ae59); border-color:var(--accent,#d9ae59); background:color-mix(in srgb,var(--accent,#d9ae59) 10%,var(--bg-surface)); }
+.quran-mobile-verse-row{ width:min(100%, 820px); box-sizing:border-box; margin:0 auto 18px; padding:12px clamp(18px, 3vw, 28px) 18px; border:0; border-bottom:1px solid color-mix(in srgb,var(--accent-strong,var(--accent)) 65%,transparent) !important; border-radius:0; background:transparent; box-shadow:none; }
+.quran-mobile-verse-row:last-child{ border-bottom:0; }
+.quran-mobile-verse-toolbar{ display:flex; align-items:center; gap:12px; color:var(--text-secondary); font-size:12px; }
+.quran-mobile-verse-toolbar span{ margin-right:auto; color:var(--text-secondary); font-weight:600; }
+.quran-mobile-verse-toolbar button{ width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--text-secondary); background:transparent; }
+.quran-mobile-verse-toolbar button.is-active{ color:var(--accent,#d9ae59); }
+.quran-mobile-verse-arabic{
+    margin:12px 0 14px; color:var(--text-primary); text-align:right;
+    direction:rtl; line-height:2.25; word-spacing:2px;
+  }
+.quran-mobile-translation{ margin:0; color:var(--text-secondary); text-align:left; font-size:15px; line-height:1.65; }
+.quran-mobile-medallion{
+    position:relative; display:inline-flex; width:1.65em; height:1.65em;
+    vertical-align:middle; align-items:center; justify-content:center; margin-inline:3px;
+    color:var(--text-primary); isolation:isolate; direction:ltr;
+  }
+.quran-mobile-medallion svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.quran-mobile-medallion svg circle,.quran-mobile-medallion svg path{
+    fill:none; stroke:currentColor; stroke-width:.8;
+  }
+.quran-mobile-medallion > span{ position:relative; z-index:1; font-family:"Noto Naskh Arabic","Amiri",serif; font-size:.43em; line-height:1; }
+.quran-mobile-settings-backdrop,.quran-mobile-drawer-backdrop{
+    position:fixed; inset:0; z-index:10020; display:flex; justify-content:flex-end;
+    background:rgba(0,0,0,.48);
+  }
+.quran-mobile-settings{
+    width:min(88vw,390px); height:100%; overflow:auto; padding:20px 18px 30px;
+    box-sizing:border-box; color:var(--text-primary); background:var(--bg-surface);
+    box-shadow:-12px 0 40px rgba(0,0,0,.2);
+  }
+.quran-mobile-settings header,.quran-mobile-surah-drawer header{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:17px;
+  }
+.quran-mobile-settings header button,.quran-mobile-surah-drawer header button{
+    width:34px; height:34px; display:grid; place-items:center; border:0; border-radius:50%;
+    color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-settings label{ display:block; margin:18px 0 8px; color:var(--text-secondary); font-size:13px; }
+.quran-mobile-settings select{
+    display:block; width:100%; min-height:42px; margin-top:8px; padding:8px 10px;
+    border:1px solid var(--border-hairline); border-radius:9px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-font-preview{ padding:14px 8px; text-align:center; color:var(--text-primary); font-size:26px; line-height:1.8; }
+.quran-mobile-settings input[type="range"]{ display:block; width:100%; margin-top:10px; accent-color:var(--accent,#d9ae59); }
+.quran-mobile-setting-toggle{
+    width:100%; min-height:44px; display:flex; justify-content:space-between; align-items:center;
+    margin-top:8px; padding:8px 12px; border:1px solid var(--border-hairline);
+    border-radius:10px; color:var(--text-primary); background:var(--bg-canvas); font-size:13px;
+  }
+.quran-mobile-drawer-backdrop{ justify-content:flex-start; }
+.quran-mobile-surah-drawer{
+    display:flex; flex-direction:column; width:min(88vw,390px); height:100%;
+    padding:18px 14px; box-sizing:border-box; color:var(--text-primary);
+    background:var(--bg-surface); box-shadow:12px 0 40px rgba(0,0,0,.2);
+    animation:quran-mobile-slide-in .22s ease-out;
+  }
+.quran-mobile-surah-drawer input{
+    min-height:42px; padding:8px 12px; border:1px solid var(--border-hairline);
+    border-radius:10px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-surah-list{ flex:1; overflow:auto; margin-top:10px; }
+.quran-mobile-surah-list button{
+    width:100%; min-height:58px; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:8px 6px; border:0; border-bottom:1px solid var(--border-hairline);
+    color:var(--text-primary); background:transparent; text-align:left;
+  }
+.quran-mobile-surah-list button.is-active{ background:var(--bg-canvas); }
+.quran-mobile-surah-list button span{ display:flex; flex-direction:column; gap:4px; }
+.quran-mobile-surah-list button b{ font-size:13px; }
+.quran-mobile-surah-list button small{ color:var(--text-secondary); font-size:11px; }
+.quran-mobile-surah-list button strong{ font-family:"UthmanicHafs","Amiri Quran",serif; font-size:21px; font-weight:400; }
+
+}
+@media (min-width: 768px){
+.quran-mobile-launch{
+    display: block;
+    margin: 12px;
+    padding: 20px;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+  }
+.quran-mobile-launch > div > div{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.quran-mobile-launch button{
+    min-height:42px; padding:9px 16px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-shell{
+    position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column;
+    width:100%; height:100dvh; overflow-x:hidden; overflow-y:auto;
+    overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+    color:var(--text-primary); background:var(--bg-canvas);
+    font-family:inherit; scrollbar-width:none;
+  }
+.quran-mobile-shell::-webkit-scrollbar{ display:none; }
+.quran-mobile-header{
+    position:sticky; top:0; z-index:30; flex:0 0 auto;
+    background:var(--bg-canvas); border-bottom:1px solid var(--border-hairline);
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+  }
+.quran-mobile-top-row{
+    min-height:44px; padding:8px 16px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+.quran-mobile-surah-trigger{
+    min-width:0; display:flex; align-items:center; gap:8px; padding:0;
+    border:0; color:var(--text-primary); background:transparent;
+    font-size:16px; font-weight:650; text-align:left; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+.quran-mobile-surah-trigger span{ color:var(--text-secondary); font-size:20px; }
+.quran-mobile-header-actions{ display:flex; flex:0 0 auto; align-items:center; gap:12px; }
+.quran-mobile-header-actions > button{
+    width:34px; height:34px; display:grid; place-items:center; padding:0;
+    border:0; border-radius:50%; color:var(--text-primary); background:transparent;
+  }
+.quran-mobile-header-actions > button:active{ background:var(--bg-surface); }
+.quran-mobile-mode-tabs{ display:grid; grid-template-columns:1fr 1fr; min-height:44px; padding:0 12px; }
+.quran-mobile-mode-tabs button{
+    position:relative; min-height:44px; padding:8px 4px 10px; border:0;
+    color:var(--text-secondary); background:transparent; font-size:14px; font-weight:600;
+  }
+.quran-mobile-mode-tabs button.is-active{ color:var(--text-primary); }
+.quran-mobile-mode-tabs button.is-active::after{
+    content:""; position:absolute; bottom:0; left:18%; right:18%; height:3px;
+    border-radius:3px 3px 0 0; background:var(--accent,#d9ae59);
+  }
+.quran-mobile-mode-tabs small{ margin-left:4px; color:var(--text-secondary); font-size:10px; }
+.quran-mobile-tajweed-center{ display:flex; justify-content:center; padding:7px 12px 9px; }
+.quran-mobile-tajweed-center button{
+    min-height:27px; padding:4px 12px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-secondary); background:var(--bg-surface);
+    font-size:11px; font-weight:600;
+  }
+.quran-mobile-sticky-meta{
+    min-height:28px; padding:6px 16px 0; box-sizing:border-box;
+    display:flex; justify-content:space-between; align-items:center;
+    color:var(--text-secondary); font-size:12px; line-height:1.2;
+  }
+.quran-mobile-sticky-meta span:first-child{ display:flex; align-items:center; gap:6px; color:var(--text-primary); }
+.quran-mobile-sticky-row{
+    min-height:42px; padding:4px 12px 6px 16px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border-bottom:1px solid var(--border-hairline);
+  }
+.quran-mobile-sticky-row .quran-mobile-surah-trigger{ font-size:14px; max-width:45%; }
+.quran-mobile-sticky-row .quran-mobile-header-actions{ gap:5px; }
+.quran-mobile-compact-toggle{
+    display:flex; align-items:center; padding:3px; border:1px solid var(--border-hairline);
+    border-radius:999px; background:var(--bg-surface);
+  }
+.quran-mobile-compact-toggle button{
+    min-height:27px; padding:3px 9px; border:0; border-radius:999px;
+    color:var(--text-secondary); background:transparent; font-size:11px;
+  }
+.quran-mobile-compact-toggle button.is-active{ color:var(--text-primary); background:var(--bg-canvas); box-shadow:0 1px 4px rgba(0,0,0,.16); }
+.quran-mobile-tajweed-sticky{ padding-top:5px; padding-bottom:7px; }
+.quran-mobile-tajweed-legend{
+    position:sticky; top:142px; z-index:20; padding:10px 16px;
+    color:var(--text-primary); background:var(--bg-surface);
+    border-bottom:1px solid var(--border-hairline); font-size:12px;
+  }
+.quran-mobile-tajweed-legend > div{ display:flex; flex-wrap:wrap; gap:12px; margin-top:7px; }
+.quran-mobile-content{ width:100%; flex:1 0 auto; padding:0 0 36px; box-sizing:border-box; }
+.quran-mobile-loading,.quran-mobile-error{ padding:28px 18px; text-align:center; color:var(--text-secondary); }
+.quran-mobile-error button{ display:block; margin:12px auto; padding:8px 16px; border:1px solid var(--border-hairline); border-radius:999px; color:var(--text-primary); background:var(--bg-surface); }
+.quran-mobile-hero{
+    margin:12px 16px; padding:16px; border-radius:14px;
+    background:var(--bg-surface); border:1px solid var(--border-hairline);
+  }
+.quran-mobile-hero-main{ display:grid; grid-template-columns:minmax(88px, .34fr) minmax(0,1fr); align-items:center; gap:14px; }
+.quran-mobile-hero-arabic{
+    color:var(--text-primary); font-family:"UthmanicHafs","Amiri Quran",serif;
+    font-size:clamp(34px,9vw,48px); line-height:1.55; text-align:center;
+  }
+.quran-mobile-hero-copy{ min-width:0; }
+.quran-mobile-hero-copy h2{ margin:0; color:var(--text-primary); font-size:17px; line-height:1.35; font-weight:650; }
+.quran-mobile-hero-subtitle{ margin:4px 0 7px; color:var(--text-secondary); font-size:14px; }
+.quran-mobile-hero-description{ margin:0; color:var(--text-secondary); font-size:11px; line-height:1.48; }
+.quran-mobile-bookmark-modes{ display:flex; gap:8px; margin-top:14px; }
+.quran-mobile-bookmark-modes button{
+    flex:1; min-height:35px; border:1px solid var(--border-hairline); border-radius:999px;
+    color:var(--text-secondary); background:var(--bg-canvas); font-size:12px; font-weight:600;
+  }
+.quran-mobile-bookmark-modes button.is-active{ color:var(--text-primary); border-color:var(--accent,#d9ae59); background:var(--bg-surface); }
+.quran-mobile-bismillah{ padding:16px 18px 12px; text-align:center; }
+.quran-mobile-bismillah > div{ font-size:clamp(25px,7vw,32px)!important; line-height:1.8; }
+.quran-mobile-bismillah p{ margin:8px 0 0; color:var(--text-secondary); font-size:13px; line-height:1.5; }
+.quran-mobile-page-block{ padding:0 0 4px; }
+.quran-mobile-page-arabic{
+    margin:0; padding:8px 18px 18px; color:var(--text-primary);
+    text-align:center; direction:rtl; line-height:2.2; word-spacing:2px;
+    overflow-wrap:normal; unicode-bidi:plaintext;
+  }
+.quran-mobile-page-arabic .quran-mobile-medallion{ margin-inline:2px; }
+.quran-mobile-page-divider{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    margin:8px 22px 14px; color:var(--text-secondary); font-size:13px;
+  }
+.quran-mobile-page-divider span{ height:1px; flex:1; background:var(--border-hairline); }
+.quran-mobile-page-divider b{ min-width:18px; text-align:center; font-weight:500; }
+.quran-mobile-page-quick,.quran-mobile-bottom-nav{
+    width:100%; box-sizing:border-box; display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch;
+    gap:10px; padding:10px 12px 18px; margin:0 auto;
+  }
+.quran-mobile-page-quick button,.quran-mobile-bottom-nav button{
+    width:100%; min-width:0; min-height:44px; box-sizing:border-box;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    padding:8px 6px; border:1px solid var(--border-hairline);
+    border-radius:999px; color:var(--text-primary); background:var(--bg-surface);
+    font-size:clamp(9px,2.3vw,11px); line-height:1.15; white-space:nowrap;
+  }
+.quran-mobile-page-quick button:disabled,.quran-mobile-bottom-nav button:disabled{ opacity:.35; }
+.quran-mobile-bottom-nav.quran-mobile-reader-actions button.is-active{ color:var(--accent,#d9ae59); border-color:var(--accent,#d9ae59); background:color-mix(in srgb,var(--accent,#d9ae59) 10%,var(--bg-surface)); }
+.quran-mobile-verse-row{ margin:0 auto 12px; padding:14px 18px 20px; border:0; border-bottom:1px solid color-mix(in srgb,var(--accent-strong,var(--accent)) 65%,transparent) !important; border-radius:0; background:transparent; box-shadow:none; }
+.quran-mobile-verse-row:last-child{ border-bottom:0; }
+.quran-mobile-verse-toolbar{ display:flex; align-items:center; gap:12px; color:var(--text-secondary); font-size:12px; }
+.quran-mobile-verse-toolbar span{ margin-right:auto; color:var(--text-secondary); font-weight:600; }
+.quran-mobile-verse-toolbar button{ width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--text-secondary); background:transparent; }
+.quran-mobile-verse-toolbar button.is-active{ color:var(--accent,#d9ae59); }
+.quran-mobile-verse-arabic{
+    margin:12px 0 14px; color:var(--text-primary); text-align:right;
+    direction:rtl; line-height:2.25; word-spacing:2px;
+  }
+.quran-mobile-translation{ margin:0; color:var(--text-secondary); text-align:left; font-size:15px; line-height:1.65; }
+.quran-mobile-medallion{
+    position:relative; display:inline-flex; width:1.65em; height:1.65em;
+    vertical-align:middle; align-items:center; justify-content:center; margin-inline:3px;
+    color:var(--text-primary); isolation:isolate; direction:ltr;
+  }
+.quran-mobile-medallion svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.quran-mobile-medallion svg circle,.quran-mobile-medallion svg path{
+    fill:none; stroke:currentColor; stroke-width:.8;
+  }
+.quran-mobile-medallion > span{ position:relative; z-index:1; font-family:"Noto Naskh Arabic","Amiri",serif; font-size:.43em; line-height:1; }
+.quran-mobile-settings-backdrop,.quran-mobile-drawer-backdrop{
+    position:fixed; inset:0; z-index:10020; display:flex; justify-content:flex-end;
+    background:rgba(0,0,0,.48);
+  }
+.quran-mobile-settings{
+    width:min(88vw,390px); height:100%; overflow:auto; padding:20px 18px 30px;
+    box-sizing:border-box; color:var(--text-primary); background:var(--bg-surface);
+    box-shadow:-12px 0 40px rgba(0,0,0,.2);
+  }
+.quran-mobile-settings header,.quran-mobile-surah-drawer header{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:17px;
+  }
+.quran-mobile-settings header button,.quran-mobile-surah-drawer header button{
+    width:34px; height:34px; display:grid; place-items:center; border:0; border-radius:50%;
+    color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-settings label{ display:block; margin:18px 0 8px; color:var(--text-secondary); font-size:13px; }
+.quran-mobile-settings select{
+    display:block; width:100%; min-height:42px; margin-top:8px; padding:8px 10px;
+    border:1px solid var(--border-hairline); border-radius:9px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-font-preview{ padding:14px 8px; text-align:center; color:var(--text-primary); font-size:26px; line-height:1.8; }
+.quran-mobile-settings input[type="range"]{ display:block; width:100%; margin-top:10px; accent-color:var(--accent,#d9ae59); }
+.quran-mobile-setting-toggle{
+    width:100%; min-height:44px; display:flex; justify-content:space-between; align-items:center;
+    margin-top:8px; padding:8px 12px; border:1px solid var(--border-hairline);
+    border-radius:10px; color:var(--text-primary); background:var(--bg-canvas); font-size:13px;
+  }
+.quran-mobile-drawer-backdrop{ justify-content:flex-start; }
+.quran-mobile-surah-drawer{
+    display:flex; flex-direction:column; width:min(88vw,390px); height:100%;
+    padding:18px 14px; box-sizing:border-box; color:var(--text-primary);
+    background:var(--bg-surface); box-shadow:12px 0 40px rgba(0,0,0,.2);
+    animation:quran-mobile-slide-in .22s ease-out;
+  }
+.quran-mobile-surah-drawer input{
+    min-height:42px; padding:8px 12px; border:1px solid var(--border-hairline);
+    border-radius:10px; color:var(--text-primary); background:var(--bg-canvas);
+  }
+.quran-mobile-surah-list{ flex:1; overflow:auto; margin-top:10px; }
+.quran-mobile-surah-list button{
+    width:100%; min-height:58px; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:8px 6px; border:0; border-bottom:1px solid var(--border-hairline);
+    color:var(--text-primary); background:transparent; text-align:left;
+  }
+.quran-mobile-surah-list button.is-active{ background:var(--bg-canvas); }
+.quran-mobile-surah-list button span{ display:flex; flex-direction:column; gap:4px; }
+.quran-mobile-surah-list button b{ font-size:13px; }
+.quran-mobile-surah-list button small{ color:var(--text-secondary); font-size:11px; }
+.quran-mobile-surah-list button strong{ font-family:"UthmanicHafs","Amiri Quran",serif; font-size:21px; font-weight:400; }
+
+}
+@media (min-width: 768px){
+.quran-desktop-shell{
+    position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column;
+    width:100%; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto;
+    overscroll-behavior-y:contain; color:var(--text-primary,var(--text));
+    background:var(--bg-canvas,var(--bg)); font-family:inherit; scrollbar-width:thin;
+  }
+.quran-desktop-shell .quran-mobile-header{
+    position:sticky; top:0; z-index:30; flex:0 0 auto;
+    background:var(--bg-canvas); border-bottom:1px solid var(--border-hairline);
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+  }
+.quran-desktop-shell .quran-mobile-top-row{
+    min-height:50px; padding:6px clamp(24px,4vw,56px);
+    display:flex; align-items:center; justify-content:space-between; gap:18px; box-sizing:border-box;
+  }
+.quran-desktop-shell .quran-mobile-surah-trigger{ font-size:18px; gap:10px; }
+.quran-desktop-shell .quran-mobile-header-actions{ gap:12px; }
+.quran-desktop-shell .quran-mobile-header-actions > button{
+    width:38px; height:38px; border-radius:10px;
+  }
+.quran-desktop-shell .quran-mobile-mode-tabs{
+    display:grid; grid-template-columns:1fr 1fr; width:min(520px,calc(100% - 48px));
+    min-height:42px; margin:0 auto; padding:0;
+  }
+.quran-desktop-shell .quran-mobile-mode-tabs button{ min-height:42px; font-size:14px; }
+.quran-desktop-shell .quran-mobile-tajweed-center{ padding:5px 16px 7px; }
+.quran-desktop-shell .quran-mobile-tajweed-center button{
+    min-height:30px; padding:5px 15px; font-size:12px;
+  }
+.quran-desktop-shell .quran-mobile-tajweed-legend{
+    position:sticky; top:164px; z-index:20; padding:12px 28px;
+    color:var(--text-primary); background:var(--bg-surface);
+    border-bottom:1px solid var(--border-hairline); font-size:13px;
+  }
+.quran-desktop-shell .quran-mobile-tajweed-legend > div{
+    display:flex; flex-wrap:wrap; gap:18px; margin-top:8px;
+  }
+.quran-desktop-shell .quran-mobile-content{
+    width:min(1160px,100%); flex:1 0 auto; margin:0 auto;
+    padding:0 clamp(24px,3vw,44px) 32px; box-sizing:border-box;
+  }
+.quran-desktop-shell .quran-mobile-loading,
+  .quran-desktop-shell .quran-mobile-error{
+    padding:42px 24px; text-align:center; color:var(--text-secondary);
+  }
+.quran-desktop-shell .quran-mobile-hero{
+    max-width:900px; margin:14px auto 12px; padding:18px 24px; border-radius:14px;
+  }
+.quran-desktop-shell .quran-mobile-hero-main{
+    grid-template-columns:minmax(150px,.34fr) minmax(0,1fr); gap:24px;
+  }
+.quran-desktop-shell .quran-mobile-hero-arabic{ font-size:clamp(44px,4vw,60px); }
+.quran-desktop-shell .quran-mobile-hero-copy h2{ font-size:21px; }
+.quran-desktop-shell .quran-mobile-hero-subtitle{ font-size:15px; }
+.quran-desktop-shell .quran-mobile-hero-description{
+    max-width:68ch; font-size:13px; line-height:1.65;
+  }
+.quran-desktop-shell .quran-mobile-bookmark-modes{ max-width:360px; margin:18px auto 0; }
+.quran-desktop-shell .quran-mobile-bookmark-modes button{ min-height:40px; font-size:13px; }
+.quran-desktop-shell .quran-mobile-bismillah{ padding:22px 24px 18px; }
+.quran-desktop-shell .quran-mobile-bismillah > div{ font-size:36px !important; }
+.quran-desktop-shell .quran-mobile-bismillah p{ font-size:14px; }
+.quran-desktop-shell .quran-mobile-page-block{
+    width:min(940px,100%); margin:0 auto; padding-bottom:8px;
+  }
+.quran-desktop-shell .quran-mobile-page-arabic{
+    padding:8px 22px 16px; font-size:clamp(22px,1.85vw,28px) !important;
+    line-height:1.9 !important; word-spacing:2px;
+  }
+.quran-desktop-shell .quran-mobile-page-divider{
+    gap:18px; margin:12px 22px 20px; font-size:14px;
+  }
+.quran-desktop-shell .quran-mobile-verse-row{
+    max-width:860px; margin:0 auto; padding:20px 8px;
+  }
+.quran-desktop-shell .quran-mobile-verse-toolbar{ gap:14px; font-size:13px; }
+.quran-desktop-shell .quran-mobile-verse-toolbar button{ width:36px; height:36px; }
+.quran-desktop-shell .quran-mobile-verse-arabic{
+    margin:14px 0 16px; font-size:clamp(28px,2.1vw,36px) !important;
+    line-height:2.05 !important; word-spacing:2px;
+  }
+.quran-desktop-shell .quran-mobile-translation{
+    max-width:76ch; font-size:16px; line-height:1.8;
+  }
+.quran-desktop-shell .quran-mobile-bottom-nav{
+    max-width:860px; margin:18px auto 8px; padding:0 8px; gap:12px;
+  }
+.quran-desktop-shell .quran-mobile-bottom-nav button{
+    min-height:44px; padding:8px 20px; border-radius:999px; font-size:13px;
+  }
+.quran-desktop-shell .quran-mobile-settings-backdrop,
+  .quran-desktop-shell .quran-mobile-drawer-backdrop{
+    position:fixed; inset:0; z-index:10020; display:flex;
+    justify-content:flex-end; background:rgba(0,0,0,.48); backdrop-filter:blur(2px);
+  }
+.quran-desktop-shell .quran-mobile-settings,
+  .quran-desktop-shell .quran-mobile-surah-drawer{
+    width:min(440px,42vw); min-width:340px; height:100%;
+    padding:28px 24px; box-sizing:border-box; color:var(--text-primary);
+    background:var(--bg-surface); box-shadow:-12px 0 40px rgba(0,0,0,.2);
+  }
+.quran-desktop-shell .quran-mobile-settings header,
+  .quran-desktop-shell .quran-mobile-surah-drawer header{
+    margin-bottom:22px; font-size:19px;
+  }
+.quran-desktop-shell .quran-mobile-settings label{ margin-top:20px; font-size:14px; }
+.quran-desktop-shell .quran-mobile-font-preview{
+    margin:16px 0; padding:22px 12px; font-size:32px;
+  }
+.quran-desktop-shell .quran-mobile-surah-drawer input{ min-height:46px; font-size:14px; }
+.quran-desktop-shell .quran-mobile-surah-list{ margin-top:14px; }
+.quran-desktop-shell .quran-mobile-surah-list button{ min-height:64px; padding:10px 8px; }
+.quran-desktop-shell .quran-mobile-surah-list button b{ font-size:14px; }
+.quran-desktop-shell .quran-mobile-surah-list button small{ font-size:12px; }
+.quran-desktop-shell .quran-mobile-surah-list button strong{ font-size:24px; }
+.quran-desktop-shell .quran-mobile-drawer-backdrop{ justify-content:flex-start; }
+
+}
+@media (min-width:768px) and (max-width:1023px){
+.quran-desktop-shell .quran-mobile-content{ padding-inline:20px; }
+.quran-desktop-shell .quran-mobile-hero{ padding:16px 18px; }
+.quran-desktop-shell .quran-mobile-page-arabic{ font-size:clamp(21px,2.25vw,25px) !important; line-height:1.8 !important; }
+.quran-desktop-shell .quran-mobile-settings,
+  .quran-desktop-shell .quran-mobile-surah-drawer{ width:min(380px,48vw); min-width:300px; }
+
+}
+.quran-mobile-shell .tj-madd,.quran-mobile-shell .madda_normal,.quran-mobile-shell .madda_permissible{ color:#e87991 !important; }
+.quran-mobile-shell .tj-madd-wajib,.quran-mobile-shell .madda_necessary,.quran-mobile-shell .madda_obligatory,.quran-mobile-shell .madda_obligatory_mottasel,.quran-mobile-shell .madda_obligatory_monfasel{ color:#f0a04b !important; }
+.quran-mobile-shell .tj-ghunnah,.quran-mobile-shell .ghunnah{ color:#31b987 !important; }
+.quran-mobile-shell .tj-ikhfa,.quran-mobile-shell .ikhafa,.quran-mobile-shell .ikhafa_shafawi{ color:#31b7a5 !important; }
+.quran-mobile-shell .tj-idgham,.quran-mobile-shell .idgham_shafawi,.quran-mobile-shell .idgham_ghunnah,.quran-mobile-shell .idgham_wo_ghunnah,.quran-mobile-shell .idgham_mutajanisayn,.quran-mobile-shell .idgham_mutaqaribayn{ color:#b28be0 !important; }
+.quran-mobile-shell .tj-iqlab,.quran-mobile-shell .iqlab{ color:#55aee8 !important; }
+.quran-mobile-shell .tj-qalqalah,.quran-mobile-shell .qalaqah{ color:#55aee8 !important; }
+.quran-mobile-shell .tj-heavy,.quran-mobile-shell .tj-tafkhim{ color:#dca64d !important; }
+.quran-mobile-shell .tj-silent,.quran-mobile-shell .ham_wasl,.quran-mobile-shell .slnt,.quran-mobile-shell .laam_shamsiyah{ color:inherit !important; }
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-madd,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-madd-wajib,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-ghunnah,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-ikhfa,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-idgham,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-iqlab,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-qalqalah,
+.quran-desktop-shell .quran-mobile-tajweed-legend .tj-tafkhim{ font-weight:600; }
+.quran-mobile-shell .tj-madd-normal{ color:#e87991 !important; }
+.quran-mobile-shell .tj-madd-permissible{ color:#d66caa !important; }
+.quran-mobile-shell .tj-madd-necessary{ color:#bd6bd5 !important; }
+.quran-mobile-shell .tj-madd-obligatory{ color:#a77ae8 !important; }
+.quran-mobile-shell .tj-madd{ color:#e87991 !important; }
+.quran-mobile-shell .tj-madd-wajib{ color:#a77ae8 !important; }
+.quran-mobile-shell .tj-qalqalah{ color:#e35d67 !important; }
+.quran-mobile-shell .tj-ikhfa{ color:#b56bd2 !important; }
+.quran-mobile-shell .tj-ikhfa-shafawi{ color:#d05ab8 !important; }
+.quran-mobile-shell .tj-iqlab{ color:#55aee8 !important; }
+.quran-mobile-shell .tj-idgham-shafawi{ color:#48b58c !important; }
+.quran-mobile-shell .tj-idgham-ghunnah{ color:#36a879 !important; }
+.quran-mobile-shell .tj-idgham-no-ghunnah{ color:#26966c !important; }
+.quran-mobile-shell .tj-idgham-mutajanisayn{ color:#8b9aa8 !important; }
+.quran-mobile-shell .tj-idgham-mutaqaribayn{ color:#748ba2 !important; }
+.quran-mobile-shell .tj-idgham{ color:#36a879 !important; }
+.quran-mobile-shell .tj-ghunnah{ color:#e58b42 !important; }
+.quran-mobile-shell .tj-tafkhim,.quran-mobile-shell .tj-heavy{ color:#dca64d !important; }
+.quran-mobile-shell .tj-silent{ color:inherit !important; }
+.quran-mobile-shell .quran-mobile-tajweed-legend > div{ gap:7px 12px; }
+.quran-mobile-shell .quran-mobile-tajweed-legend > div > span{ white-space:nowrap; font-size:11px; font-weight:650; }
+.quran-mobile-shell .tj-silent{ color:#A5A5A5 !important; }
+.quran-mobile-shell .tj-madd-normal,
+.quran-mobile-shell .tj-madd{ color:#CE9E00 !important; }
+.quran-mobile-shell .tj-madd-permissible{ color:#FF7B00 !important; }
+.quran-mobile-shell .tj-madd-obligatory,
+.quran-mobile-shell .tj-madd-wajib{ color:#F40000 !important; }
+.quran-mobile-shell .tj-madd-necessary{ color:#B50000 !important; }
+.quran-mobile-shell .tj-qalqalah{ color:#2FADFF !important; }
+.quran-mobile-shell .tj-ikhfa,
+.quran-mobile-shell .tj-ikhfa-shafawi,
+.quran-mobile-shell .tj-iqlab,
+.quran-mobile-shell .tj-idgham-shafawi,
+.quran-mobile-shell .tj-idgham-ghunnah,
+.quran-mobile-shell .tj-idgham-no-ghunnah,
+.quran-mobile-shell .tj-idgham-mutajanisayn,
+.quran-mobile-shell .tj-idgham-mutaqaribayn,
+.quran-mobile-shell .tj-idgham,
+.quran-mobile-shell .tj-ghunnah{ color:#09B000 !important; }
+.quran-mobile-shell .tj-tafkhim,
+.quran-mobile-shell .tj-heavy{ color:#3F48E6 !important; }
+.quran-mobile-shell .quran-qcf-v4-word{ font-weight:400; font-synthesis:none; white-space:pre; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-silent{ color:#999999 !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-normal,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd{ color:#FFC1E0 !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-permissible{ color:#FF8E3B !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-obligatory,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-wajib{ color:#FF5E8E !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-necessary{ color:#E30000 !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-qalqalah{ color:#00DEFF !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-ikhfa,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-ikhfa-shafawi,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-iqlab,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham-shafawi,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham-ghunnah,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham-no-ghunnah,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham-mutajanisayn,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham-mutaqaribayn,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-idgham,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-ghunnah{ color:#26B55D !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-tafkhim,
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-heavy{ color:#3C84D5 !important; }
+.quran-mobile-shell .tj-madd-obligatory{ color:#2144C1 !important; }
+.quran-mobile-shell .tj-madd-obligatory-connected{ color:#F40000 !important; }
+.quran-mobile-shell .tj-madd-obligatory-separated{ color:#FF7B00 !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-obligatory{ color:#2144C1 !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-obligatory-connected{ color:#FF5E8E !important; }
+:root:not([data-theme^="light-"]) .quran-mobile-shell .tj-madd-obligatory-separated{ color:#FF8E3B !important; }
+.quran-mobile-settings-backdrop,.quran-mobile-drawer-backdrop{ overflow:hidden; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+.quran-mobile-settings,.quran-mobile-surah-drawer{ will-change:transform; }
+.quran-mobile-surah-drawer{ animation:none; }
+.quran-mobile-settings header button,.quran-mobile-surah-drawer header button,
+.quran-mobile-header-actions > button,.quran-mobile-tajweed-center button,
+.quran-mobile-bottom-nav button,.quran-mobile-setting-toggle,
+.quran-mobile-bookmark-modes button,.quran-mobile-mode-tabs button,
+.quran-mobile-surah-list button{
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .24s ease, transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.quran-mobile-settings header button:active,.quran-mobile-surah-drawer header button:active,
+.quran-mobile-header-actions > button:active,.quran-mobile-tajweed-center button:active,
+.quran-mobile-bottom-nav button:active,.quran-mobile-setting-toggle:active,
+.quran-mobile-bookmark-modes button:active,.quran-mobile-surah-list button:active{ transform:scale(.97); }
+.quran-mobile-surah-trigger{ transition:color .2s ease, opacity .2s ease; }
+.quran-mobile-surah-trigger:active{ opacity:.72; }
+.quran-mobile-mode-tabs button.is-active::after{ transition:left .28s cubic-bezier(.22,1,.36,1),right .28s cubic-bezier(.22,1,.36,1); }
+.quran-mobile-surah-list button:hover{ background:color-mix(in srgb,var(--accent,#d9ae59) 7%,transparent); }
+.quran-mobile-surah-list button.is-active{ box-shadow:inset 3px 0 0 var(--accent,#d9ae59); }
+.quran-mobile-setting-toggle:hover,.quran-mobile-bookmark-modes button:hover{ border-color:color-mix(in srgb,var(--accent,#d9ae59) 48%,var(--border-hairline)); }
+.quran-mobile-tajweed-legend{ overflow:hidden; transform-origin:top center; }
+@media (prefers-reduced-motion: reduce){
+.quran-mobile-settings-backdrop,.quran-mobile-drawer-backdrop{ backdrop-filter:none; -webkit-backdrop-filter:none; }
+.quran-mobile-settings,.quran-mobile-surah-drawer{ will-change:auto; }
+
+}
+@media (max-width: 767px){
+.quran-mobile-shell .quran-mobile-header{
+    box-shadow:0 1px 5px rgba(0,0,0,.055);
+  }
+.quran-mobile-shell .quran-mobile-top-row{
+    min-height:40px;
+    padding:3px 14px;
+    gap:8px;
+  }
+.quran-mobile-shell .quran-mobile-surah-trigger{
+    gap:6px;
+    font-size:14px;
+    line-height:1.2;
+  }
+.quran-mobile-shell .quran-mobile-surah-trigger span{ font-size:17px; }
+.quran-mobile-shell .quran-mobile-header-actions{ gap:7px; }
+.quran-mobile-shell .quran-mobile-header-actions > button{
+    width:30px;
+    height:30px;
+  }
+.quran-mobile-shell .quran-mobile-header-actions > button svg{
+    width:19px;
+    height:19px;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs{
+    min-height:36px;
+    padding:0 12px;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs button{
+    min-height:34px;
+    padding:5px 3px 7px;
+    font-size:12px;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs button.is-active::after{
+    height:2px;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center{
+    padding:3px 12px 5px;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center button{
+    min-height:24px;
+    padding:3px 10px;
+    font-size:11px;
+    gap:5px;
+  }
+
+}
+@media (max-width: 767px){
+.quran-mobile-shell .quran-mobile-header{
+    position:sticky;
+    isolation:isolate;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs{
+    width:68%;
+    min-height:34px;
+    margin:0;
+    padding:0 8px 0 12px;
+    box-sizing:border-box;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs button{
+    min-height:32px;
+    padding:4px 2px 6px;
+    font-size:11px;
+    white-space:nowrap;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs small{
+    font-size:9px;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center{
+    position:absolute;
+    right:9px;
+    bottom:4px;
+    width:auto;
+    margin:0;
+    padding:0;
+    justify-content:flex-end;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center button{
+    min-height:26px;
+    padding:3px 8px;
+    gap:4px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center button svg{
+    width:13px;
+    height:13px;
+  }
+
+}
+.quran-mobile-shell .quran-mobile-header{ position:sticky; top:0; z-index:30; }
+.quran-mobile-shell .quran-mobile-page-meta{ display:none; }
+.quran-mobile-shell .quran-mode-mobile-icon{ display:none; }
+@media (min-width:768px){
+.quran-desktop-shell .quran-mobile-header{ padding-bottom:0; }
+.quran-desktop-shell .quran-mobile-page-meta{ display:none; }
+.quran-desktop-shell .quran-mobile-page-meta-desktop{
+    grid-column:2; grid-row:1; display:flex; align-items:center; justify-content:center;
+    gap:22px; color:var(--text-secondary); font-size:15px; font-weight:600; white-space:nowrap;
+  }
+.quran-desktop-shell .quran-mobile-top-row{
+    display:grid; grid-template-columns:minmax(180px,1fr) auto minmax(180px,1fr);
+    align-items:center; min-height:58px; padding:7px clamp(24px,3vw,48px) 48px; position:relative;
+  }
+.quran-desktop-shell .quran-mobile-page-meta{ display:none; }
+.quran-desktop-shell .quran-mobile-mode-tabs{
+    position:absolute; left:clamp(24px,3vw,48px); bottom:8px;
+    width:auto; min-height:34px; margin:0; padding:0;
+    display:flex; gap:0; border:1px solid var(--border-hairline); border-radius:999px;
+  }
+.quran-desktop-shell .quran-mobile-mode-tabs button{
+    min-height:36px; padding:7px 16px; font-size:13px; white-space:nowrap;
+  }
+.quran-desktop-shell .quran-mobile-header-actions{ grid-column:3; grid-row:1; justify-self:end; }
+.quran-desktop-shell .quran-mobile-page-meta-desktop{ display:flex; }
+.quran-desktop-shell .quran-mobile-tajweed-center{
+    position:absolute; right:clamp(24px,3vw,48px); bottom:10px;
+    padding:0; margin:0;
+  }
+.quran-desktop-shell .quran-mobile-tajweed-center button{
+    min-height:30px; padding:5px 13px; font-size:12px;
+  }
+
+}
+@media (max-width:767px){
+.quran-mobile-shell .quran-mobile-header{ padding-bottom:0; }
+.quran-mobile-shell .quran-mobile-page-meta-desktop{ display:none; }
+.quran-mobile-shell .quran-mobile-page-meta{
+    display:flex; align-items:center; justify-content:space-between;
+    min-height:34px; padding:3px 18px 2px;
+    color:var(--text-secondary); font-size:12px; font-weight:550;
+    border-bottom:1px solid var(--border-hairline);
+  }
+.quran-mobile-shell .quran-mobile-top-row{
+    display:flex; min-height:42px; padding:3px 14px;
+    align-items:center; gap:9px;
+  }
+.quran-mobile-shell .quran-mobile-surah-trigger{
+    flex:1 1 auto; min-width:0; font-size:14px; white-space:nowrap;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs{
+    flex:0 0 auto; width:auto; min-height:30px; margin:0; padding:0 3px;
+    display:flex; align-items:center; gap:0;
+    border:1px solid var(--border-hairline); border-radius:999px;
+  }
+.quran-mobile-shell .quran-mobile-mode-tabs button{
+    display:flex; align-items:center; justify-content:center;
+    min-width:31px; min-height:28px; padding:3px 7px;
+    font-size:0; border-radius:999px;
+  }
+.quran-mobile-shell .quran-mode-desktop-label{ display:none; }
+.quran-mobile-shell .quran-mode-mobile-icon{
+    display:inline; font-size:17px; line-height:1; font-weight:500;
+  }
+.quran-mobile-shell .quran-mobile-header-actions{ flex:0 0 auto; gap:3px; }
+.quran-mobile-shell .quran-mobile-header-actions > button{
+    width:29px; height:29px;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center{
+    position:absolute; left:50%; bottom:-13px; transform:translateX(-50%);
+    z-index:4; width:auto; margin:0; padding:0;
+  }
+.quran-mobile-shell .quran-mobile-tajweed-center button{
+    min-height:25px; padding:3px 10px; font-size:11px;
+    border-radius:0 0 10px 10px; box-shadow:0 3px 8px rgba(0,0,0,.2);
+  }
+.quran-mobile-shell .quran-mobile-content{ padding-top:14px; }
+
+}
+.quran-mobile-shell .quran-mobile-page-arabic,
+.quran-mobile-shell .quran-mobile-verse-arabic,
+.quran-mobile-shell .quran-mobile-bismillah > div{
+  font-size:var(--mushaf-user-font-size, 24px) !important;
+}
+.quran-mobile-shell .quran-mobile-header .quran-mobile-top-row{
+  display:flex !important; align-items:center !important; flex-wrap:nowrap !important;
+  gap:clamp(5px,1vw,14px) !important; min-height:54px; padding:6px clamp(10px,2vw,28px) !important;
+  box-sizing:border-box; width:100%;
+}
+.quran-mobile-shell .quran-mobile-surah-trigger{
+  flex:1 1 150px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.quran-mobile-shell .quran-mobile-page-meta-desktop{
+  flex:0 1 auto; min-width:0; white-space:nowrap; font-size:13px;
+}
+.quran-mobile-shell .quran-mobile-mode-tabs{
+  position:static !important; flex:0 0 auto !important; width:auto !important;
+  min-height:34px; margin:0 !important; padding:0 3px !important;
+  display:flex !important; align-items:center; gap:0;
+}
+.quran-mobile-shell .quran-mobile-mode-tabs button{
+  min-width:34px; min-height:32px; padding:5px 8px !important;
+  display:inline-flex; align-items:center; justify-content:center; font-size:12px;
+}
+.quran-mobile-shell .quran-mode-desktop-label{ display:inline; }
+.quran-mobile-shell .quran-mode-mobile-icon{ display:none !important; }
+.quran-mobile-shell .quran-mobile-tajweed-center{
+  position:static !important; transform:none !important; flex:0 0 auto !important;
+  width:auto !important; margin:0 !important; padding:0 !important;
+}
+.quran-mobile-shell .quran-mobile-tajweed-center button{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:32px; padding:5px 9px !important; border-radius:999px !important;
+  white-space:nowrap; font-size:12px;
+}
+.quran-mobile-shell .quran-mobile-header-actions{
+  display:flex; align-items:center; flex:0 0 auto; gap:4px !important;
+}
+.quran-mobile-shell .quran-mobile-header-actions > button{
+  display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px;
+}
+@media (max-width:767px){
+.quran-mobile-shell .quran-mobile-top-row{ min-height:48px !important; gap:5px !important; padding:5px 9px !important; }
+.quran-mobile-shell .quran-mobile-surah-trigger{ flex:1 1 80px; font-size:12px !important; }
+.quran-mobile-shell .quran-mobile-page-meta-desktop{ display:none !important; }
+.quran-mobile-shell .quran-mobile-mode-tabs button{ min-width:30px; min-height:30px; padding:4px 6px !important; }
+.quran-mobile-shell .quran-mode-desktop-label{ display:none !important; }
+.quran-mobile-shell .quran-mode-mobile-icon{ display:inline-flex !important; align-items:center; justify-content:center; }
+.quran-mobile-shell .quran-mobile-tajweed-center button{ min-height:30px; padding:4px 7px !important; font-size:10px; gap:3px; }
+.quran-mobile-shell .quran-mobile-tajweed-center button svg{ width:13px; height:13px; }
+.quran-mobile-shell .quran-mobile-header-actions > button{ width:30px; height:30px; flex-basis:30px; }
+
+}
+@media (min-width:768px){
+.quran-desktop-shell .quran-mobile-top-row{ min-height:58px !important; padding:8px 24px !important; }
+.quran-desktop-shell .quran-mobile-page-meta-desktop{ display:flex !important; justify-content:center; gap:18px; }
+.quran-desktop-shell .quran-mobile-mode-tabs button{ min-height:36px; }
+.quran-desktop-shell .quran-mobile-tajweed-center button{ min-height:34px; }
+
+}
+@media (max-width: 767px){
+.quran-mobile-shell{
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    padding-top: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+.quran-mobile-shell .quran-mobile-header{
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex: 0 0 auto;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    box-sizing: border-box;
+    background: var(--bg-canvas);
+  }
+
+}
+.quran-mobile-shell .quran-mobile-header-actions > .quran-mobile-leave-button{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  width:auto !important; min-width:64px; height:34px; flex:0 0 auto !important;
+  padding:0 9px !important; border:1px solid var(--border-hairline) !important;
+  border-radius:999px !important; color:var(--text-primary); background:var(--bg-surface);
+  font-size:12px; font-weight:650; white-space:nowrap; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.quran-mobile-shell .quran-mobile-header-actions > .quran-mobile-leave-button svg{ flex:0 0 auto; }
+.quran-mobile-shell .quran-mobile-header-actions > .quran-mobile-leave-button:active{ background:var(--bg-surface); transform:scale(.97); }
+@media (max-width:767px){
+.quran-mobile-shell .quran-mobile-header-actions{ gap:4px !important; }
+.quran-mobile-shell .quran-mobile-header-actions > .quran-mobile-leave-button{ min-width:58px; height:32px; padding:0 7px !important; font-size:11px; }
+
+}
+.quran-mobile-shell .quran-mobile-verse-arabic,
+.quran-mobile-shell .quran-mobile-page-arabic,
+.quran-mobile-shell .quran-mobile-bismillah > div,
+.quran-mobile-shell .quran-mobile-hero-arabic,
+.quran-mobile-shell .mushaf-desktop-page-text{
+  direction:rtl;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"mark" 1,"mkmk" 1;
+  font-kerning:normal;
+  font-synthesis:none;
+}
+.quran-mobile-shell .quran-mobile-verse-arabic,
+.quran-mobile-shell .quran-mobile-page-arabic,
+.quran-mobile-shell .mushaf-desktop-page-text{
+  unicode-bidi:plaintext;
+}
+.quran-mobile-shell .quran-qcf-v4-word{
+  font-synthesis:none;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"mark" 1,"mkmk" 1;
+}
+.quran-tajweed-guide > p{ margin:5px 0 12px; color:var(--text-secondary, var(--muted)); font-size:12px; line-height:1.55; }
+.quran-tajweed-guide-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 16px; }
+.quran-tajweed-guide-item{ display:flex; align-items:center; gap:9px; min-width:0; }
+.quran-tajweed-guide-swatch{ width:12px; height:12px; flex:none; border-radius:50%; box-shadow:0 0 0 3px color-mix(in srgb,currentColor 13%,transparent); }
+.quran-tajweed-guide-swatch--deep-red{ background:#b91c1c; color:#b91c1c; }
+.quran-tajweed-guide-swatch--red{ background:#ef4444; color:#ef4444; }
+.quran-tajweed-guide-swatch--orange-red{ background:#f05a24; color:#f05a24; }
+.quran-tajweed-guide-swatch--green{ background:#16a34a; color:#16a34a; }
+.quran-tajweed-guide-swatch--dark-blue{ background:#1d4ed8; color:#1d4ed8; }
+.quran-tajweed-guide-swatch--light-blue{ background:#38bdf8; color:#38bdf8; }
+.quran-tajweed-guide-swatch--grey{ background:#9ca3af; color:#9ca3af; }
+.quran-tajweed-guide-copy{ display:grid; gap:2px; min-width:0; }
+.quran-tajweed-guide-copy b{ color:var(--text-primary,var(--text)); font-size:11px; font-weight:650; }
+.quran-tajweed-guide-copy small{ color:var(--text-secondary,var(--muted)); font-size:10px; line-height:1.4; }
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; margin-top:10px; }
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide-item{ white-space:normal; }
+@media(max-width:520px){
+.quran-tajweed-guide-grid{ grid-template-columns:1fr; }
+
+}
+.quran-mobile-shell .tj-madd-necessary,
+.quran-desktop-shell .tj-madd-necessary{ color:#b91c1c !important; }
+.quran-mobile-shell .tj-madd-obligatory,
+.quran-mobile-shell .tj-madd-obligatory-connected,
+.quran-mobile-shell .tj-madd-obligatory-separated,
+.quran-mobile-shell .tj-madd-wajib,
+.quran-desktop-shell .tj-madd-obligatory,
+.quran-desktop-shell .tj-madd-obligatory-connected,
+.quran-desktop-shell .tj-madd-obligatory-separated,
+.quran-desktop-shell .tj-madd-wajib{ color:#ef4444 !important; }
+.quran-mobile-shell .tj-madd,
+.quran-mobile-shell .tj-madd-normal,
+.quran-mobile-shell .tj-madd-permissible,
+.quran-desktop-shell .tj-madd,
+.quran-desktop-shell .tj-madd-normal,
+.quran-desktop-shell .tj-madd-permissible{ color:#f05a24 !important; }
+.quran-mobile-shell .tj-ghunnah,
+.quran-mobile-shell .tj-ikhfa,
+.quran-mobile-shell .tj-ikhfa-shafawi,
+.quran-mobile-shell .tj-iqlab,
+.quran-desktop-shell .tj-ghunnah,
+.quran-desktop-shell .tj-ikhfa,
+.quran-desktop-shell .tj-ikhfa-shafawi,
+.quran-desktop-shell .tj-iqlab{ color:#16a34a !important; }
+.quran-mobile-shell .tj-tafkhim,
+.quran-desktop-shell .tj-tafkhim{ color:#1d4ed8 !important; }
+.quran-mobile-shell .tj-qalqalah,
+.quran-desktop-shell .tj-qalqalah{ color:#38bdf8 !important; }
+.quran-mobile-shell .tj-silent,
+.quran-mobile-shell .tj-idgham,
+.quran-mobile-shell .tj-idgham-shafawi,
+.quran-mobile-shell .tj-idgham-ghunnah,
+.quran-mobile-shell .tj-idgham-no-ghunnah,
+.quran-mobile-shell .tj-idgham-mutajanisayn,
+.quran-mobile-shell .tj-idgham-mutaqaribayn,
+.quran-desktop-shell .tj-silent,
+.quran-desktop-shell .tj-idgham,
+.quran-desktop-shell .tj-idgham-shafawi,
+.quran-desktop-shell .tj-idgham-ghunnah,
+.quran-desktop-shell .tj-idgham-no-ghunnah,
+.quran-desktop-shell .tj-idgham-mutajanisayn,
+.quran-desktop-shell .tj-idgham-mutaqaribayn{ color:#9ca3af !important; }
+.quran-mobile-shell .tj-madd-normal,.quran-mobile-shell .tj-madd-permissible,.quran-mobile-shell .tj-madd,.quran-mobile-shell .madda_normal,.quran-mobile-shell .madda_permissible,.quran-desktop-shell .tj-madd-normal,.quran-desktop-shell .tj-madd-permissible,.quran-desktop-shell .tj-madd,.quran-desktop-shell .madda_normal,.quran-desktop-shell .madda_permissible{ color:#f05a24 !important; }
+.quran-mobile-shell .tj-madd-necessary,.quran-mobile-shell .madda_necessary,.quran-desktop-shell .tj-madd-necessary,.quran-desktop-shell .madda_necessary{ color:#b91c1c !important; }
+.quran-mobile-shell .tj-madd-obligatory,.quran-mobile-shell .tj-madd-obligatory-connected,.quran-mobile-shell .tj-madd-obligatory-separated,.quran-mobile-shell .tj-madd-wajib,.quran-mobile-shell .madda_obligatory,.quran-mobile-shell .madda_obligatory_mottasel,.quran-mobile-shell .madda_obligatory_monfasel,.quran-desktop-shell .tj-madd-obligatory,.quran-desktop-shell .tj-madd-obligatory-connected,.quran-desktop-shell .tj-madd-obligatory-separated,.quran-desktop-shell .tj-madd-wajib,.quran-desktop-shell .madda_obligatory,.quran-desktop-shell .madda_obligatory_mottasel,.quran-desktop-shell .madda_obligatory_monfasel{ color:#ef4444 !important; }
+.quran-mobile-shell .tj-ghunnah,.quran-mobile-shell .tj-ikhfa,.quran-mobile-shell .tj-ikhfa-shafawi,.quran-mobile-shell .tj-iqlab,.quran-mobile-shell .tj-idgham-shafawi,.quran-mobile-shell .tj-idgham-ghunnah,.quran-mobile-shell .tj-idgham,.quran-mobile-shell .ghunnah,.quran-mobile-shell .ikhafa,.quran-mobile-shell .ikhafa_shafawi,.quran-mobile-shell .iqlab,.quran-mobile-shell .idgham_shafawi,.quran-mobile-shell .idgham_ghunnah,.quran-desktop-shell .tj-ghunnah,.quran-desktop-shell .tj-ikhfa,.quran-desktop-shell .tj-ikhfa-shafawi,.quran-desktop-shell .tj-iqlab,.quran-desktop-shell .tj-idgham-shafawi,.quran-desktop-shell .tj-idgham-ghunnah,.quran-desktop-shell .tj-idgham,.quran-desktop-shell .ghunnah,.quran-desktop-shell .ikhafa,.quran-desktop-shell .ikhafa_shafawi,.quran-desktop-shell .iqlab,.quran-desktop-shell .idgham_shafawi,.quran-desktop-shell .idgham_ghunnah{ color:#16a34a !important; }
+.quran-mobile-shell .tj-tafkhim,.quran-mobile-shell .tj-heavy,.quran-mobile-shell .tafkhim,.quran-desktop-shell .tj-tafkhim,.quran-desktop-shell .tj-heavy,.quran-desktop-shell .tafkhim{ color:#1d4ed8 !important; }
+.quran-mobile-shell .tj-qalqalah,.quran-mobile-shell .qalaqah,.quran-mobile-shell .qalqalah,.quran-mobile-shell .qalqala,.quran-desktop-shell .tj-qalqalah,.quran-desktop-shell .qalaqah,.quran-desktop-shell .qalqalah,.quran-desktop-shell .qalqala{ color:#38bdf8 !important; }
+.quran-mobile-shell .tj-silent,.quran-mobile-shell .tj-idgham-no-ghunnah,.quran-mobile-shell .tj-idgham-mutajanisayn,.quran-mobile-shell .tj-idgham-mutaqaribayn,.quran-mobile-shell .tj-hamza,.quran-mobile-shell .ham_wasl,.quran-mobile-shell .hamzat_wasl,.quran-mobile-shell .hamzat_al_wasl,.quran-mobile-shell .slnt,.quran-mobile-shell .silent,.quran-mobile-shell .laam_shamsiyah,.quran-mobile-shell .laam_shamsiyyah,.quran-mobile-shell .lam_shamsiyah,.quran-mobile-shell .lam_shamsiyyah,.quran-mobile-shell .idgham_wo_ghunnah,.quran-mobile-shell .idgham_mutajanisayn,.quran-mobile-shell .idgham_mutaqaribayn,.quran-desktop-shell .tj-silent,.quran-desktop-shell .tj-idgham-no-ghunnah,.quran-desktop-shell .tj-idgham-mutajanisayn,.quran-desktop-shell .tj-idgham-mutaqaribayn,.quran-desktop-shell .tj-hamza,.quran-desktop-shell .ham_wasl,.quran-desktop-shell .hamzat_wasl,.quran-desktop-shell .hamzat_al_wasl,.quran-desktop-shell .slnt,.quran-desktop-shell .silent,.quran-desktop-shell .laam_shamsiyah,.quran-desktop-shell .laam_shamsiyyah,.quran-desktop-shell .lam_shamsiyah,.quran-desktop-shell .lam_shamsiyyah,.quran-desktop-shell .idgham_wo_ghunnah,.quran-desktop-shell .idgham_mutajanisayn,.quran-desktop-shell .idgham_mutaqaribayn{ color:#9ca3af !important; }
+.quran-mobile-shell .quran-mobile-tajweed-legend{
+  position:relative !important;
+  inset:auto !important;
+  z-index:40 !important;
+  display:block !important;
+  flex:0 0 auto !important;
+  width:100%;
+  max-height:none !important;
+  margin:0 !important;
+  padding:12px 16px 14px !important;
+  box-sizing:border-box;
+  overflow:visible !important;
+  transform:none !important;
+  color:var(--text-primary);
+  background:var(--bg-surface);
+  border:0;
+  border-bottom:1px solid var(--border-hairline);
+  border-radius:0;
+  box-shadow:0 5px 14px rgba(0,0,0,.08);
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend-heading{
+  display:flex !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 8px !important;
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend-heading > b{
+  color:var(--text-primary);
+  font-size:13px;
+  font-weight:700;
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend-heading > button{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  padding:0;
+  border:1px solid var(--border-hairline);
+  border-radius:50%;
+  color:var(--text-primary);
+  background:var(--bg-canvas);
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide > p{
+  margin:0 0 10px;
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px 14px !important;
+  margin:0 !important;
+}
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide-item{
+  display:flex !important;
+  align-items:center;
+  min-width:0;
+  white-space:normal;
+}
+@media(max-width:520px){
+.quran-mobile-shell .quran-mobile-tajweed-legend .quran-tajweed-guide-grid{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:9px !important;
+  }
+
+}
