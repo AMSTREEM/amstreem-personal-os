@@ -593,7 +593,7 @@ test('Student OS ships calibrated deadlines, academic lanes, SM-2 stage and tact
   assert.match(student, /25m Pomodoro/);
   assert.match(student, /50m Deep Lecture/);
   assert.match(student, /90m Exam Sprint/);
-  assert.match(student, /aria-valuemin=\\{15\\}/);
+  assert.match(student, /aria-valuemin=\{15\}/);
   assert.match(css, /evo-study-sonar/);
   assert.match(css, /rotateY\(180deg\)/);
   assert.match(worker, /amstreem-atlas-shell-v16/);
