@@ -1,10 +1,11 @@
 import { useMemo,useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation,useQueryClient } from '@tanstack/react-query';
 import { api,json } from '../lib/api';
 import { useAtlasGoals,useAtlasProjects,AtlasGoal,AtlasProject } from './atlasData';
 import { CalendarDays,List,Orbit,Target } from 'lucide-react';
 export function HorizonConstellation(){
- const goals=useAtlasGoals(),projects=useAtlasProjects(),client=useQueryClient(),[selected,setSelected]=useState<number|null>(null),[mode,setMode]=useState<'map'|'list'|'calendar'>('map');
+ const [params]=useSearchParams();const goals=useAtlasGoals(),projects=useAtlasProjects(),client=useQueryClient(),[selected,setSelected]=useState<number|null>(null),[mode,setMode]=useState<'map'|'list'|'calendar'>(params.get('view')==='calendar'?'calendar':'map');
  const selectedGoal=(goals.data||[]).find(g=>g.id===selected);
  const linked=(projects.data||[]).filter(p=>p.goal_id===selected);
  const toggle=useMutation({mutationFn:(g:AtlasGoal)=>api('/goals/'+g.id,json('PATCH',{status:g.status==='completed'?'active':'completed'})),onSuccess:()=>client.invalidateQueries({queryKey:['goals']})});
