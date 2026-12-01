@@ -11,10 +11,11 @@ import { FlashcardStudio } from '../v2/FlashcardStudio';
 import { StudentWorkspace } from '../v2/StudentWorkspace';
 import { SecondBrainVault } from '../v2/SecondBrainVault';
 import { EvolutionInstrument } from '../v2/EvolutionInstrument';
+import { StudentCommandWorkspace, SecondBrainCommandWorkspace, KnowledgeConstellation } from './ModeDashboards';
 
 type Prayer = { prayer: string; completed: number | boolean };
 type FaithItem = { activity: string; completed: number | boolean };
-export function CommandPage() {
+function LifePlannerCommandPage() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const settings = useAtlasSettings();
@@ -55,11 +56,12 @@ export function CommandPage() {
     <footer className="atlas-v3-command-footer"><span><Target size={15}/> Quiet consistency. Unreasonable standards.</span><span>{complete} actions aligned today</span></footer>
   </div>;
 }
+export function CommandPage() { const settings = useAtlasSettings(); const mode = (settings.data?.workspace_mode || 'life-planner').toLowerCase(); return mode === 'student-os' ? <StudentCommandWorkspace/> : mode === 'second-brain' ? <SecondBrainCommandWorkspace/> : <LifePlannerCommandPage/>; }
 export function DatabasePage() { return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">DATABASE / SHARED WORKSPACE</span><h1>Everything, <em>in motion.</em></h1><p>One connected system for tasks, projects and calendar commitments.</p></div></header><UnifiedWorkPanel/></div>; }
 export function HabitsSpendPage() { return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">HABITS & SPEND / PERSONAL SYSTEMS</span><h1>Build what <em>compounds.</em></h1><p>Strengthen the habits you want. Put friction between you and the ones you are leaving behind.</p></div></header><div className="atlas-v3-module-stack"><HabitMasteryPanel/><ExpenseInstrument/></div></div>; }
 export function BrainStudyPage() {
   const settings = useAtlasSettings();
   const mode = (settings.data?.workspace_mode || 'life-planner').toLowerCase();
-  return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">BRAIN & STUDY / KNOWLEDGE WORKSPACE</span><h1>Capture. Connect. <em>Remember.</em></h1><p>Turn information into understanding, and understanding into useful action.</p></div></header><div className="atlas-v3-module-stack">{mode === 'student-os' ? <><StudentWorkspace/><FlashcardStudio/></> : <SecondBrainVault/>}</div></div>;
+  return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">BRAIN & STUDY / KNOWLEDGE WORKSPACE</span><h1>Capture. Connect. <em>Remember.</em></h1><p>Turn information into understanding, and understanding into useful action.</p></div></header><div className="atlas-v3-module-stack">{mode === 'student-os' ? <><StudentWorkspace/><FlashcardStudio/></> : <><KnowledgeConstellation/><SecondBrainVault/></>}</div></div>;
 }
 export function EvolutionPage() { return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">EVOLUTION / 365-DAY RECORD</span><h1>Progress, <em>made visible.</em></h1><p>A living record built from what you actually do. No invented history, no vanity metrics.</p></div></header><EvolutionInstrument/></div>; }
