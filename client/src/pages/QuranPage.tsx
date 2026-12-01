@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QuranMushafReader } from '../components/QuranMushafReader';
+import '../styles/quran-frozen.css';
 import { api } from '../lib/api';
 
 export function QuranPage() {
