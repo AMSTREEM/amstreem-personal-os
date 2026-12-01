@@ -11,9 +11,9 @@ const quick=useMutation({mutationFn:(x:Shortcut)=>api('/expenses',json('POST',{a
 const [currency,setCurrency]=useState('NGN');
 useEffect(()=>{if(data.data?.currency)setCurrency(data.data.currency)},[data.data?.currency]);
 const [shortcutDraft,setShortcutDraft]=useState<Record<string,string>>({});
+const rows=data.data?.entries||[],shortcuts=(data.data?.shortcuts||[]).map(x=>({...x,amount:Number(shortcutDraft[x.id]??x.amount)})),total=rows.filter(x=>x.date===todayKey()).reduce((a,x)=>a+x.amount,0);
 const saveShortcuts=useMutation({mutationFn:()=>api('/expenses/shortcuts',json('PATCH',{shortcuts})),onSuccess:()=>qc.invalidateQueries({queryKey:['expenses']})});
 const saveCurrency=useMutation({mutationFn:()=>api('/expenses/preferences',json('PATCH',{currency})),onSuccess:()=>qc.invalidateQueries({queryKey:['expenses']})});
-const rows=data.data?.entries||[],shortcuts=(data.data?.shortcuts||[]).map(x=>({...x,amount:Number(shortcutDraft[x.id]??x.amount)})),total=rows.filter(x=>x.date===todayKey()).reduce((a,x)=>a+x.amount,0);
 const cats=useMemo(()=>Object.entries(rows.reduce((a,x)=>({...a,[x.category]:(a[x.category]||0)+x.amount}),{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).slice(0,5),[rows]),grand=cats.reduce((a,x)=>a+x[1],0);
 const values=Array.from({length:7},(_,i)=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()-(6-i));const k=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos'}).format(d);return rows.filter(x=>x.date===k).reduce((a,x)=>a+x.amount,0)});
 const max=Math.max(1,...values),path=values.map((v,i)=>(i?'L':'M')+' '+(i*42+5)+' '+(55-v/max*42)).join(' ');
