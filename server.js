@@ -1118,6 +1118,38 @@ app.post('/api/auth/username-login', rateLimit({ max: 8, windowMs: 60_000, prefi
     return res.json({access_token:session.access_token,refresh_token:session.refresh_token});
   }catch(error){console.error('Username sign-in failed:',error.message);return res.status(503).json({error:'Username sign-in is temporarily unavailable. Please try your email address.'});}
 });
+
+app.post('/api/expenses/shortcut', async (req,res)=>{
+ const userId=String(req.query.workspace||req.body.workspace_id||'');
+ const serviceKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!/^[0-9a-f-]{36}$/i.test(userId))return res.status(400).json({error:'A valid workspace identifier is required.'});
+ if(!serviceKey)return res.status(503).json({error:'External expense automation requires a configured Supabase server secret.'});
+ let release,workspaceDb;
+ try{
+  release=await acquireUserLock(userId);
+  const url=`${supabaseConfig.url}/rest/v1/personal_os_workspaces?select=data&user_id=eq.${encodeURIComponent(userId)}`;
+  const loaded=await fetch(url,{headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey}});
+  if(!loaded.ok)throw new Error('Could not load the automation workspace.');
+  const rows=await loaded.json();if(!rows[0]?.data)return res.status(404).json({error:'Workspace not found.'});
+  workspaceDb=createWorkspaceDatabase(rows[0].data);
+  const getSetting=workspaceDb.prepare('SELECT value FROM settings WHERE key=?');
+  const saved=getSetting.get('automation_api_key');
+  let expected='';try{expected=JSON.parse(saved?.value||'')}catch{expected=saved?.value||''}
+  const supplied=String(req.get('x-atlas-api-key')||req.body.api_key||'');
+  const a=Buffer.from(supplied),b=Buffer.from(expected);
+  if(!expected||a.length!==b.length||!crypto.timingSafeEqual(a,b))return res.status(401).json({error:'Invalid Atlas automation key.'});
+  const amount=Number(req.body.amount),category=String(req.body.category||'Other').trim().slice(0,48),note=String(req.body.note||'Shortcut expense').trim().slice(0,180),date=req.body.date||dateKey();
+  if(!Number.isFinite(amount)||amount<=0||amount>1e12||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date)))return res.status(400).json({error:'Enter a valid amount and date.'});
+  const row=getSetting.get('atlas_expenses');let entries=[];try{entries=JSON.parse(row?.value||'[]')}catch{}
+  const entry={id:crypto.randomUUID(),amount:Math.round(amount*100)/100,category,note,date,created_at:new Date().toISOString(),source:'shortcut'};
+  entries.unshift(entry);workspaceDb.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('atlas_expenses',JSON.stringify(entries.slice(0,5000)));
+  const saved=await fetch(`${supabaseConfig.url}/rest/v1/personal_os_workspaces`,{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:userId,data:serializeWorkspaceDatabase(workspaceDb),updated_at:new Date().toISOString()})});
+  if(!saved.ok)throw new Error('Supabase rejected the expense automation save.');
+  return res.status(201).json({ok:true,entry});
+ }catch(error){console.error('Expense shortcut failed:',error.message);return res.status(503).json({error:'The expense could not be saved. Please retry.'});}
+ finally{workspaceDb?.close();release?.();}
+});
+
 app.use('/api', async (req, res, next) => {
   let release;
   let workspaceDb;
@@ -1638,7 +1670,7 @@ app.get('/api/evolution',(q,s)=>{
 app.get('/api/expenses',(q,s)=>{
  const entries=readWorkspaceSetting('atlas_expenses',[]),shortcuts=readWorkspaceSetting('atlas_expense_shortcuts',[{id:'transport',label:'Transport',category:'Transport',amount:0},{id:'food',label:'Food',category:'Food',amount:0},{id:'data',label:'Data',category:'Data',amount:0}]);
  const key=expenseApiKey();
- s.json({entries,shortcuts,currency:readWorkspaceSetting('currency','NGN'),automation:{url:'/api/expenses/shortcut',api_key:key}});
+ s.json({entries,shortcuts,currency:readWorkspaceSetting('currency','NGN'),automation:{url:'/api/expenses/shortcut?workspace='+encodeURIComponent(q.user?.id||''),api_key:key}});
 });
 app.post('/api/expenses',(q,s)=>{
  const amount=Number(q.body.amount),category=String(q.body.category||'Other').trim().slice(0,48),note=String(q.body.note||'').trim().slice(0,180),date=q.body.date||dateKey();
