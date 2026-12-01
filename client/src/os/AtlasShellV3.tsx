@@ -5,6 +5,7 @@ import { Activity, BookOpen, Brain, CalendarDays, Command, LayoutDashboard, Menu
 import { motion } from 'motion/react';
 import { api, json } from '../lib/api';
 import { useAtlasSettings } from '../v2/atlasData';
+import '../styles/evolution-os.css';
 
 type Mode = 'life-planner' | 'student-os' | 'second-brain';
 const modes: { id: Mode; label: string }[] = [
