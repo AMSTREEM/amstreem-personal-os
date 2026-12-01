@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {api,json} from '../lib/api';
 import {BookOpen,Plus,RotateCcw} from 'lucide-react';
@@ -6,6 +6,7 @@ type Card={id:string;front:string;back:string;deck:string;due_date:string;interv
 export function FlashcardStudio(){const qc=useQueryClient(),query=useQuery({queryKey:['flashcards'],queryFn:()=>api<Data>('/flashcards')}),[front,setFront]=useState(''),[back,setBack]=useState(''),[deck,setDeck]=useState('General'),[flipped,setFlipped]=useState(false);
 const create=useMutation({mutationFn:()=>api('/flashcards',json('POST',{front,back,deck})),onSuccess:()=>{setFront('');setBack('');qc.invalidateQueries({queryKey:['flashcards']})}});
 const due=query.data?.due||[],current=due[0];
+useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.code==='Space'&&current){const target=e.target as HTMLElement;if(target.tagName==='INPUT'||target.tagName==='TEXTAREA')return;e.preventDefault();setFlipped(v=>!v)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[current]);
 const review=useMutation({mutationFn:(grade:string)=>api('/flashcards/'+current?.id+'/review',json('PATCH',{grade})),onSuccess:()=>{setFlipped(false);qc.invalidateQueries({queryKey:['flashcards']})}});
 return <section className="atlas-v2-flashcards"><header><div><span className="atlas-v2-kicker">LEARNING / ACTIVE RECALL</span><h2>Remember what matters.</h2></div><div className="atlas-v2-flash-stats"><b>{query.data?.due.length||0}<small> DUE</small></b><b>{query.data?.stats.mastered||0}<small> MASTERED</small></b></div></header>
 {current?<><button type="button" className={'atlas-v2-flash-stage'+(flipped?' is-flipped':'')} onClick={()=>setFlipped(v=>!v)}><span>{flipped?'ANSWER':'RECALL PROMPT'}</span><strong>{flipped?current.back:current.front}</strong><small><RotateCcw size={13}/> Space / tap to flip</small></button>{flipped&&<div className="atlas-v2-flash-grades">{[{id:'again',label:'Again'},{id:'hard',label:'Hard'},{id:'good',label:'Good'},{id:'easy',label:'Easy'}].map(x=><button key={x.id} onClick={()=>review.mutate(x.id)} disabled={review.isPending}>{x.label}</button>)}</div>}<p className="atlas-v2-flash-meta">{current.deck} · {current.interval} day interval</p></>:<div className="atlas-v2-flash-empty"><BookOpen size={25}/><b>Your recall queue is clear.</b><span>Add a card below to begin.</span></div>}
