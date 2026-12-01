@@ -9,7 +9,7 @@ type Reading = { id:number; title:string; author?:string; status:string; item_ty
 type Node = { id:string; title:string; kind:'note'|'book'|'goal'; x:number; y:number; detail:string };
 
 export { StudentCommandWorkspace } from './StudentCommandWorkspaceV2';
-export { SecondBrainCommandWorkspace } from './SecondBrainCommandWorkspaceV2';
+export { SecondBrainCommandWorkspaceV2 as SecondBrainCommandWorkspace } from './SecondBrainCommandWorkspaceV2';
 
 export function KnowledgeConstellation() {
   const navigate = useNavigate();
