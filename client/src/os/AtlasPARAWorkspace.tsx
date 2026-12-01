@@ -13,7 +13,8 @@ export function AtlasPARAWorkspace(){
  const client=useQueryClient(),tasks=useAtlasTasks(),projects=useAtlasProjects();
  const [section,setSection]=useState<Section>('overview'),[search,setSearch]=useState(''),[capture,setCapture]=useState(''),[captureType,setCaptureType]=useState<'note'|'task'>('note');
  const notes=useQuery({queryKey:['notes'],queryFn:()=>api<Note[]>('/notes')});
- const taskRows=tasks.data||[],projectRows=projects.data||[],noteRows=notes.data||[];
+ type TaskRow={id:number;title:string;done:number|boolean;category?:string;due_date?:string|null;project_title?:string|null};
+ const taskRows=(tasks.data||[]) as TaskRow[],projectRows=projects.data||[],noteRows=notes.data||[];
  const open=taskRows.filter(t=>!t.done),done=taskRows.filter(t=>!!t.done);
  const areas=useMemo(()=>Array.from(new Set(taskRows.map(t=>t.category||'Personal'))).sort(),[taskRows]);
  const create=useMutation({mutationFn:async()=>{const title=capture.trim();if(!title)return;if(captureType==='note')return api('/notes',json('POST',{title,body:'Captured in Atlas Inbox'}));return api('/tasks',json('POST',{title,category:'Personal',priority:2}));},onSuccess:()=>{setCapture('');client.invalidateQueries({queryKey:['notes']});client.invalidateQueries({queryKey:['tasks']});}});
