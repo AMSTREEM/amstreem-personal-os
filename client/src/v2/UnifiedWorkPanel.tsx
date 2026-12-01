@@ -1,4 +1,5 @@
 import { useMemo,useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
 import { api,json } from '../lib/api';
 import { todayKey,useAtlasTasks,useAtlasProjects } from './atlasData';
@@ -8,8 +9,8 @@ type Task={id:number;title:string;detail?:string;done:number|boolean;priority:nu
 type Event={id:number;title:string;start_at:string;end_at?:string|null;task_id?:number|null;project_id?:number|null};
 const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export function UnifiedWorkPanel(){
- const client=useQueryClient(),tasks=useAtlasTasks(),projects=useAtlasProjects();
- const [view,setView]=useState<View>('list'),[capture,setCapture]=useState(''),[due,setDue]=useState(todayKey()),[cursor,setCursor]=useState(()=>new Date()),[period,setPeriod]=useState<'month'|'week'>('month');
+ const client=useQueryClient(),tasks=useAtlasTasks(),projects=useAtlasProjects(),[params]=useSearchParams();
+ const [view,setView]=useState<View>(params.get('view')==='calendar'?'calendar':'list'),[capture,setCapture]=useState(''),[due,setDue]=useState(todayKey()),[cursor,setCursor]=useState(()=>new Date()),[period,setPeriod]=useState<'month'|'week'>('month');
  const month=dateKey(new Date(cursor.getFullYear(),cursor.getMonth(),1)).slice(0,7);
  const events=useQuery({queryKey:['calendar',month],queryFn:()=>api<{events:Event[]}>('/calendar?month='+month)});
  const create=useMutation({mutationFn:()=>api('/tasks',json('POST',{title:capture.trim(),category:'Personal',due_date:due,priority:2})),onSuccess:()=>{setCapture('');client.invalidateQueries({queryKey:['tasks']})}});
