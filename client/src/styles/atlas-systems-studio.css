@@ -16,7 +16,7 @@
 .atlas-system-create h3{margin:5px 0;font-size:14px}
 .atlas-system-create p{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
 .atlas-system-create label{display:grid;gap:6px;color:var(--muted);font-size:9px}
-.atlas-system-create input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:11px inherit}
+.atlas-system-create input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:11px}
 .atlas-system-create>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--bg);font-size:10px;font-weight:650;white-space:nowrap}
 .atlas-system-create>button:disabled{opacity:.5;cursor:not-allowed}
 .atlas-system-feedback{grid-column:1/-1;display:flex;align-items:center;gap:6px;color:var(--good)!important}
