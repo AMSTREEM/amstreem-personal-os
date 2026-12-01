@@ -598,3 +598,26 @@ test('Student OS ships calibrated deadlines, academic lanes, SM-2 stage and tact
   assert.match(css, /rotateY\(180deg\)/);
   assert.match(worker, /amstreem-atlas-shell-v16/);
 });
+
+
+test('Second Brain sanctuary includes interactive knowledge vault, 365-day evolution and retention forecast', () => {
+  const brain = read('client/src/os/SecondBrainCommandWorkspaceV2.tsx');
+  const dashboards = read('client/src/os/ModeDashboards.tsx');
+  const css = read('client/src/styles/evolution-os.css');
+  const worker = read('public/service-worker.js');
+  assert.match(dashboards, /SecondBrainCommandWorkspaceV2/);
+  assert.match(brain, /Constellation Map/);
+  assert.match(brain, /Vault Stream/);
+  assert.match(brain, /KNOWLEDGE CONSTELLATION/);
+  assert.match(brain, /Promote to SM-2 Flashcard/);
+  assert.match(brain, /Array\.from\(\{length:365\}/);
+  assert.match(brain, /90 DAYS AGO/);
+  assert.match(brain, /RECENT 90 DAYS/);
+  assert.match(brain, /bad_habits_eliminated/);
+  assert.match(brain, /faith_completed/);
+  assert.match(brain, /ease_factor/);
+  assert.match(brain, /navigator\.share/);
+  assert.match(css, /evo-brain-split/);
+  assert.match(css, /evo-brain-heatmap/);
+  assert.match(worker, /amstreem-atlas-shell-v17/);
+});
