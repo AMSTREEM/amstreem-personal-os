@@ -1143,8 +1143,8 @@ app.post('/api/expenses/shortcut', async (req,res)=>{
   const row=getSetting.get('atlas_expenses');let entries=[];try{entries=JSON.parse(row?.value||'[]')}catch{}
   const entry={id:crypto.randomUUID(),amount:Math.round(amount*100)/100,category,note,date,created_at:new Date().toISOString(),source:'shortcut'};
   entries.unshift(entry);workspaceDb.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('atlas_expenses',JSON.stringify(entries.slice(0,5000)));
-  const saved=await fetch(`${supabaseConfig.url}/rest/v1/personal_os_workspaces`,{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:userId,data:serializeWorkspaceDatabase(workspaceDb),updated_at:new Date().toISOString()})});
-  if(!saved.ok)throw new Error('Supabase rejected the expense automation save.');
+  const persisted=await fetch(`${supabaseConfig.url}/rest/v1/personal_os_workspaces`,{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:userId,data:serializeWorkspaceDatabase(workspaceDb),updated_at:new Date().toISOString()})});
+  if(!persisted.ok)throw new Error('Supabase rejected the expense automation save.');
   return res.status(201).json({ok:true,entry});
  }catch(error){console.error('Expense shortcut failed:',error.message);return res.status(503).json({error:'The expense could not be saved. Please retry.'});}
  finally{workspaceDb?.close();release?.();}
