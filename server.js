@@ -1669,9 +1669,10 @@ app.get('/api/evolution',(q,s)=>{
 
 app.get('/api/expenses',(q,s)=>{
  const entries=readWorkspaceSetting('atlas_expenses',[]),shortcuts=readWorkspaceSetting('atlas_expense_shortcuts',[{id:'transport',label:'Transport',category:'Transport',amount:0},{id:'food',label:'Food',category:'Food',amount:0},{id:'data',label:'Data',category:'Data',amount:0}]);
- const key=expenseApiKey();
+ const keyRow=one("SELECT value FROM settings WHERE key='automation_api_key'");let key=null;try{key=keyRow?JSON.parse(keyRow.value):null}catch{key=keyRow?.value||null}
  s.json({entries,shortcuts,currency:readWorkspaceSetting('currency','NGN'),automation:{url:'/api/expenses/shortcut?workspace='+encodeURIComponent(q.user?.id||''),api_key:key}});
 });
+app.post('/api/expenses/automation-key',(q,s)=>s.json({api_key:expenseApiKey()}));
 app.post('/api/expenses',(q,s)=>{
  const amount=Number(q.body.amount),category=String(q.body.category||'Other').trim().slice(0,48),note=String(q.body.note||'').trim().slice(0,180),date=q.body.date||dateKey();
  if(!Number.isFinite(amount)||amount<=0||amount>1e12||!validIsoDate(date))return s.status(400).json({error:'Enter a valid amount and date.'});
