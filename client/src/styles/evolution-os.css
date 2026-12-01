@@ -1,0 +1,109 @@
+/* Atlas Evolution OS — precision controls, editorial surfaces and mode instruments */
+:root{--surface-raised:var(--surface-2);--surface-glass:color-mix(in srgb,var(--surface) 82%,transparent);--evo-specular:inset 0 1px 0 rgba(255,255,255,.07);--evo-blur:blur(22px);--evo-shadow:0 20px 60px rgba(0,0,0,.14)}
+button,input,textarea,select{font:inherit}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{width:100%;min-width:0;min-height:38px;padding:9px 12px;color:var(--text);background:var(--surface-raised);border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease,transform .18s ease}
+textarea{min-height:112px;resize:vertical;line-height:1.65}
+input::placeholder,textarea::placeholder{color:var(--subtle);opacity:1}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash),inset 0 1px 0 rgba(255,255,255,.04)}
+input[type=date],input[type=time],input[type=number]{font-variant-numeric:tabular-nums}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--text);padding:8px 12px;transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 48%,var(--line));background:color-mix(in srgb,var(--surface-3) 76%,var(--accent-wash));transform:translateY(-1px);box-shadow:0 7px 18px rgba(0,0,0,.08)}
+button:active:not(:disabled){transform:scale(.985)}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+form{min-width:0}
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface-glass);box-shadow:var(--evo-specular);overflow:hidden}
+details>summary{min-height:42px;display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;color:var(--text);font-size:12px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details[open]>summary{border-bottom:1px solid var(--line)}
+details>*:not(summary){margin:12px}
+dialog,[role=dialog],.modal,.atlas-v3-command-modal{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--evo-shadow),var(--evo-specular);backdrop-filter:var(--evo-blur)}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;vertical-align:middle}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;background:var(--surface-raised)}
+tr:last-child td{border-bottom:0}
+:where(.atlas-v3-card,.atlas-v3-command-overview>.atlas-v3-card,.atlas-v2-student-workspace,.atlas-v2-flashcards,.atlas-v2-brain,.atlas-v2-expenses,.atlas-v2-habit-mastery,.atlas-v2-evolution,.atlas-v2-workbench,.atlas-v2-focus,.evo-panel){border:1px solid var(--line);background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 92%,transparent),color-mix(in srgb,var(--surface-2) 82%,transparent));box-shadow:var(--evo-specular),0 14px 44px rgba(0,0,0,.055);backdrop-filter:var(--evo-blur)}
+.atlas-v3-card:hover,.evo-panel:hover{border-color:color-mix(in srgb,var(--accent) 22%,var(--line))}
+.atlas-v3-eyebrow,.atlas-v2-kicker,.evo-kicker{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.5;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.atlas-v3-page,.evo-mode-page{min-width:0}
+.atlas-v2-student-capture,.atlas-v2-assignment-capture,.atlas-v2-work-capture,.atlas-v2-expense-capture,.atlas-v2-habit-columns form{align-items:center}
+.atlas-v2-student-capture input,.atlas-v2-assignment-capture input,.atlas-v2-work-capture input,.atlas-v2-expense-capture input{min-width:0}
+.atlas-v2-flash-stage{perspective:1200px;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease;box-shadow:var(--evo-specular),0 18px 38px rgba(0,0,0,.12)}
+.atlas-v2-flash-stage.is-flipped{transform:rotateY(180deg);background:linear-gradient(145deg,var(--surface-3),var(--surface-2))}
+.atlas-v2-flash-stage.is-flipped strong,.atlas-v2-flash-stage.is-flipped small,.atlas-v2-flash-stage.is-flipped>span{transform:rotateY(180deg)}
+.atlas-v2-flash-stage strong{max-width:100%;overflow-wrap:anywhere;transition:transform .48s cubic-bezier(.2,.8,.2,1)}
+.atlas-v2-flash-grades button{min-width:76px;font-variant-numeric:tabular-nums}
+.atlas-v2-focus .atlas-v2-dial-wrap{position:relative;isolation:isolate}
+.atlas-v2-dial{cursor:grab;user-select:none}
+.atlas-v2-dial:active{cursor:grabbing}
+.atlas-v2-dial text{fill:var(--muted);font-family:ui-monospace,monospace;letter-spacing:.1em;font-size:9px}
+.atlas-v2-dial .atlas-v2-dial-value{fill:var(--text);font-size:30px;font-weight:650;letter-spacing:-.06em}
+.atlas-v2-dial-progress{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.atlas-v2-dial-thumb{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 65%,transparent))}
+.atlas-v2-sonar{z-index:-1}
+.evo-mode-page{display:grid;gap:22px;max-width:1160px;margin:0 auto}
+.evo-mode-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:4px 0 8px}
+.evo-mode-heading h1{margin:9px 0;font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.055em;font-weight:600}
+.evo-mode-heading h1 em{font-family:Georgia,serif;font-weight:400;color:var(--accent)}
+.evo-mode-heading p,.evo-panel-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.evo-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.evo-button-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.evo-panel{min-width:0;padding:20px;border-radius:16px}
+.evo-panel-heading,.evo-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.evo-panel-heading h2,.evo-section-heading h2{margin:5px 0 6px;font-size:19px;letter-spacing:-.035em}
+.evo-study-hours{display:grid;text-align:right;gap:5px}
+.evo-study-hours b{font:600 24px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.evo-study-hours span,.evo-section-heading>span,.evo-key-hint{font:600 9px ui-monospace,monospace;letter-spacing:.09em;color:var(--muted)}
+.evo-radar-layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:22px;align-items:center;margin-top:12px}
+.evo-radar-layout>svg{width:100%;max-height:230px;overflow:visible}
+.evo-radar-layout>svg text{fill:var(--muted);font:9px ui-monospace,monospace;letter-spacing:.12em}
+.evo-deadline-list{display:grid;gap:8px}
+.evo-deadline-list article{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-raised)}
+.evo-deadline-tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);font:600 9px ui-monospace,monospace}
+.evo-deadline-list article div{min-width:0;display:grid;gap:4px}
+.evo-deadline-list article b{font-size:12px;overflow-wrap:anywhere}
+.evo-deadline-list article small{font-size:10px;color:var(--muted)}
+.evo-deadline-list article strong{font:650 12px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.evo-deadline-list article strong.is-urgent{color:var(--bad)}
+.evo-student-board>.evo-section-heading{margin-bottom:12px}
+.evo-assignment-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.evo-assignment-lanes>section{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised)}
+.evo-assignment-lanes>section>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px}
+.evo-assignment-lanes>section>header span{font:11px ui-monospace,monospace;color:var(--muted)}
+.evo-assignment-lanes article{display:grid;gap:5px;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.evo-assignment-lanes article b{font-size:11px;overflow-wrap:anywhere}
+.evo-assignment-lanes article small,.evo-assignment-lanes>section>p{color:var(--muted);font-size:10px}
+.evo-constellation{overflow:hidden}
+.evo-constellation>svg{width:100%;height:auto;max-height:520px;touch-action:pan-y;cursor:grab;user-select:none}
+.evo-constellation>svg:active{cursor:grabbing}
+.evo-filament{fill:none;stroke:color-mix(in srgb,var(--accent) 38%,var(--line));stroke-width:1.2;stroke-dasharray:4 7;animation:evo-filament-flow 8s linear infinite}
+.evo-star{stroke:var(--bg);stroke-width:4;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 45%,transparent));transition:r .2s ease}
+.evo-star-note{fill:var(--accent)}
+.evo-star-book{fill:var(--good)}
+.evo-star-goal{fill:#8DADE0}
+.evo-star-halo{fill:none;stroke:var(--accent);stroke-width:1;opacity:.22;transition:opacity .2s ease,r .2s ease}
+.evo-constellation [data-constellation-node]{cursor:pointer;outline:none}
+.evo-constellation [data-constellation-node]:hover .evo-star-halo,.evo-constellation [data-constellation-node]:focus .evo-star-halo{opacity:.9;r:36}
+.evo-constellation [data-constellation-node] text{fill:var(--muted);font:10px Inter,sans-serif;pointer-events:none}
+.evo-constellation-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.evo-constellation-legend span:nth-child(1){color:var(--accent)}.evo-constellation-legend span:nth-child(2){color:var(--good)}.evo-constellation-legend span:nth-child(3){color:#8DADE0}
+.evo-empty,.evo-empty-svg{color:var(--muted);font-size:12px;line-height:1.6}
+.evo-brain .atlas-v2-brain{width:100%;border:0;padding:0;background:transparent;box-shadow:none}
+.evo-brain .atlas-v2-brain>header{align-items:flex-start}
+.evo-brain .atlas-v2-brain>header>div:first-child{display:none}
+.evo-brain .atlas-v2-vault-layout{grid-template-columns:minmax(190px,.7fr) minmax(0,1.5fr);min-height:380px}
+.evo-brain .atlas-v2-vault-stage{min-width:0}
+.evo-brain .atlas-v2-note-editor,.evo-brain .atlas-v2-editor-label textarea{min-height:230px;font:15px/1.8 Georgia,serif}
+.evo-brain .atlas-v2-view-switch{gap:5px}
+.evo-brain .atlas-v2-view-switch button{font-size:10px}
+.atlas-v3-spark-burst{position:absolute;inset:0;pointer-events:none;opacity:0}
+.atlas-v3-spark-burst:before,.atlas-v3-spark-burst:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:2px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0}
+.atlas-v3-spark-burst.is-active:before{animation:evo-spark .62s ease-out}
+.atlas-v3-spark-burst.is-active:after{animation:evo-spark .62s .08s ease-out}
+@keyframes evo-filament-flow{to{stroke-dashoffset:-44}}
+@keyframes evo-spark{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(9)}}
+@media(max-width:760px){.evo-mode-heading{align-items:flex-start;flex-direction:column}.evo-radar-layout{grid-template-columns:1fr}.evo-radar-layout>svg{max-height:180px}.evo-assignment-lanes{grid-template-columns:1fr}.evo-deadline-list article{grid-template-columns:64px minmax(0,1fr) auto}.evo-panel{padding:14px}.evo-brain .atlas-v2-vault-layout{grid-template-columns:1fr}.evo-brain .atlas-v2-vault-rail{max-height:210px;overflow:auto}}
+@media(max-width:420px){.evo-deadline-list article{grid-template-columns:52px minmax(0,1fr) auto;gap:7px;padding:8px}.evo-deadline-tag{font-size:8px}.evo-deadline-list article b{font-size:11px}.evo-mode-heading h1{font-size:29px}.evo-constellation-legend{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.evo-filament,.atlas-v3-spark-burst.is-active:before,.atlas-v3-spark-burst.is-active:after{animation:none}}
