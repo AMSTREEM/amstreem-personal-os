@@ -548,6 +548,9 @@ test('Atlas Evolution OS adds workspace modes, finance, SM-2 recall and evidence
 test('Life Planner command workspace has live telemetry, synced views and strictly gated rhythm', () => {
   const page = read('client/src/os/WorkspacePages.tsx');
   const css = read('client/src/styles/evolution-os.css');
+  const habitPanel = read('client/src/v2/HabitMasteryPanel.tsx');
+  assert.match(habitPanel, /variant !== 'eliminate'/);
+  assert.match(page, /HabitMasteryPanel variant="eliminate"/);
   assert.match(page, /LIVE DAILY TELEMETRY/);
   assert.match(page, /MOMENTUM ORBIT|Momentum orbit/);
   assert.match(page, /Share daily proof card/);
