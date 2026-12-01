@@ -337,3 +337,95 @@ dialog,[role="dialog"],.modal,.modal-sheet{border:1px solid var(--line);border-r
 @media(max-width:760px){.evo-study-chronometer{grid-template-columns:1fr;gap:14px}.evo-study-dial-wrap{width:min(100%,260px)}.evo-student-deadline-capture{grid-template-columns:1fr 1fr}.evo-student-deadline-capture input:first-child{grid-column:1/-1}.evo-student-deadline-capture button{min-height:38px}}
 @media(max-width:390px){.evo-student-deadline-capture{grid-template-columns:1fr}.evo-student-deadline-capture input:first-child{grid-column:auto}.evo-radar-scales{font-size:6.5px}.evo-study-presets{display:grid;grid-template-columns:1fr}.evo-study-presets button{width:100%}.evo-study-dial-wrap{width:min(100%,260px)}}
 @media(prefers-reduced-motion:reduce){.evo-study-sonar,.atlas-v2-flash-stage{animation:none!important;transition:none!important}}
+
+
+/* Step 4 — Second Brain / Evolution Time Capsule */
+.evo-brain-v4{gap:18px;min-width:0}
+.evo-brain-status,.evo-brain-wordcount{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font:600 9px var(--telemetry-font);letter-spacing:.1em}
+.evo-brain-segment{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.evo-brain-segment button{padding:8px 11px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:10px}
+.evo-brain-segment button.is-active{background:var(--surface-raised);color:var(--text);box-shadow:var(--evo-specular)}
+.evo-brain-capture{display:flex;align-items:center;gap:10px;margin:14px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--muted)}
+.evo-brain-capture input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--text)}
+.evo-brain-capture button,.evo-brain-share{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);color:var(--text);font-size:10px;white-space:nowrap}
+.evo-brain-map-wrap{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 68%),var(--surface-2)}
+.evo-brain-map-wrap svg{display:block;width:100%;height:auto;max-height:560px;min-height:260px}
+.evo-brain-filament{fill:none;stroke:var(--accent);stroke-width:1;opacity:.22;transition:opacity .25s,stroke-width .25s;pointer-events:none}
+.evo-brain-filament.is-lit{opacity:.95;stroke-width:2.2;filter:drop-shadow(0 0 4px var(--accent))}
+.evo-brain-node{cursor:pointer;outline:none;transition:opacity .25s}
+.evo-brain-node circle:first-child{fill:var(--surface-raised);stroke:var(--accent);stroke-width:1.6;transition:r .2s,fill .2s}
+.evo-brain-node:nth-of-type(3n) circle:first-child{stroke:var(--good,var(--accent))}
+.evo-brain-node:nth-of-type(4n) circle:first-child{stroke:var(--warn,var(--accent))}
+.evo-brain-node .evo-brain-node-halo{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;transition:opacity .2s,r .2s}
+.evo-brain-node text{fill:var(--muted);font:600 9px var(--telemetry-font);pointer-events:none}
+.evo-brain-node.is-selected circle:first-child{fill:var(--accent);stroke:var(--accent)}
+.evo-brain-node.is-selected .evo-brain-node-halo,.evo-brain-node:focus-visible .evo-brain-node-halo{opacity:.65;r:24}
+.evo-brain-node.is-selected text{fill:var(--text)}
+.evo-brain-node.is-dimmed{opacity:.28}
+.evo-brain-map-caption{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
+.evo-brain-stream{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.evo-brain-stream button{display:grid;gap:6px;min-width:0;padding:12px;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text)}
+.evo-brain-stream button.is-active{border-color:var(--accent);background:var(--accent-wash)}
+.evo-brain-stream button span,.evo-brain-stream button small{color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.08em}
+.evo-brain-stream button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.evo-brain-split{display:grid;grid-template-columns:minmax(225px,.72fr) minmax(0,2fr);min-height:470px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.evo-brain-rail{display:flex;flex-direction:column;gap:14px;min-width:0;padding:12px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.evo-brain-search{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.evo-brain-search input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;font-size:11px}
+.evo-brain-rail-group{display:grid;gap:5px;min-width:0}
+.evo-brain-rail-group h3{display:flex;align-items:center;gap:6px;margin:4px 0;color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.08em}
+.evo-brain-rail-group h3 span{margin-left:auto}
+.evo-brain-rail-group>button{display:grid;gap:4px;width:100%;min-width:0;padding:8px;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text)}
+.evo-brain-rail-group>button.is-active{border-color:var(--accent);background:var(--accent-wash)}
+.evo-brain-rail-group>button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.evo-brain-rail-group>button small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:9px}
+.evo-brain-editor{display:flex;flex-direction:column;gap:12px;min-width:0;padding:clamp(14px,2.4vw,26px)}
+.evo-brain-editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.1em}
+.evo-brain-editor-toolbar>div{display:flex;gap:5px}
+.evo-brain-editor-toolbar button{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-raised);color:var(--muted);font-size:9px}
+.evo-brain-editor-toolbar button.is-active{color:var(--accent);border-color:var(--accent)}
+.evo-brain-title{width:100%;padding:5px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--text);font:600 clamp(20px,3vw,29px) var(--editorial-font,inherit)!important}
+.evo-brain-tagline{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.1em}
+.evo-brain-tagline input{flex:1;min-width:0;padding:5px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:10px}
+.evo-brain-writing{flex:1;width:100%;min-height:260px;resize:vertical;padding:12px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--text);font:400 14px/1.85 var(--editorial-font,inherit)}
+.evo-brain-markdown{flex:1;min-height:260px;color:var(--text);font:400 14px/1.8 var(--editorial-font,inherit);overflow-wrap:anywhere}
+.evo-brain-markdown h2,.evo-brain-markdown h3{margin:10px 0}
+.evo-brain-editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.06em}
+.evo-brain-editor-footer>div{display:flex;gap:7px;flex-wrap:wrap}
+.evo-brain-editor-footer button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface-raised);color:var(--text);font-size:9px}
+.evo-brain-editor-footer .evo-brain-promote{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--accent-wash);color:var(--accent)}
+.evo-brain-matrix-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 9px;color:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.1em}
+.evo-brain-matrix-head>span:last-child{display:flex;align-items:center;gap:5px}
+.evo-brain-matrix-head i{display:inline-block;width:45px;height:7px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--accent))}
+.evo-brain-heatmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:minmax(0,1fr);gap:4px;overflow-x:auto;padding:7px 2px 12px}
+.evo-brain-heatmap button{min-width:5px;border:0;border-radius:2px;background:var(--surface-2);opacity:.9}
+.evo-brain-heatmap button[data-level="1"]{background:color-mix(in srgb,var(--accent) 28%,var(--surface-2))}
+.evo-brain-heatmap button[data-level="2"]{background:color-mix(in srgb,var(--accent) 48%,var(--surface-2))}
+.evo-brain-heatmap button[data-level="3"]{background:color-mix(in srgb,var(--accent) 72%,var(--surface-2))}
+.evo-brain-heatmap button[data-level="4"]{background:var(--accent)}
+.evo-brain-day-detail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.evo-brain-day-detail>div{display:grid;gap:3px;margin-right:auto}
+.evo-brain-day-detail>div small{color:var(--muted);font-size:9px}
+.evo-brain-day-detail>span{color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
+.evo-brain-day-detail button{border:0;background:transparent;color:var(--accent);font-size:10px}
+.evo-brain-then-now{display:grid;gap:8px;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.evo-brain-then-now-title,.evo-brain-metric{display:grid;grid-template-columns:1fr 70px 100px 70px;align-items:center;gap:10px}
+.evo-brain-then-now-title{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.evo-brain-then-now-title h3{margin:4px 0 0;font-size:18px}
+.evo-brain-delta-label{text-align:center;color:var(--muted);font:600 7px var(--telemetry-font);letter-spacing:.08em}
+.evo-brain-metric{padding:9px 0;border-bottom:1px solid var(--line)}
+.evo-brain-metric:last-child{border-bottom:0}
+.evo-brain-metric>span{color:var(--muted);font-size:11px}
+.evo-brain-metric>b{font:600 15px var(--telemetry-font);font-variant-numeric:tabular-nums;text-align:right}
+.evo-brain-metric>i{text-align:center;color:var(--good,var(--accent));font:600 10px var(--telemetry-font);font-style:normal;font-variant-numeric:tabular-nums}
+.evo-brain-metric .is-now{color:var(--accent)}
+.evo-brain-proof-note{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:var(--muted);font-size:9px}
+.evo-brain-card-stats{display:flex;gap:16px}
+.evo-brain-card-stats b{font:600 17px var(--telemetry-font);font-variant-numeric:tabular-nums}
+.evo-brain-card-stats small{display:block;color:var(--muted);font-size:7px;letter-spacing:.1em}
+.evo-brain-retention{display:block;width:100%;max-width:760px;height:auto;margin:14px auto 0;overflow:visible}
+.evo-brain-retention text{fill:var(--muted);font:600 8px var(--telemetry-font);letter-spacing:.08em}
+.evo-brain-retention polyline{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 45%,transparent))}
+@media(max-width:760px){.evo-brain-split{grid-template-columns:1fr}.evo-brain-rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.evo-brain-search{grid-column:1/-1}.evo-brain-rail-group:last-child{grid-column:1/-1}.evo-brain-editor{min-height:420px}.evo-brain-stream{grid-template-columns:repeat(2,minmax(0,1fr))}.evo-brain-map-wrap svg{min-height:240px}.evo-brain-heatmap{grid-auto-columns:7px;grid-template-rows:repeat(7,9px);gap:3px}.evo-brain-day-detail{gap:8px}.evo-brain-day-detail>div{width:100%}}
+@media(max-width:390px){.evo-brain-capture{flex-wrap:wrap}.evo-brain-capture input{flex-basis:calc(100% - 34px)}.evo-brain-capture button{width:100%}.evo-brain-segment button{padding:7px 8px;font-size:9px}.evo-brain-rail{grid-template-columns:1fr}.evo-brain-rail-group:last-child{grid-column:auto}.evo-brain-editor-footer{align-items:flex-start}.evo-brain-editor-footer>div{width:100%}.evo-brain-editor-footer button{flex:1}.evo-brain-then-now-title,.evo-brain-metric{grid-template-columns:minmax(0,1fr) 48px 55px 48px;gap:5px}.evo-brain-delta-label{font-size:6px}.evo-brain-metric>span{font-size:9px}.evo-brain-metric>b{font-size:12px}.evo-brain-metric>i{font-size:8px}.evo-brain-stream{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.evo-brain-node,.evo-brain-filament{transition:none!important}}
