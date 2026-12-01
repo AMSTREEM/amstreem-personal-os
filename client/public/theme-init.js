@@ -8,6 +8,7 @@
       'swiss-alabaster': '#F7F6F2',
       'deep-emerald': '#070D0B'
     };
+    if (!theme || !backgrounds[theme]) { theme = 'obsidian-graphite'; localStorage.setItem('atlas_theme', theme); }
     if (theme && backgrounds[theme]) {
       var root = document.documentElement;
       root.setAttribute('data-theme', theme);
