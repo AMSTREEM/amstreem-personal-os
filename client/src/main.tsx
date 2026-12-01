@@ -7,6 +7,7 @@ import { MotionConfig } from 'motion/react';
 import { App } from './App';
 import './styles.css';
 import './styles/evolution-os.css';
+import './styles/atlas-renovation.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
