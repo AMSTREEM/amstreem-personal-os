@@ -50,7 +50,7 @@ export function App() {
         <Route path="/habits-spend" element={<HabitsSpendPage/>}/>
         <Route path="/brain-study" element={<BrainStudyPage/>}/>
         <Route path="/evolution" element={<EvolutionPage/>}/>
-        <Route path="/focus" element={<FocusCockpit/>}/>
+        <Route path="/focus" element={<FocusCockpit />}/>
         <Route path="/goals" element={<HorizonConstellation/>}/>
         <Route path="/quran" element={<QuranRoute />}/>
         <Route path="/settings" element={<SettingsPage/>}/>
