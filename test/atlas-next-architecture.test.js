@@ -390,7 +390,7 @@ test('Atlas V2 Second Brain consolidates journal, notes, reading and real 90-day
   const app = read('client/src/App.tsx');
   assert.ok(app.includes('path="/learning-library" element={<SecondBrainVault />}'));
   for (const label of ['journal', 'notes', 'library', 'telemetry']) assert.ok(brain.includes(label));
-  assert.ok(brain.includes("'/self-control?date=' + date"));
+  assert.ok(brain.includes("'/self-control?date='+date"));
   assert.ok(brain.includes("'/reviews?period=daily'"));
   assert.ok(brain.includes("'/notes'"));
   assert.ok(brain.includes("'/reading-items'"));

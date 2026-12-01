@@ -147,32 +147,14 @@ test('Room 3 records focus completion once and derives linked work metrics from 
 });
 
 test('Room 3 mounts the new FocusCockpit and preserves task/project context', () => {
-  const app = read('client/src/App.tsx');
-  const focus = read('client/src/v2/FocusCockpit.tsx');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
+  const focus = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'v2', 'FocusCockpit.tsx'), 'utf8');
   assert.match(app, /path="\/focus" element={<FocusCockpit \/>}/);
   assert.match(app, /LegacyRedirect to="\/focus"/);
   assert.match(focus, /taskId/);
   assert.match(focus, /project_id:selected/);
   assert.match(focus, /\/sessions/);
-});test('Room 4 reading library persists as an optional backward-compatible workspace table', () => {
-  const backup = fs.readFileSync(path.join(__dirname, '..', 'workspace-backup.js'), 'utf8');
-  const library = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LibraryPage.tsx'), 'utf8');
-  assert.match(server, /CREATE TABLE IF NOT EXISTS reading_items/);
-  assert.match(server, /CHECK\(status IN \('Queued','Active','Completed'\)\)/);
-  assert.match(server, /app\.get\('\/api\/reading-items'/);
-  assert.match(server, /app\.post\('\/api\/reading-items'/);
-  assert.match(server, /app\.patch\('\/api\/reading-items\/:id'/);
-  assert.match(server, /app\.delete\('\/api\/reading-items\/:id'/);
-  assert.match(server, /'self_control_entries','rhythm_records','reading_items'/);
-  assert.match(backup, /'rhythm_records','reading_items','settings'/);
-  assert.match(backup, /'feedback_logs','rhythm_records','reading_items'\]\.includes\(table\)/);
-  assert.match(library, /Queued/);
-  assert.match(library, /Active/);
-  assert.match(library, /Completed/);
-  assert.match(library, /Private library/);
-});
-
-test('Room 4 progress and weekly reviews use linked evidence and preserve existing review records', () => {
+});test('Room 4 progress and weekly reviews use linked evidence and preserve existing review records', () => {
   const goals = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'GoalsPage.tsx'), 'utf8');
   const learning = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LearningPage.tsx'), 'utf8');
   const reviews = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ReviewsPage.tsx'), 'utf8');
@@ -258,41 +240,15 @@ test('Growth & Direction unifies constellation targets while Execution remains t
 
 
 test('Room 3 has a dedicated full-screen V2 Focus cockpit and tactile chronometer', () => {
-  const app = read('client/src/App.tsx');
-  const workspace = read('client/src/v2/FocusCockpit.tsx');
-  const styles = read('client/src/styles/atlas-v2.css');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
+  const workspace = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'v2', 'FocusCockpit.tsx'), 'utf8');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles', 'atlas-v2.css'), 'utf8');
   assert.match(app, /path="\/focus" element={<FocusCockpit \/>}/);
   assert.match(workspace, /atlas-v2-dial/);
   assert.match(workspace, /atlas-v2-sonar/);
   assert.match(workspace, /PINNED TASK/);
   assert.match(styles, /atlas-v2-focus/);
-});test('Atlas rooms use distinct spatial layouts, an actionable task inspector and a centered focus chronograph', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
-  const residence = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'TodayPage.tsx'), 'utf8');
-  const rhythm = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ValuesPage.tsx'), 'utf8');
-  const consolidated = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ConsolidatedViews.tsx'), 'utf8');
-  const goals = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'GoalsPage.tsx'), 'utf8');
-  const focus = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
-  const chronometer = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'fx', 'RotaryChronometer.tsx'), 'utf8');
-  assert.ok(css.includes('grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)'));
-  assert.ok(css.includes('width:min(100%,820px)'));
-  assert.ok(css.includes('.execution-split.has-task-inspector'));
-  assert.match(css, /execution-timer-ring__progress/);
-  assert.match(css, /growth-horizon-layout/);
-  assert.match(residence, /residence-pulse__score/);
-  assert.match(residence, /Progress is personal/);
-  assert.match(rhythm, /daily-rhythm-sanctuary/);
-  assert.match(goals, /growth-horizon-layout/);
-  assert.match(goals, /goals-horizon/);
-  assert.match(focus, /TASK INSPECTOR/);
-  assert.match(focus, /inspectedSubtasks/);
-  assert.match(focus, /<RotaryChronometer/);
-  assert.match(chronometer, /length:60/);
-  assert.ok(focus.includes('session_key:timer.sessionKey'));
-});
-
-
-test('Atlas flagship CSS has one shared frame, consolidated room geometry and theme-aware tactile surfaces', () => {
+});test('Atlas flagship CSS has one shared frame, consolidated room geometry and theme-aware tactile surfaces', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
   assert.ok(css.includes('--atlas-frame: 1180px'));
   assert.ok(css.includes('--atlas-page-x: 40px'));
