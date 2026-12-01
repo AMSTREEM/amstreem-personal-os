@@ -6,11 +6,16 @@ import { useAtlasSettings,useAtlasTasks,useAtlasHabits,todayKey } from './atlasD
 import type { AtlasTask,AtlasHabit } from './atlasData';
 import { UnifiedWorkPanel } from './UnifiedWorkPanel';
 import { HabitMasteryPanel } from './HabitMasteryPanel';
+import { ExpenseInstrument } from './ExpenseInstrument';
+import { FlashcardStudio } from './FlashcardStudio';
+import { StudentWorkspace } from './StudentWorkspace';
+import { EvolutionInstrument } from './EvolutionInstrument';
 import { ArrowUpRight,Check,ChevronRight,Focus,Plus,Share2,Sunrise,Target,X } from 'lucide-react';
 type Prayer={prayer:string;completed:number};type Faith={activity:string;completed:number};
 export function TodayCanvas(){
  const client=useQueryClient(),navigate=useNavigate(),[params]=useSearchParams(),settings=useAtlasSettings(),tasks=useAtlasTasks(),habits=useAtlasHabits(),date=todayKey();
  const religion=(settings.data?.religion||settings.data?.faith_tradition||'none').toLowerCase();
+ const mode=(settings.data?.workspace_mode||'life-planner').toLowerCase();
  const review=useQuery({queryKey:['reviews','daily'],queryFn:()=>api<any[]>('/reviews?period=daily')});
  const deen=useQuery({queryKey:['deen',date],queryFn:()=>api<{prayers:Prayer[]}>('/deen/summary?date='+date),enabled:religion==='islam'});
  const faith=useQuery({queryKey:['faith',date],queryFn:()=>api<Faith[]>('/faith?date='+date),enabled:religion==='christianity'});
@@ -45,8 +50,9 @@ export function TodayCanvas(){
    <div className="atlas-v2-ledger-section"><div className="atlas-v2-ledger-label"><span>{religion==='islam'?'EVENING MUHASABAH':'EVENING REFLECTION'}</span><Sunrise size={14}/></div><input className="atlas-v2-field" value={intention} onChange={e=>setIntention(e.target.value)} placeholder="Morning intention…"/><textarea className="atlas-v2-field" value={reflection} onChange={e=>setReflection(e.target.value)} placeholder="What moved forward today?"/><button className="atlas-v2-primary" onClick={()=>saveReview.mutate()}>Save reflection</button></div>
    <div className="atlas-v2-ledger-footer"><button className="atlas-v2-primary" onClick={()=>setProof(true)}><Share2 size={15}/> Share Daily Proof</button><span>{focusMinutes} focus minutes today</span></div>
   </div>
-  <HabitMasteryPanel/>
-  <UnifiedWorkPanel/>
+  {mode==='life-planner'&&<><HabitMasteryPanel/><ExpenseInstrument/><UnifiedWorkPanel/></>}
+  {mode==='student-os'&&<><StudentWorkspace/><FlashcardStudio/><UnifiedWorkPanel/></>}
+  {mode==='second-brain'&&<><div className="atlas-v2-mode-intro"><span className="atlas-v2-kicker">SECOND BRAIN / KNOWLEDGE WORKSPACE</span><h2>Capture, connect, remember.</h2><p>Your notes, daily journal and reading library live in the Knowledge Vault.</p><button className="atlas-v2-primary" onClick={()=>navigate('/learning-library')}>Open Knowledge Vault <ArrowUpRight size={14}/></button></div><FlashcardStudio/><EvolutionInstrument/></>}
   {proof&&<div className="atlas-v2-proof-overlay"><div><button className="atlas-v2-proof-close" onClick={()=>setProof(false)}><X/></button><span className="atlas-v2-kicker">YOUR PRIVATE PROGRESS</span><strong>{momentum}%</strong><h2>Daily momentum</h2><p>{focusMinutes} minutes of focus · {completeCount} meaningful actions recorded.</p><button className="atlas-v2-primary" onClick={share}><Share2 size={15}/> Copy image / Share</button></div></div>}
  </section>
 }
