@@ -89,7 +89,7 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v15/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v16/);
   const v2 = read('client/src/styles/atlas-v2.css');
   assert.match(v2, /\.atlas-v2-frame/);
   assert.match(v2, /\.atlas-v2-telemetry/);
@@ -593,7 +593,7 @@ test('Student OS ships calibrated deadlines, academic lanes, SM-2 stage and tact
   assert.match(student, /25m Pomodoro/);
   assert.match(student, /50m Deep Lecture/);
   assert.match(student, /90m Exam Sprint/);
-  assert.match(student, /aria-valuemin={15}/);
+  assert.match(student, /aria-valuemin=\\{15\\}/);
   assert.match(css, /evo-study-sonar/);
   assert.match(css, /rotateY\(180deg\)/);
   assert.match(worker, /amstreem-atlas-shell-v16/);
