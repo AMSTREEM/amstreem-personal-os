@@ -127,13 +127,14 @@ export function AtlasShellV3() {
         <div className="atlas-v3-topbar-brand"><img src="/assets/brand/amstreem-symbol.svg" alt=""/><b>AMSTREEM ATLAS</b></div>
         <div className="atlas-v3-topbar-modes" role="group" aria-label="Workspace mode">
           {modes.map(item => <button key={item.id} type="button" aria-label={item.label} aria-pressed={mode === item.id} className={'atlas-v3-topbar-mode' + (mode === item.id ? ' is-active' : '')} onClick={() => void changeMode(item.id)}>
-            {mode === item.id && <motion.span className="atlas-v3-mode-highlight" layoutId="atlas-workspace-mode-pill" transition={{ type: 'spring', stiffness: 430, damping: 34 }}/>}
-            {item.label}
+            {mode === item.id && <motion.span className="atlas-v3-mode-highlight" layoutId="atlas-workspace-mode-pill" transition={{ type: 'spring', stiffness: 430, damping: 34 }}/>} 
+            <span className="atlas-mode-desktop">{item.label}</span><span className="atlas-mode-mobile">{item.id === 'life-planner' ? 'Life' : item.id === 'student-os' ? 'Student' : 'Brain'}</span>
           </button>)}
+          <button type="button" aria-label="Finance and SyncSpend" aria-pressed={location.pathname === '/habits-spend'} className={'atlas-v3-topbar-mode atlas-v3-spend-mode' + (location.pathname === '/habits-spend' ? ' is-active' : '')} onClick={() => navigate('/habits-spend')}><span className="atlas-mode-desktop">Finance</span><span className="atlas-mode-mobile">Spend</span></button>
         </div>
         <div className="atlas-v3-top-actions">
           {isIslam && <button className="atlas-v3-icon-button atlas-v3-quran-top" onClick={() => navigate('/quran')} aria-label="Open Qur’an Mushaf" title="Qur’an"><BookOpen size={16}/><span>Qur’an</span></button>}
-          <button className="atlas-v3-command-button" onClick={() => setQuickOpen(true)} aria-label="Quick search and capture" title="Quick search · ⌘K"><Command size={15}/><span>Search</span><kbd>⌘ K</kbd></button>
+          <button className="atlas-v3-command-button" onClick={() => openCapture('task')} aria-label="Quick search and capture" title="Quick search · ⌘K"><Command size={15}/><span>Search</span><kbd>⌘ K</kbd></button>
           <button className="atlas-v3-icon-button" onClick={() => void cycleTheme()} aria-label="Switch theme" title={'Theme: ' + activeTheme}><Palette size={16}/></button>
           <button className="atlas-v3-icon-button" onClick={() => navigate('/settings')} aria-label="Settings"><Settings2 size={17}/></button>
         </div>
