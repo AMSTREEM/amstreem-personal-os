@@ -371,10 +371,14 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
 });
 
 
-test('Atlas V2 Second Brain consolidates journal, notes, reading and real 90-day telemetry', () => {
+test('Atlas V3 Brain & Study preserves Second Brain, Student OS and spaced-repetition workflows', () => {
   const brain = read('client/src/v2/SecondBrainVault.tsx');
+  const pages = read('client/src/os/WorkspacePages.tsx');
   const app = read('client/src/App.tsx');
-  assert.ok(app.includes('path="/learning-library" element={<SecondBrainVault />}'));
+  assert.ok(app.includes('path="/brain-study" element={<BrainStudyPage/>}'));
+  assert.ok(pages.includes('SecondBrainVault'));
+  assert.ok(pages.includes('StudentWorkspace'));
+  assert.ok(pages.includes('FlashcardStudio'));
   for (const label of ['journal', 'notes', 'library', 'telemetry']) assert.ok(brain.includes(label));
   assert.ok(brain.includes("'/self-control?date='+date"));
   assert.ok(brain.includes("'/reviews?period=daily'"));
@@ -382,7 +386,9 @@ test('Atlas V2 Second Brain consolidates journal, notes, reading and real 90-day
   assert.ok(brain.includes("'/reading-items'"));
   assert.ok(brain.includes('Array.from({length:90}'));
   assert.ok(brain.includes('telemetryPrior60.data?.history'));
-});test('Goals room has exactly three segmented workspaces and keeps learning inside Second Brain', () => {
+});
+
+test('Goals room has exactly three segmented workspaces and keeps learning inside Second Brain', () => {
   const goals = read('client/src/pages/GoalsPage.tsx');
   assert.ok(goals.includes("label:'Constellation Map'"));
   assert.ok(goals.includes("label:'Goals & Projects'"));
