@@ -176,23 +176,19 @@ test('Room 3 mounts the new FocusCockpit and preserves task/project context', ()
   assert.match(reviews, /Adjust next week/);
 });
 
-test('Room 4 visual craft uses semantic tokens, responsive spacing, motion and reduced-motion safeguards', () => {
+test('Atlas V3 visual system uses semantic palette tokens, numeric telemetry and reduced-motion safeguards', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
   assert.match(css, /--bg-canvas:var\(--bg\)/);
   assert.match(css, /--bg-surface:var\(--surface\)/);
-  assert.ok(css.includes('--bg-elevated:var(--surface-raised)'));
   assert.match(css, /--border-hairline:var\(--line\)/);
   assert.match(css, /--text-primary:var\(--text\)/);
-  assert.match(css, /--accent-primary:var\(--accent\)/);
-  assert.match(css, /Plus Jakarta Sans/);
-  assert.match(css, /JetBrains Mono/);
-  assert.match(css, /stroke-width:1\.5px/);
-  assert.match(css, /cubic-bezier\(0\.16,1,0\.3,1\)/);
-  assert.match(css, /translateY\(-2px\)/);
+  assert.match(css, /font-family:Inter,Geist/);
+  assert.match(css, /font-variant-numeric:tabular-nums/);
+  assert.match(css, /stroke-width:8/);
+  assert.match(css, /transition:transform .24s ease/);
   assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(css, /room4-evidence-grid \{ grid-template-columns:repeat\(2/);
+  assert.match(css, /@media\(max-width:680px\)/);
 });
-
 
 test('Room 4 presents learning, library, reviews and insights together without moving intelligence into Residence', () => {
   const brain = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'SecondBrainPage.tsx'), 'utf8');
