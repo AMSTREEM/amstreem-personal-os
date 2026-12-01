@@ -1,14 +1,18 @@
 (function () {
   try {
     var theme = localStorage.getItem('atlas_theme');
-    var dark = ['obsidian-graphite', 'nordic-slate', 'deep-emerald'];
+    var dark = ['onyx-contrast','spacex-telemetry','nocturne-violet','crimson-velvet','midnight-bloom','afterglow-amber'];
     var backgrounds = {
-      'obsidian-graphite': '#09090B',
-      'nordic-slate': '#080C10',
-      'swiss-alabaster': '#F7F6F2',
-      'deep-emerald': '#070D0B'
+      'onyx-contrast':'#0C0C0B',
+      'warm-alabaster':'#F8F7F2',
+      'spacex-telemetry':'#05070A',
+      'nocturne-violet':'#0E0B1D',
+      'crimson-velvet':'#14060A',
+      'midnight-bloom':'#0A0A1F',
+      'afterglow-amber':'#1A082E',
+      'rose-gold':'#FFF4EC'
     };
-    if (!theme || !backgrounds[theme]) { theme = 'obsidian-graphite'; localStorage.setItem('atlas_theme', theme); }
+    if (!theme || !backgrounds[theme]) { theme = 'onyx-contrast'; localStorage.setItem('atlas_theme', theme); }
     if (theme && backgrounds[theme]) {
       var root = document.documentElement;
       root.setAttribute('data-theme', theme);
