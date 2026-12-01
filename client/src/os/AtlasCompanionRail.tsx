@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, NotebookPen, Pause, Play, RotateCcw } from 'lucide-react';
 import { api, json } from '../lib/api';
 import { todayKey, useAtlasHabits, useAtlasSettings, type AtlasHabit } from '../v2/atlasData';
@@ -78,7 +79,7 @@ export function AtlasCompanionRail() {
         const done = !!item.completed;
         return <button key={label || i} onClick={() => islam ? togglePrayer.mutate(item as Prayer) : toggleFaith.mutate(item as FaithItem)}><i className={done ? 'is-done' : ''}>{done ? <Check size={11}/> : null}</i><span>{label}</span></button>;
       })}{!rhythm.length && <small>Today's check-in will appear here.</small>}</div>
-      {islam && <a href="/quran" className="atlas-companion-quran"><BookOpen size={14}/> Open Qur’an Mushaf <span>↗</span></a>}
+      {islam && <Link to="/quran" className="atlas-companion-quran"><BookOpen size={14}/> Open Qur’an Mushaf <span>↗</span></Link>}
     </section>}
     <section className="atlas-companion-card atlas-pomodoro">
       <header><b>Focus timer</b><Clock3 size={14}/></header>
