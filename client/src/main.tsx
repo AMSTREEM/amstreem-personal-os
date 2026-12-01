@@ -8,6 +8,7 @@ import { App } from './App';
 import './styles.css';
 import './styles/evolution-os.css';
 import './styles/atlas-renovation.css';
+import './styles/atlas-para-workspace.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
