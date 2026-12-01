@@ -7,18 +7,17 @@ import { Button, Card, Field, PageHeader, TextInput } from '../components/ui';
 
 type Settings = Record<string, string>;
 const themeBackgrounds: Record<string, string> = {
-  'shadowed-alchemist': '#07080A', 'nocturnal-amethyst': '#050408',
-  'abyssal-trench': '#03060C', 'whispering-woods': '#030806',
-  'crimson-velvet': '#080304', 'light-porcelain': '#F5F6F3',
-  'light-sandstone': '#F6F0E7', 'light-sage': '#EFF4EF',
-  'light-lavender': '#F4F1F8', 'light-sky': '#EFF5F9'
+  'obsidian-graphite': '#09090B',
+  'nordic-slate': '#080C10',
+  'swiss-alabaster': '#F7F6F2',
+  'deep-emerald': '#070D0B'
 };
 function applyTheme(themeId: string) {
   if (!themeBackgrounds[themeId]) return;
   localStorage.setItem('atlas_theme', themeId);
   const root = document.documentElement;
   root.setAttribute('data-theme', themeId);
-  root.style.colorScheme = themeId.startsWith('light-') ? 'light' : 'dark';
+  root.style.colorScheme = themeId === 'swiss-alabaster' ? 'light' : 'dark';
   root.style.backgroundColor = themeBackgrounds[themeId];
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', themeBackgrounds[themeId]);
@@ -35,19 +34,11 @@ const lifeAreaOptions = [
 ];
 const defaultLifeAreas = lifeAreaOptions.map(area => area.id);
 const themes = [
-  { group: 'Dark', items: [
-    { id: 'shadowed-alchemist', name: 'Shadowed Alchemist', note: 'Mysterious balanced', colors: ['#07080A','#0E1014','#CA8A04','#E4E4E7'] },
-    { id: 'nocturnal-amethyst', name: 'Nocturnal Amethyst', note: 'Mysterious all-purple', colors: ['#050408','#0C0914','#C084FC','#EAE6F5'] },
-    { id: 'abyssal-trench', name: 'Abyssal Trench', note: 'Mysterious all-blue', colors: ['#03060C','#080E1A','#38BDF8','#E2E8F0'] },
-    { id: 'whispering-woods', name: 'Whispering Woods', note: 'Mysterious all-green', colors: ['#030806','#08120E','#6EE7B7','#E2F1EC'] },
-    { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Dark red and rose', colors: ['#080304','#120709','#FB7185','#F5E6E8'] }
-  ]},
-  { group: 'Light', items: [
-    { id: 'light-porcelain', name: 'Porcelain', note: 'Clean neutral', colors: ['#F5F6F3','#FFFFFF','#527A62','#202720'] },
-    { id: 'light-sandstone', name: 'Sandstone', note: 'Warm and grounded', colors: ['#F6F0E7','#FFFCF7','#9A7046','#30271F'] },
-    { id: 'light-sage', name: 'Sage', note: 'Soft green', colors: ['#EFF4EF','#FBFEFB','#43836B','#203128'] },
-    { id: 'light-lavender', name: 'Lavender Mist', note: 'Muted violet', colors: ['#F4F1F8','#FFFDFF','#8062A6','#2B2535'] },
-    { id: 'light-sky', name: 'Sky Glass', note: 'Cool blue', colors: ['#EFF5F9','#FFFFFF','#477DA5','#202D39'] }
+  { group: 'Architectural palettes', items: [
+    { id: 'obsidian-graphite', name: 'Obsidian Graphite', note: 'Carbon · Champagne titanium', colors: ['#09090B','#111114','#24242B','#C8B282'] },
+    { id: 'nordic-slate', name: 'Nordic Slate', note: 'Steel midnight · Ice cobalt', colors: ['#080C10','#0E141B','#1D2733','#60A5FA'] },
+    { id: 'swiss-alabaster', name: 'Swiss Alabaster', note: 'Gallery paper · Bronze', colors: ['#F7F6F2','#FFFFFF','#E2E0D8','#8C6239'] },
+    { id: 'deep-emerald', name: 'Deep Emerald', note: 'Dark forest · Muted jade', colors: ['#070D0B','#0D1713','#1B2E26','#7FB699'] }
   ]}
 ];
 export function SettingsPage() {
@@ -59,7 +50,8 @@ export function SettingsPage() {
   const [name, setName] = useState('');
   const [northStar, setNorthStar] = useState('');
   const [target, setTarget] = useState('80');
-  const [theme, setTheme] = useState('shadowed-alchemist');
+  const [theme, setTheme] = useState('obsidian-graphite');
+  const [workspaceMode, setWorkspaceMode] = useState<'life-planner'|'student-os'|'second-brain'>('life-planner');
   const [features, setFeatures] = useState<string[]>(['calendar','focus','rituals','selfcontrol','learning','library','deen']);
   const [selectedLifeAreas, setSelectedLifeAreas] = useState<string[]>(defaultLifeAreas.filter(id => id !== 'faith'));
   const [soundFeedback, setSoundFeedback] = useState(() => { try { return localStorage.getItem('atlas-sound-feedback') === 'on'; } catch { return false; } });
@@ -69,15 +61,16 @@ export function SettingsPage() {
       setName(settings.data.display_name || '');
       setNorthStar(settings.data.north_star || '');
       setTarget(settings.data.daily_target || '80');
-      setTheme(settings.data.theme || 'shadowed-alchemist');
-      applyTheme(settings.data.theme || 'shadowed-alchemist');
+      setTheme(settings.data.theme || 'obsidian-graphite');
+      applyTheme(settings.data.theme || 'obsidian-graphite');
+      setWorkspaceMode((settings.data.workspace_mode as 'life-planner'|'student-os'|'second-brain') || 'life-planner');
       try { setFeatures(settings.data.features ? JSON.parse(settings.data.features).map((feature: string) => feature === 'values' ? 'deen' : feature) : ['calendar','focus','rituals','selfcontrol','learning','library','deen']); } catch { setFeatures(['calendar','focus','rituals','selfcontrol','learning','library','deen']); }
       const defaultAreas = religion === 'none' ? defaultLifeAreas.filter(id => id !== 'faith') : defaultLifeAreas;
       try { const saved = settings.data.life_areas ? JSON.parse(settings.data.life_areas) : defaultAreas; setSelectedLifeAreas(Array.isArray(saved) ? saved.filter((id: string) => lifeAreaOptions.some(area => area.id === id)) : defaultAreas); } catch { setSelectedLifeAreas(defaultAreas); }
     }
   }, [settings.data]);
   const save = useMutation({
-    mutationFn: () => { applyTheme(theme); return api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), theme, features, life_areas: selectedLifeAreas })); },
+    mutationFn: () => { applyTheme(theme); return api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), theme, workspace_mode: workspaceMode, features, life_areas: selectedLifeAreas })); },
     onSuccess: () => { setMessage('Your preferences have been saved.'); void client.invalidateQueries({ queryKey: ['settings'] }); }
   });
   async function exportData() {
@@ -110,6 +103,7 @@ export function SettingsPage() {
         <Field label="Daily focus intention (minutes)"><TextInput type="number" min="10" max="600" value={target} onChange={event => setTarget(event.target.value)} /></Field>
         <Field label="Optional workspace views"><p className="field__hint">Your six core pillars always stay available. Turn secondary views on or off as your workspace needs change.</p><div className="settings-module-grid">{[{id:'calendar',name:'Calendar',desc:'A calendar view inside Projects & Tasks.'},{id:'library',name:'Personal Library',desc:'A library tab inside Learning Studio.'}].map(module => <label className="settings-module-choice" key={module.id}><input type="checkbox" checked={features.includes(module.id)} onChange={event => setFeatures(current => event.target.checked ? [...current,module.id] : current.filter(id => id !== module.id))} /><span><b>{module.name}</b><small>{module.desc}</small></span></label>)}</div></Field>
         <Field label="Micro-feedback"><label className="settings-module-choice"><input type="checkbox" checked={soundFeedback} onChange={event => { const enabled = event.target.checked; setSoundFeedback(enabled); try { localStorage.setItem('atlas-sound-feedback', enabled ? 'on' : 'off'); } catch { /* Optional audio. */ } if (enabled) primeAtlasAudio(); }} /><span><b>Subtle sound cues</b><small>{religion==='islam'?'Quiet 15ms ticks for task and Salah check-offs':religion==='christianity'?'Quiet 15ms ticks for task and prayer check-offs':'Quiet 15ms ticks for task and habit check-offs'}, plus a soft Focus completion chime. Off by default.</small></span></label></Field>
+        <Field label="Workspace mode"><p className="field__hint">Choose the working context. Your tasks, projects and records remain in the same workspace.</p><div className="settings-mode-picker">{[{id:"life-planner",label:"Life Planner"},{id:"student-os",label:"Student OS"},{id:"second-brain",label:"Second Brain"}].map(mode => <button type="button" key={mode.id} aria-pressed={workspaceMode===mode.id} className={workspaceMode===mode.id?"is-active":""} onClick={()=>setWorkspaceMode(mode.id as typeof workspaceMode)}>{mode.label}</button>)}</div></Field>
         <Field label="Appearance">
           <div className="theme-picker-groups">
             {themes.map(group => <section className="theme-picker-group" key={group.group}>
