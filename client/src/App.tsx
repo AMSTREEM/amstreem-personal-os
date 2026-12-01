@@ -74,7 +74,7 @@ export function App() {
       <Route path="/actions" element={<LegacyRedirect to="/focus" />} />
       <Route path="/habits" element={<LegacyRedirect to="/learning-library?tab=telemetry" />} />
       <Route path="/execution" element={<LegacyRedirect to="/focus" />} />
-      <Route path="/calendar" element={<LegacyRedirect to="/goals?view=calendar" />} />
+      <Route path="/calendar" element={<LegacyRedirect to="/residence?view=calendar" />} />
       <Route path="/growth" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/reviews-insights" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/insights" element={<LegacyRedirect to="/learning-library" />} />
