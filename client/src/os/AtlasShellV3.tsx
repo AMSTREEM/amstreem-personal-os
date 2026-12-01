@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Activity, BookOpen, Brain, CalendarDays, Command, LayoutDashboard, Menu, Settings2, ShieldCheck, Wallet, X } from 'lucide-react';
+import { Activity, BookOpen, Brain, CalendarDays, Command, LayoutDashboard, Menu, Palette, Settings2, ShieldCheck, Wallet, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { api, json } from '../lib/api';
 import { useAtlasSettings } from '../v2/atlasData';
 
@@ -29,7 +30,21 @@ export function AtlasShellV3() {
   const mode = (settings.data?.workspace_mode || 'life-planner') as Mode;
   const religion = (settings.data?.religion || settings.data?.faith_tradition || 'none').toLowerCase();
   const isIslam = religion === 'islam';
+  const activeTheme = settings.data?.theme || 'onyx-contrast';
   const immersive = location.pathname === '/quran';
+  const cycleTheme = async () => {
+    const themeIds = ['onyx-contrast','warm-alabaster','spacex-telemetry','nocturne-violet','crimson-velvet','midnight-bloom','afterglow-amber','rose-gold'];
+    const backgrounds: Record<string,string> = { 'onyx-contrast':'#0C0C0B','warm-alabaster':'#F8F7F2','spacex-telemetry':'#05070A','nocturne-violet':'#0E0B1D','crimson-velvet':'#14060A','midnight-bloom':'#0A0A1F','afterglow-amber':'#1A082E','rose-gold':'#FFF4EC' };
+    const next = themeIds[(themeIds.indexOf(activeTheme) + 1) % themeIds.length];
+    const root = document.documentElement;
+    root.setAttribute('data-theme', next);
+    root.style.backgroundColor = backgrounds[next];
+    root.style.colorScheme = ['warm-alabaster','rose-gold'].includes(next) ? 'light' : 'dark';
+    localStorage.setItem('atlas_theme', next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', backgrounds[next]);
+    await api('/settings', json('PATCH', { theme: next }));
+    await client.invalidateQueries({ queryKey: ['settings'] });
+  };
   const changeMode = async (next: Mode) => {
     if (next === mode) return;
     await api('/settings', json('PATCH', { workspace_mode: next }));
@@ -66,12 +81,6 @@ export function AtlasShellV3() {
         <span><b>AMSTREEM ATLAS</b><small>PRIVATE WORKSPACE</small></span>
         <button className="atlas-v3-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18}/></button>
       </div>
-      <div className="atlas-v3-lens">
-        <span className="atlas-v3-label">WORKSPACE LENS</span>
-        <div className="atlas-v3-segment" role="group" aria-label="Workspace mode">
-          {modes.map(item => <button key={item.id} type="button" aria-pressed={mode === item.id} className={mode === item.id ? 'is-active' : ''} onClick={() => void changeMode(item.id)}>{item.label}</button>)}
-        </div>
-      </div>
       <span className="atlas-v3-label atlas-v3-nav-label">YOUR WORKSPACE</span>
       <nav className="atlas-v3-navigation" aria-label="Main navigation">
         {primary.map(item => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} className={({isActive}) => 'atlas-v3-nav-item' + (isActive ? ' is-active' : '')}><Icon size={18}/><span><b>{item.label}</b><small>{item.detail}</small></span></NavLink>; })}
@@ -87,10 +96,17 @@ export function AtlasShellV3() {
     <div className="atlas-v3-main">
       <header className="atlas-v3-topbar">
         <button className="atlas-v3-menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button>
-        <div className="atlas-v3-breadcrumb"><span>ATLAS</span><i>/</i><b>{primary.find(item => item.to === location.pathname)?.label || (location.pathname === '/settings' ? 'Settings' : location.pathname === '/focus' ? 'Focus' : location.pathname === '/goals' ? 'Goals' : 'Workspace')}</b></div>
+        <div className="atlas-v3-topbar-brand"><img src="/assets/brand/amstreem-symbol.svg" alt=""/><b>AMSTREEM ATLAS</b></div>
+        <div className="atlas-v3-topbar-modes" role="group" aria-label="Workspace mode">
+          {modes.map(item => <button key={item.id} type="button" aria-label={item.label} aria-pressed={mode === item.id} className={'atlas-v3-topbar-mode' + (mode === item.id ? ' is-active' : '')} onClick={() => void changeMode(item.id)}>
+            {mode === item.id && <motion.span className="atlas-v3-mode-highlight" layoutId="atlas-workspace-mode-pill" transition={{ type: 'spring', stiffness: 430, damping: 34 }}/>}
+            {item.label}
+          </button>)}
+        </div>
         <div className="atlas-v3-top-actions">
-          <span className="atlas-v3-private-desktop"><i/> PRIVATE</span>
-          <button className="atlas-v3-command-button" onClick={() => setQuickOpen(true)}><Command size={15}/><span>Quick capture</span><kbd>⌘ K</kbd></button>
+          {isIslam && <button className="atlas-v3-icon-button atlas-v3-quran-top" onClick={() => navigate('/quran')} aria-label="Open Qur’an Mushaf" title="Qur’an"><BookOpen size={16}/><span>Qur’an</span></button>}
+          <button className="atlas-v3-command-button" onClick={() => setQuickOpen(true)} aria-label="Quick search and capture" title="Quick search · ⌘K"><Command size={15}/><span>Search</span><kbd>⌘ K</kbd></button>
+          <button className="atlas-v3-icon-button" onClick={() => void cycleTheme()} aria-label="Switch theme" title={'Theme: ' + activeTheme}><Palette size={16}/></button>
           <button className="atlas-v3-icon-button" onClick={() => navigate('/settings')} aria-label="Settings"><Settings2 size={17}/></button>
         </div>
       </header>
