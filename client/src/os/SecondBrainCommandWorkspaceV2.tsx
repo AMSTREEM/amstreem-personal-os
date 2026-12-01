@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {api,json} from '../lib/api';
 import {useAtlasGoals,todayKey} from '../v2/atlasData';
-import {BookOpen,FileText,Heart,NotebookPen,Plus,Search,Share2,Sparkles,Target,ArrowUpRight,Save,BrainCircuit} from 'lucide-react';
+import {BookOpen,FileText,Heart,NotebookPen,Plus,Search,Share2,Sparkles,ArrowUpRight,Save,BrainCircuit} from 'lucide-react';
 
 type Note={id:number;title:string;body:string;updated_at?:string;created_at?:string;tags?:string[]};
 type Reading={id:number;title:string;author?:string;status:string;item_type:string;updated_at?:string};
@@ -53,7 +53,6 @@ export function SecondBrainCommandWorkspaceV2(){
  const share=()=>{const msg='My Atlas evolution · Last 90 days\nHabits built: '+now.habits_built+'\nBad habits eliminated: '+now.bad_habits_eliminated+'\nDeep focus: '+(now.focus_minutes/60).toFixed(1)+' hours\nGoals completed: '+now.goals_completed+'\nQuiet consistency. Unreasonable standards.';if(navigator.share)void navigator.share({title:'My Atlas evolution',text:msg}).catch(()=>{});else if(navigator.clipboard)void navigator.clipboard.writeText(msg)};
  const metrics=[{label:'Habits built',a:then.habits_built,b:now.habits_built},{label:'Bad habits eliminated',a:then.bad_habits_eliminated,b:now.bad_habits_eliminated},{label:'Deep focus hours',a:Math.round(then.focus_minutes/60*10)/10,b:Math.round(now.focus_minutes/60*10)/10},{label:'Goals completed',a:then.goals_completed,b:now.goals_completed}];
  const retention=useMemo(()=>{const cards=flashcards.data?.cards||[],nowMs=Date.now();return Array.from({length:15},(_,i)=>{const day=i*2,score=cards.length?cards.reduce((sum,c)=>{const interval=Math.max(1,c.interval||1),ease=Math.max(1.3,Math.min(3.5,c.ease_factor||c.easeFactor||2.5));const dueAt=c.due_date?new Date(c.due_date+'T23:59:59').getTime():nowMs;const elapsed=Math.max(0,(nowMs-dueAt)/86400000)+day;const halfLife=Math.max(1,interval*ease/2.5);return sum+Math.pow(.5,elapsed/halfLife)},0)/cards.length:0;return {day,value:Math.round(score*100)}})},[flashcards.data]);
- const max=Math.max(1,...activity.map(d=>d.tasks+d.habit_checkins+d.habits_built+d.bad_habits_eliminated+d.faith_completed+Math.floor(d.focus_minutes/60)+d.goals_completed));
  return <div className="evo-mode-page evo-brain evo-brain-v4">
  <header className="evo-mode-heading"><div><span className="evo-kicker">SECOND BRAIN / PRIVATE KNOWLEDGE SYSTEM</span><h1>Connect the <em>thinking.</em></h1><p>A private sanctuary for ideas, reflection, learning and visible personal growth.</p></div><span className="evo-brain-status"><BrainCircuit size={15}/> YOUR KNOWLEDGE, IN CONTEXT</span></header>
  <section className="evo-panel evo-brain-hero"><div className="evo-panel-heading"><div><span className="evo-kicker">01 / KNOWLEDGE CONSTELLATION</span><h2>Ideas are not islands.</h2><p>Explore the relationships between notes, reading and the goals you're pursuing.</p></div><div className="evo-brain-segment"><button className={view==='map'?'is-active':''} onClick={()=>setView('map')}>Constellation Map</button><button className={view==='stream'?'is-active':''} onClick={()=>setView('stream')}>Vault Stream</button></div></div>
