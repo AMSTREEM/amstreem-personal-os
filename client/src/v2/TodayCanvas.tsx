@@ -5,6 +5,7 @@ import { api,json } from '../lib/api';
 import { useAtlasSettings,useAtlasTasks,useAtlasHabits,todayKey } from './atlasData';
 import type { AtlasTask,AtlasHabit } from './atlasData';
 import { UnifiedWorkPanel } from './UnifiedWorkPanel';
+import { HabitMasteryPanel } from './HabitMasteryPanel';
 import { ArrowUpRight,Check,ChevronRight,Focus,Plus,Share2,Sunrise,Target,X } from 'lucide-react';
 type Prayer={prayer:string;completed:number};type Faith={activity:string;completed:number};
 export function TodayCanvas(){
@@ -44,6 +45,7 @@ export function TodayCanvas(){
    <div className="atlas-v2-ledger-section"><div className="atlas-v2-ledger-label"><span>{religion==='islam'?'EVENING MUHASABAH':'EVENING REFLECTION'}</span><Sunrise size={14}/></div><input className="atlas-v2-field" value={intention} onChange={e=>setIntention(e.target.value)} placeholder="Morning intention…"/><textarea className="atlas-v2-field" value={reflection} onChange={e=>setReflection(e.target.value)} placeholder="What moved forward today?"/><button className="atlas-v2-primary" onClick={()=>saveReview.mutate()}>Save reflection</button></div>
    <div className="atlas-v2-ledger-footer"><button className="atlas-v2-primary" onClick={()=>setProof(true)}><Share2 size={15}/> Share Daily Proof</button><span>{focusMinutes} focus minutes today</span></div>
   </div>
+  <HabitMasteryPanel/>
   <UnifiedWorkPanel/>
   {proof&&<div className="atlas-v2-proof-overlay"><div><button className="atlas-v2-proof-close" onClick={()=>setProof(false)}><X/></button><span className="atlas-v2-kicker">YOUR PRIVATE PROGRESS</span><strong>{momentum}%</strong><h2>Daily momentum</h2><p>{focusMinutes} minutes of focus · {completeCount} meaningful actions recorded.</p><button className="atlas-v2-primary" onClick={share}><Share2 size={15}/> Copy image / Share</button></div></div>}
  </section>
