@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, ArrowRight, BookOpen, CalendarClock, FileText, Focus, Goal, Network, NotebookPen, Sparkles } from 'lucide-react';
+import { ArrowRight, Focus } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAtlasGoals, useAtlasTasks, type AtlasTask } from '../v2/atlasData';
 import { StudentWorkspace } from '../v2/StudentWorkspace';
