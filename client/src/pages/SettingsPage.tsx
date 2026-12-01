@@ -71,7 +71,8 @@ export function SettingsPage() {
       setName(settings.data.display_name || '');
       setNorthStar(settings.data.north_star || '');
       setTarget(settings.data.daily_target || '80');
-      const savedTheme = themeBackgrounds[settings.data.theme] ? settings.data.theme : 'onyx-contrast';
+      const storedTheme = localStorage.getItem('atlas_theme') || '';
+      const savedTheme = themeBackgrounds[storedTheme] ? storedTheme : themeBackgrounds[settings.data.theme] ? settings.data.theme : 'onyx-contrast';
       setTheme(savedTheme);
       applyTheme(savedTheme);
       setWorkspaceMode((settings.data.workspace_mode as 'life-planner'|'student-os'|'second-brain') || 'life-planner');
@@ -81,7 +82,7 @@ export function SettingsPage() {
     }
   }, [settings.data]);
   const save = useMutation({
-    mutationFn: () => { applyTheme(theme); return api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), theme, workspace_mode: workspaceMode, features, life_areas: selectedLifeAreas })); },
+    mutationFn: () => { applyTheme(theme); return api('/settings', json('PATCH', { display_name: name, north_star: northStar, daily_target: Number(target), theme: theme === 'steel-sky' ? (settings.data?.theme || 'onyx-contrast') : theme, workspace_mode: workspaceMode, features, life_areas: selectedLifeAreas })); },
     onSuccess: () => { setMessage('Your preferences have been saved.'); void client.invalidateQueries({ queryKey: ['settings'] }); }
   });
   async function exportData() {
