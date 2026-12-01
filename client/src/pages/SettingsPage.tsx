@@ -7,17 +7,21 @@ import { Button, Card, Field, PageHeader, TextInput } from '../components/ui';
 
 type Settings = Record<string, string>;
 const themeBackgrounds: Record<string, string> = {
-  'obsidian-graphite': '#09090B',
-  'nordic-slate': '#080C10',
-  'swiss-alabaster': '#F7F6F2',
-  'deep-emerald': '#070D0B'
+  'onyx-contrast': '#0C0C0B',
+  'warm-alabaster': '#F8F7F2',
+  'spacex-telemetry': '#05070A',
+  'nocturne-violet': '#0E0B1D',
+  'crimson-velvet': '#14060A',
+  'midnight-bloom': '#0A0A1F',
+  'afterglow-amber': '#1A082E',
+  'rose-gold': '#FFF4EC'
 };
 function applyTheme(themeId: string) {
   if (!themeBackgrounds[themeId]) return;
   localStorage.setItem('atlas_theme', themeId);
   const root = document.documentElement;
   root.setAttribute('data-theme', themeId);
-  root.style.colorScheme = themeId === 'swiss-alabaster' ? 'light' : 'dark';
+  root.style.colorScheme = ['warm-alabaster','rose-gold'].includes(themeId) ? 'light' : 'dark';
   root.style.backgroundColor = themeBackgrounds[themeId];
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', themeBackgrounds[themeId]);
@@ -35,10 +39,14 @@ const lifeAreaOptions = [
 const defaultLifeAreas = lifeAreaOptions.map(area => area.id);
 const themes = [
   { group: 'Architectural palettes', items: [
-    { id: 'obsidian-graphite', name: 'Obsidian Graphite', note: 'Carbon · Champagne titanium', colors: ['#09090B','#111114','#24242B','#C8B282'] },
-    { id: 'nordic-slate', name: 'Nordic Slate', note: 'Steel midnight · Ice cobalt', colors: ['#080C10','#0E141B','#1D2733','#60A5FA'] },
-    { id: 'swiss-alabaster', name: 'Swiss Alabaster', note: 'Gallery paper · Bronze', colors: ['#F7F6F2','#FFFFFF','#E2E0D8','#8C6239'] },
-    { id: 'deep-emerald', name: 'Deep Emerald', note: 'Dark forest · Muted jade', colors: ['#070D0B','#0D1713','#1B2E26','#7FB699'] }
+    { id: 'onyx-contrast', name: 'Onyx Contrast', note: 'Pure carbon · Vercel monochrome', colors: ['#0C0C0B','#131211','#292826','#FFFFFF'] },
+    { id: 'warm-alabaster', name: 'Warm Alabaster', note: 'Gallery paper · Warm bronze', colors: ['#F8F7F2','#FFFFFF','#E1DDD0','#5E5748'] },
+    { id: 'spacex-telemetry', name: 'SpaceX Telemetry', note: 'Deep cosmos · Telemetry azure', colors: ['#05070A','#0B0F14','#1E293B','#38BDF8'] },
+    { id: 'nocturne-violet', name: 'Nocturne Violet', note: 'Obsidian plum · Royal lavender', colors: ['#0E0B1D','#17122D','#3A3A52','#8B7CC7'] },
+    { id: 'crimson-velvet', name: 'Crimson Velvet', note: 'Deep burgundy · Velvet rose', colors: ['#14060A','#240A12','#4A3A40','#D98A9B'] },
+    { id: 'midnight-bloom', name: 'Midnight Bloom', note: 'Midnight indigo · Bloom pink', colors: ['#0A0A1F','#161233','#3D2473','#D35199'] },
+    { id: 'afterglow-amber', name: 'Afterglow Amber', note: 'Deep twilight · Sunset amber', colors: ['#1A082E','#24103B','#4C2875','#FFC371'] },
+    { id: 'rose-gold', name: 'Rose Gold', note: 'Soft blush · Rose-gold metal', colors: ['#FFF4EC','#FFFFFF','#E8C2B3','#8A595B'] }
   ]}
 ];
 export function SettingsPage() {
@@ -50,7 +58,7 @@ export function SettingsPage() {
   const [name, setName] = useState('');
   const [northStar, setNorthStar] = useState('');
   const [target, setTarget] = useState('80');
-  const [theme, setTheme] = useState('obsidian-graphite');
+  const [theme, setTheme] = useState('onyx-contrast');
   const [workspaceMode, setWorkspaceMode] = useState<'life-planner'|'student-os'|'second-brain'>('life-planner');
   const [features, setFeatures] = useState<string[]>(['calendar','focus','rituals','selfcontrol','learning','library','deen']);
   const [selectedLifeAreas, setSelectedLifeAreas] = useState<string[]>(defaultLifeAreas.filter(id => id !== 'faith'));
@@ -61,7 +69,7 @@ export function SettingsPage() {
       setName(settings.data.display_name || '');
       setNorthStar(settings.data.north_star || '');
       setTarget(settings.data.daily_target || '80');
-      const savedTheme = themeBackgrounds[settings.data.theme] ? settings.data.theme : 'obsidian-graphite';
+      const savedTheme = themeBackgrounds[settings.data.theme] ? settings.data.theme : 'onyx-contrast';
       setTheme(savedTheme);
       applyTheme(savedTheme);
       setWorkspaceMode((settings.data.workspace_mode as 'life-planner'|'student-os'|'second-brain') || 'life-planner');
