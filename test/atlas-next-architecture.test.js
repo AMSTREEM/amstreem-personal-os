@@ -557,6 +557,8 @@ test('Life Planner command workspace has live telemetry, synced views and strict
   assert.match(page, /atlas-daily-proof/);
   assert.match(page, /id:'list'.*id:'kanban'.*id:'calendar'/s);
   assert.match(page, /useAtlasProjects/);
+  assert.match(page, /project_id:projectId\?Number\(projectId\):null/);
+  assert.match(page, /atlas-energy-/);
   assert.match(page, /Clean Horizon Shields/);
   assert.match(page, /islam&&/);
   assert.match(page, /christianity&&/);
