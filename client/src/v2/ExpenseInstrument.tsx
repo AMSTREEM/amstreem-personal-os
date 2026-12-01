@@ -1,14 +1,15 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {api,json} from '../lib/api';
 import {todayKey} from './atlasData';
 import {Plus,Wallet,ArrowUpRight} from 'lucide-react';
 type Entry={id:string;amount:number;category:string;note:string;date:string;source:string};type Shortcut={id:string;label:string;category:string;amount:number};type Data={entries:Entry[];shortcuts:Shortcut[];currency:string;automation:{url:string;api_key:string}};
 const money=(n:number,c:string)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:c==='USD'?'USD':'NGN',maximumFractionDigits:0}).format(n);
-export function ExpenseInstrument(){const qc=useQueryClient(),data=useQuery({queryKey:['expenses'],queryFn:()=>api<Data>('/expenses')}),[amount,setAmount]=useState(''),[category,setCategory]=useState('Food'),[note,setNote]=useState('');
+export function ExpenseInstrument(){const qc=useQueryClient(),data=useQuery({queryKey:['expenses'],queryFn:async()=>{const value=await api<Data>('/expenses');if(!value.automation.api_key){const generated=await api<{api_key:string}>('/expenses/automation-key',json('POST'));value.automation.api_key=generated.api_key;}return value;}}),[amount,setAmount]=useState(''),[category,setCategory]=useState('Food'),[note,setNote]=useState('');
 const add=useMutation({mutationFn:()=>api('/expenses',json('POST',{amount:Number(amount),category,note,date:todayKey()})),onSuccess:()=>{setAmount('');setNote('');qc.invalidateQueries({queryKey:['expenses']})}});
 const quick=useMutation({mutationFn:(x:Shortcut)=>api('/expenses',json('POST',{amount:x.amount,category:x.category,note:x.label,date:todayKey()})),onSuccess:()=>qc.invalidateQueries({queryKey:['expenses']})});
 const [currency,setCurrency]=useState('NGN');
+useEffect(()=>{if(data.data?.currency)setCurrency(data.data.currency)},[data.data?.currency]);
 const [shortcutDraft,setShortcutDraft]=useState<Record<string,string>>({});
 const saveShortcuts=useMutation({mutationFn:()=>api('/expenses/shortcuts',json('PATCH',{shortcuts})),onSuccess:()=>qc.invalidateQueries({queryKey:['expenses']})});
 const saveCurrency=useMutation({mutationFn:()=>api('/expenses/preferences',json('PATCH',{currency})),onSuccess:()=>qc.invalidateQueries({queryKey:['expenses']})});
