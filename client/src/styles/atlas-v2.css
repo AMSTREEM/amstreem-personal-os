@@ -33,7 +33,7 @@
 .atlas-v2-workbench-head p{margin:0;color:var(--muted);font-size:12px}
 .atlas-v2-work-capture{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
 .atlas-v2-work-capture>input:first-of-type{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font:12px Inter,system-ui}
-.atlas-v2-work-capture input[type=date]{width:135px;border:0;background:transparent;color:var(--muted);font:11px var(--telemetry-font,monospace)}
+ .atlas-v2-work-capture select{max-width:150px;border:0;background:transparent;color:var(--muted);font:10px Inter,system-ui}.atlas-v2-work-capture input[type=date]{width:135px;border:0;background:transparent;color:var(--muted);font:11px var(--telemetry-font,monospace)}
 .atlas-v2-work-capture button,.atlas-v2-work-board article button{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--surface-raised);color:var(--text);font-size:11px}
 .atlas-v2-work-list{display:grid;gap:7px}
 .atlas-v2-work-list article{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line-soft)}
