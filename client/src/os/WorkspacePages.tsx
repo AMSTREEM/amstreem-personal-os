@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Activity, ArrowRight, Check, Clock3, Focus, Plus, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, Check, Clock3, Focus, Plus, Sparkles, Target } from 'lucide-react';
 import { api, json } from '../lib/api';
 import { todayKey, useAtlasHabits, useAtlasSettings, useAtlasTasks, type AtlasTask, type AtlasHabit } from '../v2/atlasData';
 import { UnifiedWorkPanel } from '../v2/UnifiedWorkPanel';
@@ -34,8 +34,8 @@ export function CommandPage() {
   const habitToggle = useMutation({ mutationFn: (habit: AtlasHabit) => api('/habits/' + habit.id + '/toggle', json('POST', { date })), onSuccess: () => client.invalidateQueries({ queryKey: ['habits'] }) });
   const prayerToggle = useMutation({ mutationFn: (item: Prayer) => api('/deen/prayer', json('PATCH', { date, prayer: item.prayer, completed: !item.completed })), onSuccess: () => client.invalidateQueries({ queryKey: ['deen', date] }) });
   const faithToggle = useMutation({ mutationFn: (item: FaithItem) => api('/faith', json('PATCH', { date, activity: item.activity, completed: !item.completed })), onSuccess: () => client.invalidateQueries({ queryKey: ['faith', date] }) });
-  const greeting = new Intl.DateTimeFormat('en-NG', { timeZone: 'Africa/Lagos', hour: 'numeric' }).format(new Date());
-  const period = Number(greeting.split(' ')[0]) < 12 ? 'morning' : Number(greeting.split(' ')[0]) < 5 ? 'afternoon' : 'evening';
+  const hour = new Date().getHours();
+  const period = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
   const rhythm = religion === 'islam' ? (deen.data?.prayers || []) : religion === 'christianity' ? (faith.data || []) : [];
   const focusLabel = settings.data?.north_star || 'Make meaningful progress';
   return <div className="atlas-v3-page">
