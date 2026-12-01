@@ -51,6 +51,11 @@ app.use((req,res,next)=>{
     res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');
   }
   if (req.path.startsWith('/api/')) res.setHeader('Cache-Control','no-store');
+  if (req.path === '/' || req.path === '/index.html') {
+    res.setHeader('Cache-Control','no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma','no-cache');
+    res.setHeader('Expires','0');
+  }
   next();
 });
 
