@@ -25,7 +25,7 @@ function LifePlannerCommandPage() {
  const deen=useQuery({queryKey:['deen',date],queryFn:()=>api<{prayers:{prayer:string;completed:number|boolean}[]}>('/deen/summary?date='+date),enabled:islam});
  const faith=useQuery({queryKey:['faith',date],queryFn:()=>api<{activity:string;completed:number|boolean}[]>('/faith?date='+date),enabled:christianity});
  const evolution=useQuery({queryKey:['evolution'],queryFn:()=>api<EvolutionSummary>('/evolution')});
- const [draft,setDraft]=useState(''),[projectId,setProjectId]=useState(''),[view,setView]=useState<'list'|'kanban'|'calendar'>('list'),[proofOpen,setProofOpen]=useState(false),[intention,setIntention]=useState(''),[reflection,setReflection]=useState(''),[ledgerSaved,setLedgerSaved]=useState(false),[energy,setEnergy]=useState<string[]>([]);
+ const [draft,setDraft]=useState(''),[projectId,setProjectId]=useState(''),[view,setView]=useState<'list'|'kanban'|'calendar'>('list'),[proofOpen,setProofOpen]=useState(false),[intention,setIntention]=useState(''),[reflection,setReflection]=useState(''),[ledgerSaved,setLedgerSaved]=useState(false),[energy,setEnergy]=useState<string[]>([]),[spark,setSpark]=useState(false);
  const burst=()=>{setSpark(true);window.setTimeout(()=>setSpark(false),720);};
  const allTasks=(tasks.data||[]).filter(t=>!t.parent_task_id),openTasks=allTasks.filter(t=>!t.done),doneTasks=allTasks.filter(t=>!!t.done);
  const goodHabits=(habits.data||[]).filter(h=>!h.is_bad&&h.kind!=='eliminate'&&h.habit_type!=='bad'&&h.type!=='bad'),built=goodHabits.filter(h=>!!(h.completed||h.done));
