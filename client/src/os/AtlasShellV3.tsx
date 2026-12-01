@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Activity, BookOpen, Brain, CalendarDays, Command, LayoutDashboard, Menu, Palette, Settings2, ShieldCheck, Wallet, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { api, json } from '../lib/api';
-import { todayKey, useAtlasHabits, useAtlasSettings, useAtlasTasks } from '../v2/atlasData';
+import { todayKey, useAtlasHabits, useAtlasProjects, useAtlasSettings, useAtlasTasks } from '../v2/atlasData';
 import { AtlasCompanionRail } from './AtlasCompanionRail';
 import '../styles/evolution-os.css';
 
@@ -33,15 +33,18 @@ export function AtlasShellV3() {
   const [quickKind, setQuickKind] = useState<CaptureKind>('task');
   const [quickArea, setQuickArea] = useState('Personal');
   const [quickDue, setQuickDue] = useState(todayKey());
+  const [quickProjectId, setQuickProjectId] = useState('');
+  const [quickStatus, setQuickStatus] = useState('todo');
   const [quickDetail, setQuickDetail] = useState('');
   const [quickAmount, setQuickAmount] = useState('');
   const tasks = useAtlasTasks();
   const habits = useAtlasHabits();
+  const projects = useAtlasProjects();
   const taskRows = tasks.data || [];
   const habitRows = (habits.data || []).filter(item => !item.is_bad && item.kind !== 'eliminate' && item.habit_type !== 'bad' && item.type !== 'bad');
   const momentumTotal = taskRows.length + habitRows.length;
   const momentum = momentumTotal ? Math.round((taskRows.filter(item => !!item.done).length + habitRows.filter(item => !!(item.completed || item.done)).length) / momentumTotal * 100) : 0;
-  const openCapture = (kind: CaptureKind) => { setQuickKind(kind); setQuickText(''); setQuickDetail(''); setQuickAmount(''); setQuickArea(kind === 'expense' ? 'Food' : kind === 'exam' ? 'General' : 'Personal'); setQuickDue(todayKey()); setQuickOpen(true); };
+  const openCapture = (kind: CaptureKind) => { setQuickKind(kind); setQuickText(''); setQuickDetail(''); setQuickAmount(''); setQuickArea(kind === 'expense' ? 'Food' : kind === 'exam' ? 'General' : 'Personal'); setQuickDue(todayKey()); setQuickProjectId(''); setQuickStatus('todo'); setQuickOpen(true); };
   const mode = (settings.data?.workspace_mode || 'life-planner') as Mode;
   const religion = (settings.data?.religion || settings.data?.faith_tradition || 'none').toLowerCase();
   const isIslam = religion === 'islam';
@@ -85,7 +88,7 @@ export function AtlasShellV3() {
       navigate('/habits-spend');
     } else {
       if (!title) return;
-      if (quickKind === 'task') { await api('/tasks', json('POST', { title, category: quickArea, due_date: quickDue || null, priority: 2 })); await client.invalidateQueries({ queryKey: ['tasks'] }); navigate('/database'); }
+      if (quickKind === 'task') { const created = await api<{id:number}>('/tasks', json('POST', { title, category: quickArea, due_date: quickDue || null, project_id: quickProjectId ? Number(quickProjectId) : null, priority: 2 })); if (quickStatus === 'completed') await api('/tasks/' + created.id, json('PATCH', { done: true })); await client.invalidateQueries({ queryKey: ['tasks'] }); navigate('/database'); }
       if (quickKind === 'project') { await api('/projects', json('POST', { title, description: quickDetail, target_date: quickDue || null })); await client.invalidateQueries({ queryKey: ['projects'] }); navigate('/database'); }
       if (quickKind === 'note') { await api('/notes', json('POST', { title, body: quickDetail })); await client.invalidateQueries({ queryKey: ['notes'] }); navigate('/brain-study?tab=notes'); }
       if (quickKind === 'habit') { await api('/habits', json('POST', { title })); await client.invalidateQueries({ queryKey: ['habits'] }); navigate('/habits-spend'); }
@@ -144,6 +147,7 @@ export function AtlasShellV3() {
         <AtlasCompanionRail />
       </div>
     </div>
+    <button className="atlas-v3-mobile-capture" aria-label="Create new item" onClick={() => openCapture('task')}>+</button>
     <nav className="atlas-v3-mobile-dock" aria-label="Workspace shortcuts">
       {mobileItems.map(item => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} className={({isActive}) => 'atlas-v3-dock-item' + (isActive ? ' is-active' : '')}><Icon size={19}/><span>{item.label}</span></NavLink>; })}
     </nav>
@@ -152,7 +156,8 @@ export function AtlasShellV3() {
         <div className="atlas-v3-command-heading"><Command size={18}/><span>New {quickKind === 'exam' ? 'exam / course' : quickKind}</span><button type="button" onClick={() => setQuickOpen(false)}>Esc</button></div>
         {quickKind === 'expense' ? <input autoFocus type="number" min="1" inputMode="decimal" value={quickAmount} onChange={event => setQuickAmount(event.target.value)} placeholder="Amount (₦)"/> : <input autoFocus value={quickText} onChange={event => setQuickText(event.target.value)} placeholder={quickKind === 'exam' ? 'Exam or course title' : quickKind === 'note' ? 'Note title' : 'What would you like to capture?'}/>}
         {(quickKind === 'task' || quickKind === 'project' || quickKind === 'note' || quickKind === 'exam') && <input value={quickDetail} onChange={event => setQuickDetail(event.target.value)} placeholder={quickKind === 'note' ? 'Start with a thought…' : quickKind === 'project' ? 'Project description (optional)' : 'Details (optional)'}/>}
-        {(quickKind === 'task' || quickKind === 'expense' || quickKind === 'exam') && <input value={quickArea} onChange={event => setQuickArea(event.target.value)} placeholder={quickKind === 'exam' ? 'Subject' : 'Area / category'}/>}
+        {quickKind === 'task' && <><label className="atlas-v3-property-field">Status<select value={quickStatus} onChange={event => setQuickStatus(event.target.value)}><option value="todo">To do</option><option value="completed">Completed</option></select></label><label className="atlas-v3-property-field">Project<select value={quickProjectId} onChange={event => setQuickProjectId(event.target.value)}><option value="">No project</option>{(projects.data || []).map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label></>}
+        {(quickKind === 'task' || quickKind === 'expense' || quickKind === 'exam') && <input value={quickArea} onChange={event => setQuickArea(event.target.value)} placeholder={quickKind === 'exam' ? 'Subject / Area' : 'Area / category'}/>}
         {(quickKind === 'task' || quickKind === 'project' || quickKind === 'expense' || quickKind === 'exam') && <label className="atlas-v3-property-field">{quickKind === 'exam' ? 'Exam date' : quickKind === 'expense' ? 'Transaction date' : 'Due date'}<input type="date" value={quickDue} onChange={event => setQuickDue(event.target.value)}/></label>}
         <footer><span>Stored in your existing Atlas workspace</span><button disabled={quickKind === 'expense' ? !Number(quickAmount) : !quickText.trim()} type="submit">Save to Atlas <span>↵</span></button></footer>
       </form>
