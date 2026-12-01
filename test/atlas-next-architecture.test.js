@@ -224,7 +224,7 @@ test('Feel & Tactile micro-craft keeps browser title, numeric alignment and moti
   assert.match(shell, /document\.title = 'Amstreem Atlas'/);
   assert.match(shell, /whileTap=\{\{ scale: 0\.985 \}\}/);
   assert.match(ui, /whileTap=\{\{ scale: 0\.985 \}\}/);
-  assert.match(css, /font-variant-numeric\\s*:\\s*tabular-nums/);
+  assert.ok(css.includes('font-variant-numeric:tabular-nums'));
 });
 
 test('Web Audio micro-feedback is zero-dependency, opt-in, quiet and tied to check-offs and Focus completion', () => {
