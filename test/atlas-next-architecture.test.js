@@ -631,6 +631,7 @@ test('Atlas unified workspace provides nine themes, responsive companion rails a
   const shell = read('client/src/os/AtlasShellV3.tsx');
   const companion = read('client/src/os/AtlasCompanionRail.tsx');
   const styles = read('client/src/styles.css');
+  const architecture = read('client/src/styles/atlas-architecture.css');
   const settings = read('client/src/pages/SettingsPage.tsx');
   const worker = read('public/service-worker.js');
   assert.match(shell, /atlas-v3-quick-actions/);
@@ -641,9 +642,9 @@ test('Atlas unified workspace provides nine themes, responsive companion rails a
   assert.match(companion, /Daily Muhasabah/);
   assert.match(companion, /enabled: islam/);
   assert.match(companion, /enabled: christianity/);
-  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 270px/);
+  assert.match(architecture, /grid-template-columns:minmax\(0,1fr\) 270px/);
   assert.match(styles, /@media\(max-width:767px\)/);
-  assert.match(styles, /data-theme="steel-sky"/);
+  assert.match(architecture, /data-theme="steel-sky"/);
   assert.match(settings, /name: 'Steel Sky'/);
   assert.match(worker, /amstreem-atlas-shell-v20/);
 });
