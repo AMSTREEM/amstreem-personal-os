@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
 const { restoreBackup } = require('./workspace-backup');
@@ -1613,6 +1614,61 @@ app.post('/api/reviews',(q,s)=>{
  const row=one('SELECT * FROM reviews WHERE period_type=? AND period_start=?',period_type,period_start);
  s.json({...row,priority_task_ids:priorityIds});
 });
+
+
+function readWorkspaceSetting(key,fallback){const row=one('SELECT value FROM settings WHERE key=?',key);if(!row)return fallback;try{return JSON.parse(row.value)}catch{return fallback}}
+function writeWorkspaceSetting(key,value){db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key,JSON.stringify(value));}
+function expenseApiKey(){let row=one("SELECT value FROM settings WHERE key='automation_api_key'");if(!row){const key=crypto.randomBytes(32).toString('hex');writeWorkspaceSetting('automation_api_key',key);return key;}return row.value;}
+function validIsoDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(String(value||''))&&!Number.isNaN(Date.parse(value+'T12:00:00Z'));}
+app.get('/api/expenses',(q,s)=>{
+ const entries=readWorkspaceSetting('atlas_expenses',[]),shortcuts=readWorkspaceSetting('atlas_expense_shortcuts',[{id:'transport',label:'Transport',category:'Transport',amount:0},{id:'food',label:'Food',category:'Food',amount:0},{id:'data',label:'Data',category:'Data',amount:0}]);
+ const key=expenseApiKey();
+ s.json({entries,shortcuts,currency:readWorkspaceSetting('currency','NGN'),automation:{url:'/api/expenses/shortcut',api_key:key}});
+});
+app.post('/api/expenses',(q,s)=>{
+ const amount=Number(q.body.amount),category=String(q.body.category||'Other').trim().slice(0,48),note=String(q.body.note||'').trim().slice(0,180),date=q.body.date||dateKey();
+ if(!Number.isFinite(amount)||amount<=0||amount>1e12||!validIsoDate(date))return s.status(400).json({error:'Enter a valid amount and date.'});
+ const entries=readWorkspaceSetting('atlas_expenses',[]),entry={id:crypto.randomUUID(),amount:Math.round(amount*100)/100,category,note,date,created_at:new Date().toISOString(),source:'manual'};
+ entries.unshift(entry);writeWorkspaceSetting('atlas_expenses',entries.slice(0,5000));s.status(201).json(entry);
+});
+app.post('/api/expenses/shortcut',(q,s)=>{
+ const supplied=String(q.get('x-atlas-api-key')||q.body.api_key||'');const expected=expenseApiKey();
+ const a=Buffer.from(supplied),b=Buffer.from(expected);
+ if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return s.status(401).json({error:'Invalid Atlas automation key.'});
+ const amount=Number(q.body.amount),category=String(q.body.category||'Other').trim().slice(0,48),note=String(q.body.note||'Quick expense').trim().slice(0,180),date=q.body.date||dateKey();
+ if(!Number.isFinite(amount)||amount<=0||amount>1e12||!validIsoDate(date))return s.status(400).json({error:'Enter a valid amount and date.'});
+ const entries=readWorkspaceSetting('atlas_expenses',[]),entry={id:crypto.randomUUID(),amount:Math.round(amount*100)/100,category,note,date,created_at:new Date().toISOString(),source:'shortcut'};
+ entries.unshift(entry);writeWorkspaceSetting('atlas_expenses',entries.slice(0,5000));s.status(201).json({ok:true,entry});
+});
+app.patch('/api/expenses/shortcuts',(q,s)=>{
+ if(!Array.isArray(q.body.shortcuts)||q.body.shortcuts.length>20)return s.status(400).json({error:'Provide up to 20 shortcuts.'});
+ const shortcuts=q.body.shortcuts.map((x,i)=>({id:String(x.id||i).slice(0,40),label:String(x.label||'').trim().slice(0,32),category:String(x.category||'Other').trim().slice(0,48),amount:Math.max(0,Number(x.amount)||0)}));
+ if(shortcuts.some(x=>!x.label||!x.category))return s.status(400).json({error:'Each shortcut needs a label and category.'});
+ writeWorkspaceSetting('atlas_expense_shortcuts',shortcuts);s.json({shortcuts});
+});
+app.get('/api/flashcards',(q,s)=>{
+ const cards=readWorkspaceSetting('atlas_flashcards',[]),today=dateKey();
+ s.json({cards,due:cards.filter(c=>!c.due_date||c.due_date<=today).sort((a,b)=>(a.due_date||'').localeCompare(b.due_date||'')),stats:{total:cards.length,due:cards.filter(c=>!c.due_date||c.due_date<=today).length,mastered:cards.filter(c=>c.repetitions>=5).length}});
+});
+app.post('/api/flashcards',(q,s)=>{
+ const front=String(q.body.front||'').trim().slice(0,2000),back=String(q.body.back||'').trim().slice(0,4000),deck=String(q.body.deck||'General').trim().slice(0,80);
+ if(!front||!back)return s.status(400).json({error:'A flashcard needs both a prompt and an answer.'});
+ const cards=readWorkspaceSetting('atlas_flashcards',[]),card={id:crypto.randomUUID(),front,back,deck,ease_factor:2.5,interval:0,repetitions:0,due_date:dateKey(),created_at:new Date().toISOString(),last_reviewed:null};
+ cards.unshift(card);writeWorkspaceSetting('atlas_flashcards',cards);s.status(201).json(card);
+});
+app.patch('/api/flashcards/:id/review',(q,s)=>{
+ const grade=String(q.body.grade||'');if(!['again','hard','good','easy'].includes(grade))return s.status(400).json({error:'Choose Again, Hard, Good or Easy.'});
+ const cards=readWorkspaceSetting('atlas_flashcards',[]),card=cards.find(x=>x.id===q.params.id);if(!card)return s.status(404).json({error:'Flashcard not found.'});
+ let repetitions=Number(card.repetitions)||0,interval=Number(card.interval)||0,ease=Math.max(1.3,Number(card.ease_factor)||2.5);
+ if(grade==='again'){repetitions=0;interval=1;ease=Math.max(1.3,ease-.2);}
+ else if(grade==='hard'){interval=repetitions===0?1:Math.max(1,Math.round(interval*1.2));ease=Math.max(1.3,ease-.15);repetitions+=1;}
+ else if(grade==='good'){interval=repetitions===0?1:repetitions===1?6:Math.max(1,Math.round(interval*ease));repetitions+=1;}
+ else {interval=repetitions===0?4:Math.max(2,Math.round(interval*ease*1.3));ease=Math.min(3.0,ease+.15);repetitions+=1;}
+ const due=new Date(dateKey()+'T12:00:00Z');due.setUTCDate(due.getUTCDate()+interval);
+ Object.assign(card,{repetitions,interval,ease_factor:Math.round(ease*100)/100,due_date:due.toISOString().slice(0,10),last_reviewed:dateKey(),last_grade:grade});
+ writeWorkspaceSetting('atlas_flashcards',cards);s.json(card);
+});
+app.delete('/api/flashcards/:id',(q,s)=>{const cards=readWorkspaceSetting('atlas_flashcards',[]),next=cards.filter(x=>x.id!==q.params.id);if(next.length===cards.length)return s.status(404).json({error:'Flashcard not found.'});writeWorkspaceSetting('atlas_flashcards',next);s.json({ok:true});});
 
 app.get('/api/settings',(q,s)=>{const values=Object.fromEntries(all('SELECT key,value FROM settings').map(x=>[x.key,x.value]));values.faith_tradition=values.faith_tradition||values.religion||'general';s.json(values);});
 app.patch('/api/settings',(q,s)=>{
