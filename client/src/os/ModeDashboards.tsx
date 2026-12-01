@@ -1,10 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useAtlasGoals } from '../v2/atlasData';
-import { SecondBrainVault } from '../v2/SecondBrainVault';
-import { EvolutionInstrument } from '../v2/EvolutionInstrument';
 
 type Note = { id:number; title:string; body:string };
 type Reading = { id:number; title:string; author?:string; status:string; item_type:string };
@@ -39,11 +37,3 @@ export function KnowledgeConstellation() {
   </section>;
 }
 
-export function SecondBrainCommandWorkspace() {
-  return <div className="evo-mode-page evo-brain">
-    <header className="evo-mode-heading"><div><span className="evo-kicker">SECOND BRAIN / KNOWLEDGE SYSTEM</span><h1>Connect the <em>thinking.</em></h1><p>A private map of ideas, reflection and evidence. Follow a thought wherever it leads.</p></div></header>
-    <KnowledgeConstellation/>
-    <section className="evo-panel"><div className="evo-section-heading"><div><span className="evo-kicker">JOURNAL / KNOWLEDGE VAULT</span><h2>Write to understand.</h2></div><span>PRIVATE EDITORIAL SPACE</span></div><SecondBrainVault/></section>
-    <section className="evo-panel"><div className="evo-section-heading"><div><span className="evo-kicker">THEN VS NOW / 365 DAYS</span><h2>Make growth visible.</h2></div></div><EvolutionInstrument/></section>
-  </div>;
-}
