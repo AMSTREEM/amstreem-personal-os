@@ -48,7 +48,7 @@ export function AtlasShellV3() {
   const mode = (settings.data?.workspace_mode || 'life-planner') as Mode;
   const religion = (settings.data?.religion || settings.data?.faith_tradition || 'none').toLowerCase();
   const isIslam = religion === 'islam';
-  const activeTheme = settings.data?.theme || 'onyx-contrast';
+  const activeTheme = localStorage.getItem('atlas_theme') || settings.data?.theme || 'onyx-contrast';
   const immersive = location.pathname === '/quran';
   const cycleTheme = async () => {
     const themeIds = ['onyx-contrast','warm-alabaster','spacex-telemetry','nocturne-violet','crimson-velvet','midnight-bloom','afterglow-amber','rose-gold','steel-sky'];
@@ -60,7 +60,7 @@ export function AtlasShellV3() {
     root.style.colorScheme = ['warm-alabaster','rose-gold','steel-sky'].includes(next) ? 'light' : 'dark';
     localStorage.setItem('atlas_theme', next);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', backgrounds[next]);
-    await api('/settings', json('PATCH', { theme: next }));
+    if (next !== 'steel-sky') await api('/settings', json('PATCH', { theme: next }));
     await client.invalidateQueries({ queryKey: ['settings'] });
   };
   const changeMode = async (next: Mode) => {
