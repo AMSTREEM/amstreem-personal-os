@@ -208,16 +208,13 @@ test('keyboard task navigation exposes select, complete and focus shortcuts', ()
   }
 });
 
-test('all ten themes inherit specular card surfaces and structural skeletons', () => {
+test('four executive themes share a compact token-driven design system', () => {
   const css = read('client/src/styles.css');
-  assert.match(css, /--bg-canvas: var\(--bg\)/);
-  assert.match(css, /--bg-surface: var\(--surface\)/);
-  assert.match(css, /--bg-elevated: var\(--surface-raised\)/);
-  assert.match(css, /inset 0 1px 0 0 rgba\(255,255,255,\.07\)/);
-  assert.match(css, /inset 0 1px 0 0 rgba\(255,255,255,\.85\)/);
-  assert.match(css, /atlas-skeleton-shimmer/);
+  for (const theme of ['obsidian-graphite','nordic-slate','swiss-alabaster','deep-emerald']) assert.ok(css.includes('data-theme="'+theme+'"'));
+  assert.ok(css.length < 25000, 'Base stylesheet must stay below 25 KB');
+  assert.match(css, /--bg:#09090B/);
+  assert.match(css, /--accent:#C8B282/);
 });
-
 
 test('Feel & Tactile micro-craft keeps browser title, numeric alignment and motion feedback accessible', () => {
   const shell = read('client/src/components/AppShell.tsx');
@@ -276,17 +273,14 @@ test('AlQuranCloud fetches canonical quran-uthmani and Sahih editions directly f
   assert.deepEqual(Object.keys(offline.pages).sort(), ['1','602','603','604']);
 });
 
-test('global scrollbars use theme tokens consistently and the workspace has a single page-level scroll owner', () => {
+test('Atlas V3 keeps a spacious stage and a four-item mobile dock', () => {
   const css = read('client/src/styles.css');
-  const shell = read('client/src/components/AppShell.tsx');
-  assert.match(css, /scrollbar-width:thin;\s*scrollbar-color:var\(--border-strong\) transparent/);
-  assert.match(css, /\*::-webkit-scrollbar \{ width:6px; height:6px; \}/);
-  assert.match(css, /\*::-webkit-scrollbar-track \{ background:transparent; \}/);
-  assert.match(css, /\*::-webkit-scrollbar-thumb \{ background:var\(--border-strong\); border-radius:999px; \}/);
-  assert.match(css, /\*::-webkit-scrollbar-thumb:hover \{ background:var\(--accent-primary\); \}/);
-  assert.match(css, /\.app-frame, \.main-area, \.page-container \{ overflow-y:visible; \}/);
-  assert.match(css, /\.primary-nav \{[^}]*overflow: auto;/);
-  assert.ok(shell.includes('className="page-container"'));
+  const shell = read('client/src/os/AtlasShellV3.tsx');
+  assert.match(css, /width:min\\(100%,1160px\\)/);
+  assert.match(css, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
+  assert.match(css, /@media\\(max-width:680px\\)/);
+  assert.ok(shell.includes('atlas-v3-mobile-dock'));
+  assert.ok(shell.includes('mobileItems'));
 });
 
 test('mobile web app capability metadata includes the standard non-Apple declaration', () => {
@@ -336,24 +330,15 @@ test('Mobile Qur’an Mushaf renders Quran.com-style chrome, both reading modes,
   assert.doesNotMatch(reader, /<audio\b|Tafsir|Lessons|Reflections/);
 });
 
-test('Mobile Mushaf styling is scoped below 768px and uses all ten-theme semantic tokens', () => {
-  const css = read('client/src/styles.css');
-  const mobileStart = css.lastIndexOf("/* Mobile Qur'an Mushaf");
-  const desktopStart = css.indexOf("/* Desktop fallback frame", mobileStart);
-  const mobile = css.slice(mobileStart, desktopStart > -1 ? desktopStart : undefined);
-  assert.match(mobile, /@media \(max-width: 767px\)/);
-  assert.match(mobile, /--bg-canvas/);
-  assert.match(mobile, /--bg-surface/);
-  assert.match(mobile, /--text-primary/);
-  assert.match(mobile, /--text-secondary/);
-  assert.match(mobile, /--border-hairline/);
-  assert.match(mobile, /quran-mobile-header/);
-  assert.match(mobile, /quran-mobile-settings/);
-  assert.match(mobile, /quran-mobile-surah-drawer/);
-  assert.match(mobile, /quran-mobile-medallion/);
-  assert.doesNotMatch(mobile, /@media \(min-width: 768px\)/);
-  assert.match(css, /\.sidebar/);
-  assert.match(css, /\.main-area/);
+test('Frozen Qur’an stylesheet retains both mobile and desktop Mushaf selectors', () => {
+  const css = read('client/src/styles/quran-frozen.css');
+  const page = read('client/src/pages/QuranPage.tsx');
+  assert.match(css, /quran-mobile-header/);
+  assert.match(css, /mushaf-/);
+  assert.match(css, /@media \\(max-width: 767px\\)/);
+  assert.match(css, /@media \\(min-width: 768px\\)/);
+  assert.match(css, /UthmanicHafs/);
+  assert.ok(page.includes("../styles/quran-frozen.css"));
 });
 
 test('Reader keeps the original required public props', () => {
@@ -426,16 +411,25 @@ test('Atlas V2 Focus supports calibrated duration presets, task binding and sona
   assert.match(focus, /project_id:selected/);
   assert.match(css, /atlas-v2-sonar/);
   assert.match(css, /atlas-v2-dial-thumb/);
-});test('Atlas V2 rooms mount new spatial components behind the shared accessible loading shell', () => {
+});test('Atlas V3 replaces the old app shell with five focused workspace rooms', () => {
   const app = read('client/src/App.tsx');
-  for (const component of ['AtlasOSFrame','TodayCanvas','FocusCockpit','HorizonConstellation','SecondBrainVault']) {
-    assert.match(app, new RegExp("import \\{ "+component+" \\} from './v2/"));
-  }
-  assert.match(app, /<Route element={<AtlasOSFrame \/>}>/);
+  const shell = read('client/src/os/AtlasShellV3.tsx');
+  const pages = read('client/src/os/WorkspacePages.tsx');
+  assert.ok(app.includes("from './os/AtlasShellV3'"));
+  assert.ok(app.includes('<Route element={<AtlasShellV3/>}>'));
+  for (const route of ['/residence','/database','/habits-spend','/brain-study','/evolution']) assert.ok(app.includes('path="'+route+'"'));
+  for (const label of ['Command','Database','Habits & Spend','Brain & Study','Evolution']) assert.ok(shell.includes("label: '"+label+"'"));
+  assert.ok(shell.includes("religion === 'islam'"));
+  assert.ok(pages.includes('UnifiedWorkPanel'));
+  assert.ok(pages.includes('HabitMasteryPanel'));
+  assert.ok(pages.includes('ExpenseInstrument'));
+  assert.ok(pages.includes('FlashcardStudio'));
+  assert.ok(pages.includes('EvolutionInstrument'));
+  assert.doesNotMatch(app, /AppShell|TodayPage|ConsolidatedViews/);
   assert.match(app, /<Suspense fallback=/);
-  assert.match(app, /atlas-skeleton-block/);
-  assert.doesNotMatch(app, /lazy\(\(\) => import\('\.\/pages\/TodayPage'\)/);
-});test('Vite separates high-cost runtime libraries into cacheable vendor chunks', () => {
+});
+
+test('Vite separates high-cost runtime libraries into cacheable vendor chunks', () => {
   const config = read('client/vite.config.ts');
   for (const chunk of ['vendor-react', 'vendor-query', 'vendor-supabase', 'vendor-motion', 'vendor-icons', 'vendor-router']) {
     assert.ok(config.includes(chunk), 'Missing vendor chunk ' + chunk);
