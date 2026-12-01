@@ -575,3 +575,26 @@ test('server entrypoint parses cleanly after API extensions', () => {
   const result = spawnSync(process.execPath, ['--check', path.join(root, 'server.js')], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
+
+
+test('Student OS ships calibrated deadlines, academic lanes, SM-2 stage and tactile study chronometer', () => {
+  const student = read('client/src/os/StudentCommandWorkspaceV2.tsx');
+  const css = read('client/src/styles/evolution-os.css');
+  const worker = read('public/service-worker.js');
+  assert.match(student, /EXAM & DEADLINE RADAR/);
+  assert.match(student, /This Week/);
+  assert.match(student, /Semester Horizon/);
+  assert.match(student, /Queued/);
+  assert.match(student, /Studying \/ Drafting/);
+  assert.match(student, /Submitted/);
+  assert.match(student, /Study in Focus Dial/);
+  assert.match(student, /SPACED REPETITION \/ SM-2/);
+  assert.match(student, /length:60/);
+  assert.match(student, /25m Pomodoro/);
+  assert.match(student, /50m Deep Lecture/);
+  assert.match(student, /90m Exam Sprint/);
+  assert.match(student, /aria-valuemin={15}/);
+  assert.match(css, /evo-study-sonar/);
+  assert.match(css, /rotateY\(180deg\)/);
+  assert.match(worker, /amstreem-atlas-shell-v16/);
+});
