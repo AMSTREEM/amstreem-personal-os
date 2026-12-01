@@ -12,6 +12,7 @@ import { StudentWorkspace } from '../v2/StudentWorkspace';
 import { SecondBrainVault } from '../v2/SecondBrainVault';
 import { EvolutionInstrument } from '../v2/EvolutionInstrument';
 import { StudentCommandWorkspace, SecondBrainCommandWorkspace, KnowledgeConstellation } from './ModeDashboards';
+import { AtlasSystemsStudio } from './AtlasSystemsStudio';
 
 type Prayer = { prayer: string; completed: number | boolean };
 type FaithItem = { activity: string; completed: number | boolean };
@@ -82,6 +83,6 @@ export function HabitsSpendPage() { return <div className="atlas-v3-page"><heade
 export function BrainStudyPage() {
   const settings = useAtlasSettings();
   const mode = (settings.data?.workspace_mode || 'life-planner').toLowerCase();
-  return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">BRAIN & STUDY / KNOWLEDGE WORKSPACE</span><h1>Capture. Connect. <em>Remember.</em></h1><p>Turn information into understanding, and understanding into useful action.</p></div></header><div className="atlas-v3-module-stack">{mode === 'student-os' ? <><StudentWorkspace/><FlashcardStudio/></> : <><KnowledgeConstellation/><SecondBrainVault/></>}</div></div>;
+  return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">BRAIN & STUDY / KNOWLEDGE WORKSPACE</span><h1>Capture. Connect. <em>Remember.</em></h1><p>Turn information into understanding, and understanding into useful action.</p></div></header><AtlasSystemsStudio /><div className="atlas-v3-module-stack">{mode === 'student-os' ? <><StudentWorkspace/><FlashcardStudio/></> : <><KnowledgeConstellation/><SecondBrainVault/></>}</div></div>;
 }
 export function EvolutionPage() { return <div className="atlas-v3-page"><header className="atlas-v3-page-heading"><div><span className="atlas-v3-eyebrow">EVOLUTION / 365-DAY RECORD</span><h1>Progress, <em>made visible.</em></h1><p>A living record built from what you actually do. No invented history, no vanity metrics.</p></div></header><EvolutionInstrument/></div>; }
