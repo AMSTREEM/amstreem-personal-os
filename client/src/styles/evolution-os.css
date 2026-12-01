@@ -431,3 +431,122 @@ dialog,[role="dialog"],.modal,.modal-sheet{border:1px solid var(--line);border-r
 @media(prefers-reduced-motion:reduce){.evo-brain-node,.evo-brain-filament{transition:none!important}}
 
 .evo-brain-tag-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:5px}.evo-brain-tag-chips span{padding:3px 7px;border:1px solid var(--line);border-radius:20px;background:var(--accent-wash);color:var(--accent);font:600 8px var(--telemetry-font);letter-spacing:.04em}
+
+
+/* Atlas clean workspace pass — Notion grid, quiet surfaces, predictable controls */
+:root{--atlas-card-radius:12px;--atlas-card-pad:20px}
+*,*::before,*::after{box-sizing:border-box}
+.atlas-v3-main{min-width:0}
+.atlas-v3-page,.evo-mode-page{
+ width:min(100%,1120px)!important;max-width:1120px!important;
+ margin:0 auto!important;padding:24px 20px 96px!important;
+ box-sizing:border-box;gap:20px!important;
+}
+.evo-mode-page{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)!important;align-items:start!important}
+.evo-mode-page>.evo-mode-heading{grid-column:1/-1}
+.evo-mode-page>.evo-panel{min-width:0;align-self:stretch}
+.evo-panel,.atlas-v3-card,.evo-mode-page>.evo-panel{
+ min-width:0;min-height:0;padding:var(--atlas-card-pad)!important;
+ border:1px solid var(--line)!important;border-radius:var(--atlas-card-radius)!important;
+ background:var(--surface)!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.evo-mode-heading{padding:0 0 2px!important;align-items:center!important}
+.evo-mode-heading h1{font-size:clamp(27px,3vw,36px)!important;line-height:1.12!important;letter-spacing:-.045em!important}
+.evo-mode-heading h1 em{font-style:normal}
+.evo-panel-heading h2,.evo-section-heading h2{font-size:17px!important;letter-spacing:-.025em!important}
+.evo-panel-heading p,.evo-mode-heading p{font-size:12px!important;line-height:1.55!important}
+.evo-button,button,.atlas-v3-topbar button{min-height:38px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{
+ min-width:0;max-width:100%;font:inherit;box-sizing:border-box
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,button:not(.lp-task-check){
+ min-height:38px
+}
+textarea{line-height:1.55;overflow-wrap:anywhere}
+button{white-space:normal;overflow-wrap:anywhere}
+.evo-deadline-list article,.evo-assignment-lanes article,.evo-brain-rail-group>button,
+.lp-task-row,.lp-build-row{min-width:0}
+.evo-deadline-list article b,.evo-assignment-lanes article b,.lp-task-copy b{overflow-wrap:anywhere}
+.evo-student-radar{grid-column:1/-1}
+.evo-student-board{grid-column:1/-1}
+.evo-student-board>.evo-course-grid-enhanced{grid-template-columns:repeat(3,minmax(0,1fr))}
+.evo-student-board>.evo-course-grid-enhanced article{min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.evo-assignment-lanes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.evo-study-chronometer{grid-template-columns:minmax(180px,240px) minmax(0,1fr)!important;max-width:none!important;gap:20px!important}
+.evo-study-dial-wrap{width:min(100%,220px)!important}
+.evo-study-sonar{display:none!important}
+.atlas-v2-flash-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.atlas-v2-flash-grades button{min-width:0!important;width:100%}
+.evo-brain{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)!important}
+.evo-brain>.evo-mode-heading{grid-column:1/-1}
+.evo-brain-hero{grid-column:1/-1}
+.evo-brain-studio{grid-column:1/-1}
+.evo-brain-map-wrap{background:var(--surface-2)!important}
+.evo-brain-map-wrap svg{max-height:300px!important;min-height:180px!important}
+.evo-brain-split{grid-template-columns:minmax(220px,.7fr) minmax(0,1.7fr)!important;background:var(--surface)!important}
+.evo-brain-rail{background:var(--surface-2)!important}
+.evo-brain-editor{background:var(--surface)!important}
+.evo-brain-heatmap{grid-auto-columns:minmax(0,1fr)!important;grid-template-rows:repeat(7,10px)!important;gap:3px!important;overflow:hidden!important}
+.evo-brain-then-now{background:var(--surface-2)!important}
+.atlas-v3-topbar{
+ height:56px!important;min-height:56px!important;margin:0!important;padding:0 18px!important;
+ border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+ background:var(--surface)!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.atlas-v3-topbar-brand{min-width:0!important}
+.atlas-v3-topbar-modes{background:var(--surface-2)!important}
+.atlas-v3-topbar-mode{min-height:34px!important}
+.atlas-v3-top-actions{gap:6px!important}
+.lp-workspace{width:min(100%,1120px)!important;max-width:1120px!important;padding:24px 20px 96px!important;gap:18px!important}
+.lp-heading{align-items:center!important}
+.lp-heading h1{font-size:clamp(27px,3vw,36px)!important}
+.lp-hero-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.lp-telemetry,.lp-brief-card{min-width:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:none!important}
+.lp-telemetry{grid-column:span 1}
+.lp-brief-card{grid-column:span 2}
+.lp-orbit-stage{display:none!important}
+.lp-signal-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.lp-signal-legend>div{padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.lp-brief-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.lp-brief-stats>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.lp-matrix,.lp-rhythm,.lp-habits,.lp-spend{min-width:0!important;background:var(--surface)!important;box-shadow:none!important}
+.lp-capture{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+.lp-capture input{flex:1 1 220px!important}
+.lp-capture select{flex:0 1 160px!important}
+.lp-view-switch{flex-wrap:wrap}
+.lp-task-copy{min-width:0}
+.lp-task-copy b{overflow-wrap:anywhere}
+.lp-ledger textarea{width:100%;min-width:0}
+.lp-build-row,.lp-task-row{gap:10px!important}
+@media(max-width:767px){
+ .atlas-v3-page,.evo-mode-page,.lp-workspace{width:100%!important;max-width:100%!important;padding:16px 14px 96px!important}
+ .evo-mode-page,.evo-brain{grid-template-columns:minmax(0,1fr)!important}
+ .evo-mode-page>*{grid-column:1/-1!important}
+ .evo-student-board>.evo-course-grid-enhanced{grid-template-columns:1fr!important}
+ .evo-assignment-lanes{grid-template-columns:1fr!important}
+ .evo-study-chronometer{grid-template-columns:minmax(0,1fr)!important}
+ .evo-study-dial-wrap{width:min(100%,210px)!important}
+ .evo-brain-split{grid-template-columns:minmax(0,1fr)!important}
+ .evo-brain-rail{display:grid!important;grid-template-columns:minmax(0,1fr)!important;border-right:0!important;border-bottom:1px solid var(--line)}
+ .evo-brain-editor{min-height:0!important}
+ .evo-brain-heatmap{grid-auto-columns:7px!important;grid-template-rows:repeat(7,9px)!important;overflow-x:auto!important}
+ .lp-hero-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .lp-telemetry{grid-column:span 1!important}
+ .lp-brief-card{grid-column:span 2!important}
+ .atlas-v3-topbar{height:50px!important;min-height:50px!important;padding:0 10px!important}
+ .atlas-v3-topbar-brand b{font-size:9px!important}
+ .atlas-v3-topbar-modes{position:static!important;left:auto!important;transform:none!important;gap:1px!important;padding:2px!important}
+ .atlas-v3-topbar-mode{padding:0 7px!important;font-size:9px!important}
+ .atlas-v3-top-actions{gap:3px!important}
+}
+@media(max-width:520px){
+ .lp-hero-grid{grid-template-columns:1fr!important}
+ .lp-telemetry,.lp-brief-card{grid-column:1/-1!important}
+ .lp-signal-legend{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .lp-heading{align-items:flex-start!important}
+ .evo-panel,.atlas-v3-card{padding:15px!important}
+ .evo-brain-then-now-title,.evo-brain-metric{grid-template-columns:minmax(0,1fr) 42px 48px 42px!important;gap:4px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .evo-mode-page *,.lp-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
