@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lateef:wght@400;500;600;700&family=Manrope:wght@200..800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lateef:wght@400;500;600;700&family=Manrope:wght@200..800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @font-face {
@@ -7543,3 +7543,36 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .atlas-insight-whisper>span{flex:0 0 auto;color:var(--accent-strong);font:600 9px "JetBrains Mono",monospace;letter-spacing:.12em}
 .atlas-insight-whisper p{margin:0;font-size:11px;line-height:1.5}
 @media(max-width:767px){.atlas-insight-whisper{align-items:flex-start;flex-direction:column;gap:4px;padding:9px 11px}.atlas-insight-whisper p{font-size:10px}}
+
+
+/* Amstreem Atlas — architectural palette tokens */
+:root {
+  font-family: Inter, Geist, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  --telemetry-font: "JetBrains Mono", ui-monospace, monospace;
+}
+:root[data-theme="obsidian-graphite"] {
+  color-scheme: dark; --bg:#09090B; --sidebar:#0D0D10; --surface:#111114; --surface-raised:#18181D;
+  --line:#24242B; --line-soft:#1C1C22; --text:#F4F4F6; --muted:#A1A1AA; --subtle:#71717A;
+  --accent:#C8B282; --accent-strong:#D8C49D; --accent-wash:rgba(200,178,130,.12);
+}
+:root[data-theme="nordic-slate"] {
+  color-scheme: dark; --bg:#080C10; --sidebar:#0B1117; --surface:#0E141B; --surface-raised:#141E28;
+  --line:#1D2733; --line-soft:#17212B; --text:#E8EEF5; --muted:#9AA9B8; --subtle:#6E7D8C;
+  --accent:#60A5FA; --accent-strong:#8BBEFF; --accent-wash:rgba(96,165,250,.12);
+}
+:root[data-theme="swiss-alabaster"] {
+  color-scheme: light; --bg:#F7F6F2; --sidebar:#F1F0EA; --surface:#FFFFFF; --surface-raised:#FBFAF7;
+  --line:#E2E0D8; --line-soft:#EBE9E2; --text:#141416; --muted:#62615D; --subtle:#85827A;
+  --accent:#8C6239; --accent-strong:#76502F; --accent-wash:rgba(140,98,57,.10);
+}
+:root[data-theme="deep-emerald"] {
+  color-scheme: dark; --bg:#070D0B; --sidebar:#0A120F; --surface:#0D1713; --surface-raised:#13221B;
+  --line:#1B2E26; --line-soft:#15251E; --text:#E6F0EC; --muted:#9DB4A9; --subtle:#6F897C;
+  --accent:#7FB699; --accent-strong:#A0CDB4; --accent-wash:rgba(127,182,153,.12);
+}
+:root[data-theme="obsidian-graphite"] body,:root[data-theme="nordic-slate"] body,:root[data-theme="deep-emerald"] body { background:var(--bg); }
+:root[data-theme="swiss-alabaster"] body { background:var(--bg); }
+.settings-mode-picker { display:flex; flex-wrap:wrap; gap:8px; }
+.settings-mode-picker button { border:1px solid var(--line); border-radius:999px; padding:10px 14px; background:var(--surface-raised); color:var(--muted); }
+.settings-mode-picker button.is-active { border-color:var(--accent); color:var(--text); background:var(--accent-wash); }
