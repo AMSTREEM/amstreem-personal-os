@@ -248,57 +248,33 @@ test('Room 3 has a dedicated full-screen V2 Focus cockpit and tactile chronomete
   assert.match(workspace, /atlas-v2-sonar/);
   assert.match(workspace, /PINNED TASK/);
   assert.match(styles, /atlas-v2-focus/);
-});test('Atlas flagship CSS has one shared frame, consolidated room geometry and theme-aware tactile surfaces', () => {
+});test('Atlas V3 CSS defines the two-zone shell, spacious stage and four executive palettes', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
-  assert.ok(css.includes('--atlas-frame: 1180px'));
-  assert.ok(css.includes('--atlas-page-x: 40px'));
-  assert.ok(css.includes('--atlas-page-y: 36px'));
-  assert.ok(css.includes('grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)'));
-  assert.ok(css.includes('width:min(100%,820px)'));
-  assert.ok(css.includes('grid-template-columns:minmax(0,1fr) 360px'));
-  assert.ok(css.includes('width:260px'));
-  assert.ok(css.includes('stroke-width:6'));
-  assert.ok(css.includes('font:600 56px/1 "JetBrains Mono",monospace'));
-  assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
-  assert.ok(css.includes('--surface-specular: inset 0 1px 0 0 rgba(255,255,255,.08)'));
-  assert.ok(css.includes('--surface-specular: inset 0 1px 0 0 rgba(255,255,255,.9)'));
-  assert.ok(css.includes('--atlas-radius-card: 14px'));
-  assert.ok(css.includes('--atlas-radius-control: 9px'));
-  assert.ok(css.includes('transition:transform 160ms ease'));
-  assert.ok(!css.includes('Daily Rhythm — Cascade-aware spacing system (staging).'));
-  assert.ok(!css.includes('ATLAS SPATIAL ARCHITECTURE — executive-grade room silhouettes'));
-  assert.ok(!css.includes('Room 02 — spacious Deen layout pass (staging).'));
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'os', 'AtlasShellV3.tsx'), 'utf8');
+  for (const theme of ['obsidian-graphite','nordic-slate','swiss-alabaster','deep-emerald']) assert.ok(css.includes('data-theme="'+theme+'"'));
+  assert.ok(css.includes('width:240px'));
+  assert.ok(css.includes('width:min(100%,1160px)'));
+  assert.ok(css.includes('padding:32px 28px 96px'));
+  assert.ok(css.includes('grid-template-columns:minmax(240px,.82fr) minmax(0,1.6fr)'));
+  assert.ok(css.includes('stroke-width:8'));
+  assert.ok(css.includes('font-variant-numeric:tabular-nums'));
+  assert.ok(css.includes('border:1px solid var(--line)'));
+  assert.ok(css.length < 25000);
+  assert.ok(shell.includes('atlas-v3-navigation'));
+  assert.ok(shell.includes('atlas-v3-mobile-dock'));
 });
 
-
-test('Atlas inner rooms use bespoke faith, task, chronograph, milestone and library interactions', () => {
+test('Atlas V3 room composition keeps shared task, habit, finance, study and evolution instruments', () => {
   const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-  const values = read('client/src/pages/ValuesPage.tsx');
-  const selfControl = read('client/src/pages/SelfControlPage.tsx');
-  const focus = read('client/src/components/FocusWorkspace.tsx');
-  const chronometer = read('client/src/components/fx/RotaryChronometer.tsx');
-  const goals = read('client/src/pages/GoalsPage.tsx');
-  const learning = read('client/src/pages/LearningPage.tsx');
-  const library = read('client/src/pages/LibraryPage.tsx');
+  const pages = read('client/src/os/WorkspacePages.tsx');
+  const shell = read('client/src/os/AtlasShellV3.tsx');
   const css = read('client/src/styles.css');
-  assert.match(values, /rhythm-prayer-segments/);
-  assert.match(values, /aria-pressed=\{value===option\.value\}/);
-  assert.match(values, /rhythm-prayer-progress/);
-  assert.match(values, /Unrecorded/);
-  assert.match(selfControl, /self-rhythm-heatmap/);
-  assert.match(focus, /<RotaryChronometer/);
-  assert.match(chronometer, /length:60/);
-  assert.match(chronometer, /is-running/);
-  assert.match(focus, /execution-task-check--/);
-  assert.match(goals, /goal-milestone-disclosure/);
-  assert.match(goals, /goal-meta-chip/);
-  assert.match(learning, /room4-path-card--/);
-  assert.match(library, /room4-resource--/);
-  assert.ok(css.includes('--accent-soft:var(--accent-wash)'));
-  assert.ok(css.includes('--bg-elevated:var(--surface-raised)'));
-  assert.match(css, /appearance:none/);
-  assert.match(css, /grid-template-columns:\s*repeat\(10,minmax\(0,1fr\)\);\s*gap:3px/);
-  assert.match(css, /border-radius:4px/);
-  assert.match(css, /atlas-rotary-chronometer__presets/);
-  assert.match(css, /room4-resource--completed/);
+  for (const component of ['UnifiedWorkPanel','HabitMasteryPanel','ExpenseInstrument','FlashcardStudio','EvolutionInstrument','StudentWorkspace','SecondBrainVault']) assert.ok(pages.includes(component));
+  assert.ok(shell.includes("religion === 'islam'"));
+  assert.ok(shell.includes("to: '/quran'"));
+  assert.match(css, /atlas-v2-heatmap/);
+  assert.match(css, /atlas-v2-flash-stage/);
+  assert.match(css, /atlas-v2-dial/);
+  assert.match(css, /atlas-v2-expenses/);
 });
+
