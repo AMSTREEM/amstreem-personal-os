@@ -241,3 +241,128 @@
  .atlas-system-card>small{font-size:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.atlas-v3-nav-item,.atlas-v3-mobile-capture,.atlas-companion-card button{transition:none!important}}
+
+
+/* Responsive repair pass — prevent squeezed columns, clipped controls and overflow. */
+.atlas-v3-shell,.atlas-v3-main,.atlas-v3-content-grid,.atlas-v3-stage,.atlas-v3-page,
+.atlas-v3-card,.evo-panel,.atlas-v2-work,.atlas-v2-habits,.atlas-v2-expenses,
+.atlas-v2-flashcards,.atlas-v2-student-workspace,.atlas-v2-evolution,.atlas-v2-vault,
+.atlas-v2-focus,.atlas-v2-horizon,.para-workspace,.para-layout,.para-main {
+  min-width:0;
+  max-width:100%;
+}
+.atlas-v3-shell { overflow-x:clip; }
+.atlas-v3-content-grid > *, .atlas-v3-stage > *, .atlas-v3-page > *,
+.atlas-v3-card > *, .evo-panel > * { min-width:0; }
+.atlas-v3-page img,.atlas-v3-card img,.evo-panel img { max-width:100%; height:auto; }
+.atlas-v3-page :where(input,select,textarea),.atlas-v3-card :where(input,select,textarea),
+.evo-panel :where(input,select,textarea),.para-workspace :where(input,select,textarea) {
+  max-width:100%;
+}
+.atlas-v3-page :where(button),.atlas-v3-card :where(button),.evo-panel :where(button) {
+  min-width:0;
+}
+.atlas-v3-page :where(table),.atlas-v3-card :where(table),.evo-panel :where(table) {
+  max-width:100%;
+}
+.atlas-v3-page :where(.table-wrap,.table-scroll,.database-table-wrap,.kanban-board),
+.atlas-v3-card :where(.table-wrap,.table-scroll,.database-table-wrap,.kanban-board) {
+  max-width:100%; overflow-x:auto; overscroll-behavior-x:contain;
+}
+.atlas-v3-page :where(pre,code),.atlas-v3-card :where(pre,code) { overflow-wrap:anywhere; }
+.para-header,.para-toolbar,.para-section-heading,.atlas-systems-heading,.lp-section-top {
+  min-width:0; flex-wrap:wrap;
+}
+.para-project-create,.para-capture,.para-inline-task,.atlas-system-create,.lp-capture {
+  min-width:0; max-width:100%;
+}
+.para-project-grid,.para-area-grid,.para-stat-grid,.atlas-systems-grid,
+.lp-hero-grid,.lp-rhythm-habits,.lp-kanban,.lp-calendar {
+  min-width:0;
+}
+.para-project-grid article,.para-area-grid article,.atlas-system-card,
+.lp-kanban > section,.lp-calendar > section { min-width:0; overflow-wrap:anywhere; }
+.para-record-list article { min-width:0; }
+.para-record-list article > div { min-width:0; }
+.para-record-list article small { white-space:normal; overflow-wrap:anywhere; }
+.para-record-list article > button { flex:0 0 auto; }
+.para-sidebar { min-width:0; max-width:100%; }
+.para-sidebar > button { min-width:max-content; }
+.para-note-editor textarea { width:100%; max-width:100%; }
+.atlas-v3-topbar-modes { min-width:0; max-width:100%; }
+.atlas-v3-topbar-mode { min-width:0; }
+
+/* Tablet: reclaim the workspace width instead of squeezing the content beside two rails. */
+@media (min-width:768px) and (max-width:1100px) {
+  .atlas-v3-rail { width:76px!important; padding:16px 8px!important; }
+  .atlas-v3-main { width:calc(100% - 76px)!important; margin-left:76px!important; }
+  .atlas-v3-brand { justify-content:center!important; padding-inline:0!important; }
+  .atlas-v3-brand b,.atlas-v3-brand small,.atlas-v3-label,
+  .atlas-v3-nav-item b,.atlas-v3-nav-item small,.atlas-v3-quick-actions,
+  .atlas-v3-para-nav,.atlas-v3-momentum,.atlas-v3-private,
+  .atlas-v3-settings-link { display:none!important; }
+  .atlas-v3-navigation { align-items:center!important; }
+  .atlas-v3-nav-item { width:44px!important; min-width:44px!important; justify-content:center!important; padding:8px!important; }
+  .atlas-v3-content-grid { display:block!important; padding:20px 18px 70px!important; }
+  .atlas-companion-rail { display:none!important; }
+  .atlas-v3-stage { width:100%!important; }
+  .atlas-v3-topbar { padding-inline:14px!important; }
+  .atlas-v3-topbar-modes { min-width:0; }
+  .atlas-v3-topbar-mode { padding-inline:8px!important; }
+  .atlas-systems-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+  .para-layout { grid-template-columns:1fr!important; }
+  .para-sidebar { position:static!important; display:flex!important; overflow-x:auto!important; }
+}
+
+/* Narrow mobile: stack controls and let long content scroll within its own surface. */
+@media (max-width:767px) {
+  .atlas-v3-content-grid { overflow-x:clip!important; }
+  .atlas-v3-page-heading { flex-wrap:wrap!important; }
+  .atlas-v3-page-heading > button { max-width:100%; }
+  .atlas-v3-topbar-modes { overflow-x:auto!important; scrollbar-width:none; }
+  .atlas-v3-topbar-modes::-webkit-scrollbar,.para-sidebar::-webkit-scrollbar { display:none; }
+  .atlas-v3-topbar-mode { flex:1 0 auto!important; }
+  .atlas-v3-top-actions { min-width:0; }
+  .atlas-v3-page :where(.grid,.dashboard-grid,.stats-grid,.two-column-grid),
+  .atlas-v3-card :where(.grid,.dashboard-grid,.stats-grid,.two-column-grid) {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .para-header { display:grid!important; grid-template-columns:minmax(0,1fr)!important; }
+  .para-header-stat { display:none!important; }
+  .para-toolbar { display:block!important; }
+  .para-search { max-width:none!important; }
+  .para-layout { display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:12px!important; }
+  .para-sidebar { display:flex!important; flex-wrap:nowrap!important; overflow-x:auto!important; }
+  .para-main { width:100%; }
+  .para-welcome { align-items:flex-start!important; }
+  .para-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .para-project-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .para-area-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .para-project-create { grid-template-columns:minmax(0,1fr)!important; }
+  .para-capture { display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; }
+  .para-capture select { grid-column:1/-1; width:100%!important; }
+  .para-capture input { width:100%; min-width:0; }
+  .para-capture button { justify-content:center; }
+  .para-record-list article { align-items:flex-start!important; flex-wrap:wrap!important; }
+  .para-record-list article > div { flex:1 1 calc(100% - 34px)!important; }
+  .para-record-list article > button { margin-left:30px; }
+  .para-section-heading { align-items:flex-start!important; }
+  .para-section-heading > button,.para-count { flex:0 0 auto; }
+  .atlas-systems-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .atlas-system-create { grid-template-columns:minmax(0,1fr)!important; }
+  .lp-section-top { flex-wrap:wrap!important; }
+  .lp-view-switch { max-width:100%; overflow-x:auto; }
+  .lp-calendar { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
+@media (max-width:420px) {
+  .atlas-v3-content-grid { padding-inline:10px!important; }
+  .atlas-v3-page-heading h1 { overflow-wrap:anywhere; }
+  .para-area-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .para-stat-grid { gap:7px!important; }
+  .para-stat-grid button { padding:11px!important; }
+  .para-welcome-mark { display:none!important; }
+  .para-record-list article > button { margin-left:0!important; }
+  .atlas-systems-grid { gap:7px!important; }
+  .atlas-system-card { min-height:0!important; }
+  .lp-calendar { grid-template-columns:minmax(0,1fr)!important; }
+}
