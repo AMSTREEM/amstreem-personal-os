@@ -146,22 +146,15 @@ test('Room 3 records focus completion once and derives linked work metrics from 
   assert.match(goals, /focus invested/);
 });
 
-test('Room 3 uses the unified FocusWorkspace route and preserves project/task bookmarks through redirects', () => {
-  const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AppShell.tsx'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
-  assert.match(app, /path="\/actions" element={<LegacyRedirect to="\/focus" \/>}/);
-  assert.match(app, /path="\/projects" element={<LegacyRedirect to="\/goals" \/>}/);
-  assert.match(app, /path="\/tasks" element={<LegacyRedirect to="\/residence" \/>}/);
-  assert.match(app, /path="\/focus" element={<FocusWorkspace \/>}/);
-  assert.match(shell, /to: '\/focus'/);
-  assert.match(shell, /label: 'Focus', to: '\/focus'/);
-  assert.match(css, /\.execution-heading/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8'), /project/i);
-});
-
-
-test('Room 4 reading library persists as an optional backward-compatible workspace table', () => {
+test('Room 3 mounts the new FocusCockpit and preserves task/project context', () => {
+  const app = read('client/src/App.tsx');
+  const focus = read('client/src/v2/FocusCockpit.tsx');
+  assert.match(app, /path="\/focus" element={<FocusCockpit \/>}/);
+  assert.match(app, /LegacyRedirect to="\/focus"/);
+  assert.match(focus, /taskId/);
+  assert.match(focus, /project_id:selected/);
+  assert.match(focus, /\/sessions/);
+});test('Room 4 reading library persists as an optional backward-compatible workspace table', () => {
   const backup = fs.readFileSync(path.join(__dirname, '..', 'workspace-backup.js'), 'utf8');
   const library = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LibraryPage.tsx'), 'utf8');
   assert.match(server, /CREATE TABLE IF NOT EXISTS reading_items/);
@@ -264,36 +257,16 @@ test('Growth & Direction unifies constellation targets while Execution remains t
 });
 
 
-test('Room 3 has a dedicated Focus Room with safe context handoffs and a persistent global timer dock', () => {
-  const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AppShell.tsx'), 'utf8');
-  const workspace = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
-  const values = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ValuesPage.tsx'), 'utf8');
-  const learning = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'LearningPage.tsx'), 'utf8');
-  const residence = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'TodayPage.tsx'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
-  assert.match(app, /path="\/actions" element={<LegacyRedirect to="\/focus" \/>}/);
-  assert.match(app, /path="\/focus" element={<FocusWorkspace \/>}/);
-  assert.match(shell, /paths: \['\/focus'\]/);
-  assert.match(shell, /label: 'Focus', to: '\/focus'/);
-  assert.match(shell, /navigate\('\/focus'\)/);
-  assert.match(shell, /className="atlas-command-dock"/);
-  assert.match(workspace, /!isFocusRoute && <section className="execution-projects-panel">/);
-  assert.match(workspace, /\{isFocusRoute && <section className="execution-focus-panel">/);
-  assert.match(workspace, /navigate\('\/focus'\)/);
-  assert.match(workspace, /sessionKey&&timer\.remaining>0/);
-  assert.match(workspace, /session_key:timer\.sessionKey/);
-  assert.match(workspace, /savedKeys\.current\.has\(timer\.sessionKey\)/);
-  assert.doesNotMatch(values, /to="\/focus\?focus=Qur/);
-  assert.match(values, /to="\/focus\?focus=Devotional%20Focus"/);
-  assert.match(learning, /to=\{'\/focus\?lesson=' \+ lesson\.id\}/);
-  assert.match(residence, /to=\{'\/focus\?task=' \+ task\.id\}/);
-  assert.match(css, /\.execution-projects-layout \{ grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(css, /\.focus-room-layout/);
-});
-
-
-test('Atlas rooms use distinct spatial layouts, an actionable task inspector and a centered focus chronograph', () => {
+test('Room 3 has a dedicated full-screen V2 Focus cockpit and tactile chronometer', () => {
+  const app = read('client/src/App.tsx');
+  const workspace = read('client/src/v2/FocusCockpit.tsx');
+  const styles = read('client/src/styles/atlas-v2.css');
+  assert.match(app, /path="\/focus" element={<FocusCockpit \/>}/);
+  assert.match(workspace, /atlas-v2-dial/);
+  assert.match(workspace, /atlas-v2-sonar/);
+  assert.match(workspace, /PINNED TASK/);
+  assert.match(styles, /atlas-v2-focus/);
+});test('Atlas rooms use distinct spatial layouts, an actionable task inspector and a centered focus chronograph', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
   const residence = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'TodayPage.tsx'), 'utf8');
   const rhythm = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ValuesPage.tsx'), 'utf8');

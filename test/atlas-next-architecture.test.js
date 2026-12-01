@@ -88,9 +88,12 @@ test('Express serves the built app while retaining legacy public assets', () => 
   assert.match(server, /atlas-shell-\$\{buildRevision\}/);
   assert.ok(server.includes("relativePath === 'index.html'"));
   assert.match(server, /Cache-Control', 'no-store, no-cache, must-revalidate'/);
-  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v8/);
-  assert.match(read('client/src/styles.css'), /ATLAS \/ ARCHITECTURAL FULL-BLEED SHELL/);
-  assert.match(read('client/src/styles.css'), /atlas-glass-command-bar/);
+  assert.match(read('public/service-worker.js'), /amstreem-atlas-shell-v9/);
+  const v2 = read('client/src/styles/atlas-v2.css');
+  assert.match(v2, /\.atlas-v2-frame/);
+  assert.match(v2, /\.atlas-v2-telemetry/);
+  assert.match(v2, /\.atlas-v2-dock/);
+  assert.match(v2, /backdrop-filter:blur\(24px\)/);
 });
 
 
@@ -105,30 +108,18 @@ test('Today supports fast task capture and deadline-aware priorities', () => {
   assert.match(today, /Overdue/);
 });
 
-test('FocusWorkspace uses one shared timer store and owns the focus-session workflow', () => {
-  const workspace = read('client/src/components/FocusWorkspace.tsx');
-  const timerStore = read('client/src/lib/focusTimerStore.ts');
-  assert.match(workspace, /useFocusTimer/);
-  assert.match(workspace, /updateFocusTimer/);
-  assert.match(workspace, /timer.deadline-now/);
-  assert.match(workspace, /function pause\(/);
-  assert.match(workspace, /function reset\(/);
-  assert.match(workspace, /lesson_id:timer.lessonId/);
-  assert.match(workspace, /learning-study-logs/);
-  assert.match(timerStore, /atlas-focus-timer-v1/);
-  assert.match(timerStore, /useSyncExternalStore/);
-  assert.match(timerStore, /localStorage\.setItem/);
-  assert.ok(read('client/src/pages/ExecutionFocusPage.tsx').includes('ROOM 03 / EXECUTION & FOCUS'));
-    assert.ok(read('client/src/App.tsx').includes('path="/focus"'));
-  assert.match(read('client/src/pages/LearningPage.tsx'), /\/focus\?lesson=/);
-  assert.match(read('client/src/pages/TodayPage.tsx'), /\/focus\?task=/);
-  assert.match(read('client/src/pages/ValuesPage.tsx'), /\/focus\?focus=/);
-});
-
-
-
-
-test('Morning Alignment and Evening Shutdown persist in the daily review record', () => {
+test('Atlas V2 Focus cockpit owns the new rotary timer and session workflow', () => {
+  const focus = read('client/src/v2/FocusCockpit.tsx');
+  const dial = read('client/src/v2/FocusCockpit.tsx');
+  assert.match(focus, /useAtlasTasks/);
+  assert.match(focus, /\/sessions/);
+  assert.match(focus, /session_key/);
+  assert.match(focus, /task_id:selected/);
+  assert.match(focus, /setRunning/);
+  assert.match(dial, /length:60/);
+  assert.match(dial, /\[25,45,60\]/);
+  assert.match(read('client/src/App.tsx'), /path="\/focus" element={<FocusCockpit \/>}/);
+});test('Morning Alignment and Evening Shutdown persist in the daily review record', () => {
   const residence = read('client/src/pages/TodayPage.tsx');
   assert.match(server, /intention TEXT NOT NULL DEFAULT ''/);
   assert.ok(server.includes("priority_task_ids TEXT NOT NULL DEFAULT '[]'"));
@@ -394,18 +385,18 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
 });
 
 
-test('Second Brain consolidates journal, notes, learning and 90-day telemetry into one room', () => {
-  const brain = read('client/src/pages/SecondBrainPage.tsx');
+test('Atlas V2 Second Brain consolidates journal, notes, reading and real 90-day telemetry', () => {
+  const brain = read('client/src/v2/SecondBrainVault.tsx');
   const app = read('client/src/App.tsx');
-  assert.ok(app.includes('path="/learning-library" element={<SecondBrainPage />}'));
-  for (const label of ['Daily Journal', 'Notes & Library', 'Habit & Life Telemetry', '90-day consistency window']) assert.ok(brain.includes(label));
-  assert.ok(brain.includes("'/self-control?date=' + today"));
-  assert.ok(brain.includes('<ReviewsPage embedded />'));
-  assert.ok(brain.includes('<LibraryPage embedded />'));
-  assert.ok(brain.includes('<LearningPage embedded />'));
-});
-
-test('Goals room has exactly three segmented workspaces and keeps learning inside Second Brain', () => {
+  assert.ok(app.includes('path="/learning-library" element={<SecondBrainVault />}'));
+  for (const label of ['journal', 'notes', 'library', 'telemetry']) assert.ok(brain.includes(label));
+  assert.ok(brain.includes("'/self-control?date=' + date"));
+  assert.ok(brain.includes("'/reviews?period=daily'"));
+  assert.ok(brain.includes("'/notes'"));
+  assert.ok(brain.includes("'/reading-items'"));
+  assert.ok(brain.includes('Array.from({length:90}'));
+  assert.ok(brain.includes('telemetryPrior60.data?.history'));
+});test('Goals room has exactly three segmented workspaces and keeps learning inside Second Brain', () => {
   const goals = read('client/src/pages/GoalsPage.tsx');
   assert.ok(goals.includes("label:'Constellation Map'"));
   assert.ok(goals.includes("label:'Goals & Projects'"));
@@ -425,32 +416,25 @@ test('Daily proof shares aggregate-only metrics with verified seven-day consiste
   assert.doesNotMatch(artifact, /task\.title|journal\.title/);
 });
 
-test('Focus supports named duration presets, project outcome binding and a completion sonar', () => {
-  const workspace = read('client/src/components/FocusWorkspace.tsx');
-  const chronometer = read('client/src/components/fx/RotaryChronometer.tsx');
-  const css = read('client/src/styles.css');
-  assert.match(workspace, /<RotaryChronometer/);
-  assert.match(chronometer, /\[25,45,60\]/);
-  assert.match(chronometer, /length:60/);
-  assert.match(workspace, /Link a project \/ outcome/);
-  assert.match(workspace, /value=\{timer\.projectId\}/);
-  assert.match(workspace, /project_id:timer\.projectId/);
-  assert.match(css, /atlas-focus-sonar-wave/);
-  assert.ok(css.includes('.sidebar{width:228px'));
-});
-
-
-test('Atlas route rooms are lazy-loaded behind a shared accessible loading shell', () => {
+test('Atlas V2 Focus supports calibrated duration presets, task binding and sonar motion', () => {
+  const focus = read('client/src/v2/FocusCockpit.tsx');
+  const css = read('client/src/styles/atlas-v2.css');
+  assert.match(focus, /length:60/);
+  assert.match(focus, /\[25,45,60\]/);
+  assert.match(focus, /task_id:selected/);
+  assert.match(focus, /project_id:selected/);
+  assert.match(css, /atlas-v2-sonar/);
+  assert.match(css, /atlas-v2-dial-thumb/);
+});test('Atlas V2 rooms mount new spatial components behind the shared accessible loading shell', () => {
   const app = read('client/src/App.tsx');
-  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/QuranPage'\)/);
-  assert.match(app, /lazy\(\(\) => import\('\.\/components\/FocusWorkspace'\)/);
-  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/TodayPage'\)/);
+  for (const component of ['AtlasOSFrame','TodayCanvas','FocusCockpit','HorizonConstellation','SecondBrainVault']) {
+    assert.match(app, new RegExp("import \\{ "+component+" \\} from './v2/"));
+  }
+  assert.match(app, /<Route element={<AtlasOSFrame \/>}>/);
   assert.match(app, /<Suspense fallback=/);
   assert.match(app, /atlas-skeleton-block/);
-});
-
-
-test('Vite separates high-cost runtime libraries into cacheable vendor chunks', () => {
+  assert.doesNotMatch(app, /lazy\(\(\) => import\('\.\/pages\/TodayPage'\)/);
+});test('Vite separates high-cost runtime libraries into cacheable vendor chunks', () => {
   const config = read('client/vite.config.ts');
   for (const chunk of ['vendor-react', 'vendor-query', 'vendor-supabase', 'vendor-motion', 'vendor-icons', 'vendor-router']) {
     assert.ok(config.includes(chunk), 'Missing vendor chunk ' + chunk);
