@@ -545,6 +545,27 @@ test('Atlas Evolution OS adds workspace modes, finance, SM-2 recall and evidence
   assert.match(today, /mode==='second-brain'/);
 });
 
+test('Life Planner command workspace has live telemetry, synced views and strictly gated rhythm', () => {
+  const page = read('client/src/os/WorkspacePages.tsx');
+  const css = read('client/src/styles/evolution-os.css');
+  assert.match(page, /LIVE DAILY TELEMETRY/);
+  assert.match(page, /MOMENTUM ORBIT|Momentum orbit/);
+  assert.match(page, /Share daily proof card/);
+  assert.match(page, /atlas-daily-proof/);
+  assert.match(page, /id:'list'.*id:'kanban'.*id:'calendar'/s);
+  assert.match(page, /useAtlasProjects/);
+  assert.match(page, /Clean Horizon Shields/);
+  assert.match(page, /islam&&/);
+  assert.match(page, /christianity&&/);
+  assert.match(page, /!islam&&!christianity/);
+  assert.match(page, /navigate\('\/quran'\)/);
+  assert.match(page, /\/evolution/);
+  assert.match(css, /\.lp-orbit-stage/);
+  assert.match(css, /\.lp-kanban/);
+  assert.match(css, /\.lp-calendar/);
+  assert.match(css, /@media\(max-width:390px\)/);
+});
+ 
 test('server entrypoint parses cleanly after API extensions', () => {
   const result = spawnSync(process.execPath, ['--check', path.join(root, 'server.js')], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
