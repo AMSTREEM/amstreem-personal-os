@@ -2,7 +2,7 @@ import { useEffect,useMemo,useState } from 'react';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { api,json } from '../lib/api';
-import { useAtlasTasks,AtlasTask } from './atlasData';
+import { useAtlasTasks } from './atlasData';
 import { Pause,Play,RotateCcw,Timer } from 'lucide-react';
 export function FocusCockpit(){
  const tasks=useAtlasTasks(),client=useQueryClient(),[params]=useSearchParams();

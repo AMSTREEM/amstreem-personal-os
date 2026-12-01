@@ -2,7 +2,8 @@ import { useMemo,useState } from 'react';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
 import { useSearchParams,useNavigate } from 'react-router-dom';
 import { api,json } from '../lib/api';
-import { useAtlasSettings,useAtlasTasks,useAtlasHabits,todayKey,AtlasTask,AtlasHabit } from './atlasData';
+import { useAtlasSettings,useAtlasTasks,useAtlasHabits,todayKey } from './atlasData';
+import type { AtlasTask,AtlasHabit } from './atlasData';
 import { ArrowUpRight,Check,ChevronRight,Focus,Plus,Share2,Sunrise,Target,X } from 'lucide-react';
 type Prayer={prayer:string;completed:number};type Faith={activity:string;completed:number};
 export function TodayCanvas(){
