@@ -276,9 +276,9 @@ test('AlQuranCloud fetches canonical quran-uthmani and Sahih editions directly f
 test('Atlas V3 keeps a spacious stage and a four-item mobile dock', () => {
   const css = read('client/src/styles.css');
   const shell = read('client/src/os/AtlasShellV3.tsx');
-  assert.match(css, /width:min\\(100%,1160px\\)/);
-  assert.match(css, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
-  assert.match(css, /@media\\(max-width:680px\\)/);
+  assert.ok(css.includes('width:min(100%,1160px)'));
+  assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
+  assert.ok(css.includes('@media(max-width:680px)'));
   assert.ok(shell.includes('atlas-v3-mobile-dock'));
   assert.ok(shell.includes('mobileItems'));
 });
@@ -335,8 +335,8 @@ test('Frozen Qur’an stylesheet retains both mobile and desktop Mushaf selector
   const page = read('client/src/pages/QuranPage.tsx');
   assert.match(css, /quran-mobile-header/);
   assert.match(css, /mushaf-/);
-  assert.match(css, /@media \\(max-width: 767px\\)/);
-  assert.match(css, /@media \\(min-width: 768px\\)/);
+  assert.ok(css.includes('@media (max-width: 767px)'));
+  assert.ok(css.includes('@media (min-width: 768px)'));
   assert.match(css, /UthmanicHafs/);
   assert.ok(page.includes("../styles/quran-frozen.css"));
 });
