@@ -17,6 +17,8 @@ type Node={id:string;title:string;kind:Kind;x:number;y:number;sourceId:number;su
 const zero:Metric={tasks:0,habit_checkins:0,clean_days:0,habits_built:0,bad_habits_eliminated:0,focus_minutes:0,goals_completed:0,faith_completed:0,quran_sessions:0};
 const dateOf=(v?:string)=>v?new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Undated';
 const dayKey=(v?:string)=>v?.slice(0,10)||'';
+const packNote=(body:string,tags:string)=>'<!--atlas-tags:'+tags.split(',').map(x=>x.trim()).filter(Boolean).map(encodeURIComponent).join('|')+'-->\\n'+body;
+const unpackNote=(value:string)=>{const match=value.match(/^<!--atlas-tags:([^>]*)-->\\n?/);return {body:match?value.slice(match[0].length):value,tags:match?match[1].split('|').filter(Boolean).map(decodeURIComponent):[]};};
 export function SecondBrainCommandWorkspaceV2(){
  const qc=useQueryClient(),date=todayKey(),goals=useAtlasGoals();
  const notes=useQuery({queryKey:['notes'],queryFn:()=>api<Note[]>('/notes')});
@@ -40,10 +42,10 @@ export function SecondBrainCommandWorkspaceV2(){
  const activeNote=selected.startsWith('note:')?(notes.data||[]).find(n=>String(n.id)===selected.split(':')[1]):undefined;
  const activeReading=selected.startsWith('reading:')?(reading.data||[]).find(n=>String(n.id)===selected.split(':')[1]):undefined;
  const activeReview=selected.startsWith('journal:')?(reviews.data||[]).find(n=>String(n.id)===selected.split(':')[1]):undefined;
- useEffect(()=>{if(activeNote){setTitle(activeNote.title);setBody(activeNote.body);setTags((activeNote.tags||[]).join(', '));setPreview(false)}else if(activeReading){setTitle(activeReading.title);setBody([activeReading.author,activeReading.item_type,activeReading.status].filter(Boolean).join(' · '));setTags('reading, reference');setPreview(true)}else if(activeReview){setTitle(activeReview.intention||'Daily reflection');setBody(activeReview.wins||'');setTags('journal, reflection');setPreview(true)}},[selected,activeNote?.id,activeNote?.updated_at,activeReading?.id,activeReview?.id]);
- const save=useMutation({mutationFn:()=>api(activeNote?'/notes/'+activeNote.id:'/notes',json(activeNote?'PUT':'POST',{title,body,tags:tags.split(',').map(x=>x.trim()).filter(Boolean)})),onSuccess:(result:any)=>{qc.invalidateQueries({queryKey:['notes']});if(!activeNote&&result?.id)setSelected('note:'+result.id)}});
+ useEffect(()=>{if(activeNote){setTitle(activeNote.title);const saved=unpackNote(activeNote.body);setBody(saved.body);setTags(saved.tags.join(', '));setPreview(false)}else if(activeReading){setTitle(activeReading.title);setBody([activeReading.author,activeReading.item_type,activeReading.status].filter(Boolean).join(' · '));setTags('reading, reference');setPreview(true)}else if(activeReview){setTitle(activeReview.intention||'Daily reflection');setBody(activeReview.wins||'');setTags('journal, reflection');setPreview(true)}},[selected,activeNote?.id,activeNote?.updated_at,activeReading?.id,activeReview?.id]);
+ const save=useMutation({mutationFn:()=>api(activeNote?'/notes/'+activeNote.id:'/notes',json(activeNote?'PUT':'POST',{title,body:packNote(body,tags)})),onSuccess:(result:any)=>{qc.invalidateQueries({queryKey:['notes']});if(!activeNote&&result?.id)setSelected('note:'+result.id)}});
  const promote=useMutation({mutationFn:()=>{const selection=editor.current?body.slice(editor.current.selectionStart,editor.current.selectionEnd).trim():'';const front=selection||title.trim()||'Key concept';const back=selection?(body.replace(selection,'').trim()||body):body.trim();return api('/flashcards',json('POST',{front,back:back||title,deck:'Second Brain'}))},onSuccess:()=>qc.invalidateQueries({queryKey:['flashcards']})});
- const captureNote=useMutation({mutationFn:()=>api('/notes',json('POST',{title:capture.trim().slice(0,90)||'New idea',body:capture.trim(),tags:['idea']})),onSuccess:(r:any)=>{setCapture('');qc.invalidateQueries({queryKey:['notes']});if(r?.id)setSelected('note:'+r.id)}});
+ const captureNote=useMutation({mutationFn:()=>api('/notes',json('POST',{title:capture.trim().slice(0,90)||'New idea',body:packNote(capture.trim(),'idea')})),onSuccess:(r:any)=>{setCapture('');qc.invalidateQueries({queryKey:['notes']});if(r?.id)setSelected('note:'+r.id)}});
  const wordCount=body.trim()?body.trim().split(/\s+/).length:0;
  const choose=(id:string)=>setSelected(id);
  const dateLabel=(r:Review)=>dateOf(r.date||r.review_date||r.created_at);
