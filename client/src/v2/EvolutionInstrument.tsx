@@ -1,0 +1,13 @@
+import {useMemo,useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {api} from '../lib/api';
+import {ArrowUpRight} from 'lucide-react';
+type Metrics={tasks:number;habit_checkins:number;clean_days:number;focus_minutes:number;goals_completed:number;faith_completed:number;quran_sessions:number};type Day=Metrics&{date:string};type Data={days:Day[];then:Metrics;now:Metrics;religion:string};
+const zero:Metrics={tasks:0,habit_checkins:0,clean_days:0,focus_minutes:0,goals_completed:0,faith_completed:0,quran_sessions:0};
+export function EvolutionInstrument(){const data=useQuery({queryKey:['evolution'],queryFn:()=>api<Data>('/evolution')}),[selected,setSelected]=useState<Day|null>(null);const days=data.data?.days||[],then=data.data?.then||zero,now=data.data?.now||zero;
+const totals=(x:Metrics)=>[{label:'Habits checked in',value:x.habit_checkins},{label:'Clean days recorded',value:x.clean_days},{label:'Focus hours',value:Math.round(x.focus_minutes/60*10)/10},{label:'Milestones completed',value:x.goals_completed},{label:'Tasks completed',value:x.tasks}];
+const share=async()=>{const text='AMSTREEM ATLAS · MY EVOLUTION\n90-day evidence snapshot\nFocus: '+(now.focus_minutes/60).toFixed(1)+' hours\nTasks completed: '+now.tasks+'\nHabit check-ins: '+now.habit_checkins+'\nMilestones: '+now.goals_completed+'\nQuiet consistency. Unreasonable standards.';try{await navigator.clipboard.writeText(text)}catch{}};
+const matrix=useMemo(()=>days.map(d=>({...d,score:d.tasks+d.habit_checkins+d.clean_days+Math.floor(d.focus_minutes/45)+d.goals_completed+d.faith_completed+d.quran_sessions})),[days]);
+return <section className="atlas-v2-evolution"><header><div><span className="atlas-v2-kicker">EVOLUTION / EVIDENCE OVER TIME</span><h2>Then versus now.</h2><p>Progress is counted only when the workspace records it.</p></div><button onClick={share}><ArrowUpRight size={14}/> Share growth snapshot</button></header>
+<div className="atlas-v2-evolution-matrix">{matrix.map(d=><button key={d.date} title={d.date+' · '+d.score+' recorded signals'} data-level={d.score===0?0:d.score<2?1:d.score<5?2:3} onClick={()=>setSelected(d)}/>)}</div>{selected&&<p className="atlas-v2-evolution-selected">{selected.date} · {selected.tasks} tasks · {selected.habit_checkins} habit check-ins · {selected.focus_minutes} focus minutes</p>}
+<div className="atlas-v2-evolution-compare"><div><span>PREVIOUS 90 DAYS</span><h3>Then</h3>{totals(then).map(x=><p key={x.label}><small>{x.label}</small><b>{x.value}</b></p>)}</div><div><span>RECENT 90 DAYS</span><h3>Now</h3>{totals(now).map(x=><p key={x.label}><small>{x.label}</small><b>{x.value}</b></p>)}</div></div></section>}
