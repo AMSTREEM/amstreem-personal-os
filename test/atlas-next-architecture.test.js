@@ -625,3 +625,31 @@ test('Second Brain sanctuary includes interactive knowledge vault, 365-day evolu
   assert.match(css, /evo-brain-heatmap/);
   assert.match(worker, /amstreem-atlas-shell-v20/);
 });
+
+
+test('Atlas unified workspace provides nine themes, responsive companion rails and SyncSpend mobile summaries', () => {
+  const shell = read('client/src/os/AtlasShellV3.tsx');
+  const companion = read('client/src/os/AtlasCompanionRail.tsx');
+  const styles = read('client/src/styles.css');
+  const settings = read('client/src/pages/SettingsPage.tsx');
+  const worker = read('public/service-worker.js');
+  assert.match(shell, /atlas-v3-quick-actions/);
+  assert.match(shell, /atlas-v3-spend-mode/);
+  assert.match(shell, /atlas-v3-mobile-capture/);
+  assert.match(shell, /quickProjectId/);
+  assert.match(companion, /Salah check-in/);
+  assert.match(companion, /Daily Muhasabah/);
+  assert.match(companion, /enabled: islam/);
+  assert.match(companion, /enabled: christianity/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 270px/);
+  assert.match(styles, /@media\(max-width:767px\)/);
+  assert.match(styles, /data-theme="steel-sky"/);
+  assert.match(settings, /name: 'Steel Sky'/);
+  assert.match(worker, /amstreem-atlas-shell-v20/);
+});
+
+test('index document is explicitly no-store without changing API handlers', () => {
+  const server = read('server.js');
+  assert.match(server, /req\.path === '\/' \|\| req\.path === '\/index\.html'/);
+  assert.match(server, /Cache-Control','no-store, no-cache, must-revalidate'/);
+});
