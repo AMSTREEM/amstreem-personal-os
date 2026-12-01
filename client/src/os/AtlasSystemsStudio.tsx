@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, BookOpen, Check, Clapperboard, Compass, Dumbbell, Plus, ReceiptText } from 'lucide-react';
 import { api, json } from '../lib/api';
+import '../styles/atlas-systems-studio.css';
 
 type SystemId = 'content' | 'travel' | 'fitness' | 'subscriptions' | 'reading';
 type SystemTemplate = { id:SystemId; title:string; eyebrow:string; description:string; tasks:string[]; icon:typeof Compass };
