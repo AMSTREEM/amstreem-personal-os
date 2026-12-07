@@ -6,7 +6,7 @@ const PRIMARY_KEYS = {
   faith_logs: ['id'], self_control_logs: ['id'], self_control_trackers: ['id'], self_control_entries: ['id'],
   rhythm_records: ['id'], reading_items: ['id'], email_events: ['event'], login_events: ['id'],
   xp_events: ['id'], achievement_unlocks: ['achievement_id'], weekly_challenges: ['week_start'],
-  feedback_logs: ['id']
+  finance_transactions: ['id'], feedback_logs: ['id']
 };
 
 const UNIQUE_KEYS = {
