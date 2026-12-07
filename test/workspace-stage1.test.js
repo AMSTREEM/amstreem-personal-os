@@ -5,7 +5,7 @@ const path = require('node:path');
 const { createBackupEnvelope, unwrapBackup, summarizeBackup } = require('../workspace-backup');
 
 test('Atlas backup envelopes carry a verifiable checksum and schema version', () => {
-  const data = { goals: [{ id: 1, title: 'Keep' }], quran_logs: [{ id: 2, surah: 'Al-Baqarah' }] };
+  const data = { goals: [{ id: 1, title: 'Keep' }], quran_logs: [{ id: 2, surah: 'Al-Baqarah' }], finance_transactions: [] };
   const backup = createBackupEnvelope(data);
   assert.equal(backup.format, 'atlas-backup');
   assert.equal(backup.schemaVersion, 5);
@@ -27,7 +27,7 @@ test('legacy backup exports remain importable and summaries count records withou
 });
 
 test('version 5 backups include finance records and external activity history without restoring it as a workspace table', () => {
-  const backup = createBackupEnvelope({ goals: [], activity_events: [{ key: 'event-key-001' }] });
+  const backup = createBackupEnvelope({ goals: [], finance_transactions: [], activity_events: [{ key: 'event-key-001' }] });
   assert.equal(backup.schemaVersion, 5);
   assert.deepEqual(summarizeBackup(backup, ['goals']), { goals: 0, activity_events: 1 });
 });
