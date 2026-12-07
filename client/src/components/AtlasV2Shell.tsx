@@ -21,7 +21,7 @@ const rooms = [
   },
   {
     id: 'execution', title: 'Execution', caption: 'Turn intention into action', icon: CheckSquare,
-    links: [{ label: 'Projects & actions', to: '/actions' }, { label: 'Calendar', to: '/calendar' }]
+    links: [{ label: 'Projects & actions', to: '/actions' }, { label: 'Calendar', to: '/calendar' }, { label: 'Studio', to: '/studio' }]
   },
   {
     id: 'growth', title: 'Growth', caption: 'Learn, reflect, evolve', icon: TrendingUp,
@@ -38,7 +38,7 @@ const pageNames: Record<string, string> = {
   '/residence': 'Your residence', '/blueprint': 'Life blueprint',
   '/daily-rhythm': 'Daily rhythm', '/values': 'Values & faith',
   '/habits': 'Habits', '/actions': 'Projects & actions',
-  '/focus': 'Focus workspace', '/calendar': 'Calendar',
+  '/focus': 'Focus workspace', '/calendar': 'Calendar', '/studio': 'Studio',
   '/goals': 'Goals', '/learning-library': 'Learning library', '/student-life': 'Student Life',
   '/growth': 'Reviews & insights', '/settings': 'Settings', '/admin': 'Administration'
 };
