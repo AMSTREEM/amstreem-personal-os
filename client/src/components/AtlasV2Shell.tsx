@@ -13,7 +13,7 @@ import '../design/shell.css';
 const rooms = [
   {
     id: 'residence', title: 'Residence', caption: 'Your life, in view', icon: House,
-    links: [{ label: 'Overview', to: '/residence' }, { label: 'Life blueprint', to: '/blueprint' }]
+    links: [{ label: 'Overview', to: '/residence' }, { label: 'Life blueprint', to: '/blueprint' }, { label: 'Finance', to: '/finance' }]
   },
   {
     id: 'rhythm', title: 'Daily rhythm', caption: 'Make space for what matters', icon: MoonStar,
@@ -35,7 +35,7 @@ const utilityLinks = [
 ];
 
 const pageNames: Record<string, string> = {
-  '/residence': 'Your residence', '/blueprint': 'Life blueprint',
+  '/residence': 'Your residence', '/blueprint': 'Life blueprint', '/finance': 'Finance',
   '/daily-rhythm': 'Daily rhythm', '/values': 'Values & faith',
   '/habits': 'Habits', '/actions': 'Projects & actions',
   '/focus': 'Focus workspace', '/calendar': 'Calendar', '/studio': 'Studio',
