@@ -68,7 +68,7 @@ function restoreBackup(db, backup, allowedTables) {
   const rowsByTable = {};
   for (const table of importTables) {
     if (!allowedTables.includes(table)) continue;
-    if (!['projects','project_milestones','calendar_events','reviews','email_events','faith_logs','login_events','xp_events','achievement_unlocks','weekly_challenges','feedback_logs','rhythm_records','reading_items','finance_transactions'].includes(table) && !Array.isArray(backup[table])) {
+    if (!['projects','project_milestones','calendar_events','reviews','email_events','faith_logs','login_events','xp_events','achievement_unlocks','weekly_challenges','finance_transactions','feedback_logs','rhythm_records','reading_items'].includes(table) && !Array.isArray(backup[table])) {
       throw new Error(`The backup is missing its ${table} section.`);
     }
     const rows = backup[table] ?? [];
