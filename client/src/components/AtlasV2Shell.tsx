@@ -25,7 +25,7 @@ const rooms = [
   },
   {
     id: 'growth', title: 'Growth', caption: 'Learn, reflect, evolve', icon: TrendingUp,
-    links: [{ label: 'Goals', to: '/goals' }, { label: 'Learning library', to: '/learning-library' }, { label: 'Reviews & insights', to: '/growth' }]
+    links: [{ label: 'Goals', to: '/goals' }, { label: 'Learning library', to: '/learning-library' }, { label: 'Student Life', to: '/student-life' }, { label: 'Reviews & insights', to: '/growth' }]
   }
 ];
 
@@ -39,7 +39,7 @@ const pageNames: Record<string, string> = {
   '/daily-rhythm': 'Daily rhythm', '/values': 'Values & faith',
   '/habits': 'Habits', '/actions': 'Projects & actions',
   '/focus': 'Focus workspace', '/calendar': 'Calendar',
-  '/goals': 'Goals', '/learning-library': 'Learning library',
+  '/goals': 'Goals', '/learning-library': 'Learning library', '/student-life': 'Student Life',
   '/growth': 'Reviews & insights', '/settings': 'Settings', '/admin': 'Administration'
 };
 
