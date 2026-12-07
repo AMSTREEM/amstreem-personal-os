@@ -24,7 +24,7 @@ export function StudentLifePage(){
   const tasksQ=useQuery({queryKey:queryKeys.tasks,queryFn:()=>api<Assignment[]>('/tasks')});
   const coursesQ=useQuery({queryKey:['learning-paths'],queryFn:()=>api<Course[]>('/learning/paths')});
   const sessionsQ=useQuery({queryKey:queryKeys.sessions,queryFn:()=>api<Session[]>('/sessions')});
-  const courses=coursesQ.data||[];
+  const courses=(coursesQ.data||[]).filter(course=>!!course.subject||course.description==='Academic course');
   const assignments=(tasksQ.data||[]).filter(task=>task.category==='Academic').sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'));
   const openAssignments=assignments.filter(task=>!task.done);
   const completed=assignments.filter(task=>!!task.done).length;
