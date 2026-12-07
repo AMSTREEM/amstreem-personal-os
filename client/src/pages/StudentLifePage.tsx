@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, CalendarDays, Check, Circle, GraduationCap, Plus, Timer } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AtlasBadge, AtlasButton, AtlasCard, AtlasEmptyState, AtlasInput, AtlasProgress, AtlasSectionHeading } from '../components/ui/atlas-ui';
+import { AtlasButton, AtlasCard, AtlasEmptyState, AtlasInput, AtlasProgress, AtlasSectionHeading } from '../components/ui/atlas-ui';
 import { api, json } from '../lib/api';
 import { queryKeys } from '../lib/queryKeys';
 import './student-life.css';
