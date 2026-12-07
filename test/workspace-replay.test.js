@@ -10,7 +10,7 @@ function snapshot(tables) {
     prayer_logs: [], quran_logs: [], tahajjud_logs: [], faith_logs: [], self_control_logs: [],
     self_control_trackers: [], self_control_entries: [], rhythm_records: [], reading_items: [],
     email_events: [], login_events: [], xp_events: [], achievement_unlocks: [], weekly_challenges: [],
-    feedback_logs: [], ...tables
+    finance_transactions: [], feedback_logs: [], ...tables
   }};
 }
 
