@@ -64,5 +64,5 @@ test('Finance screen uses persisted transactions and presents income and expense
   assert.match(page, /expenseCategories/);
   assert.match(page, /Income by category/);
   assert.match(page, /Expenses by category/);
-  assert.match(page, /Transaction register/);
+  assert.match(page, /TRANSACTION REGISTER/);
 });
