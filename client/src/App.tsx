@@ -15,6 +15,7 @@ const ResidenceV2Page = lazy(() => import('./pages/ResidenceV2Page').then(module
 const DailyRhythmV2Page = lazy(() => import('./pages/DailyRhythmV2Page').then(module => ({ default: module.DailyRhythmV2Page })));
 const ExecutionV2Page = lazy(() => import('./pages/ExecutionV2Page').then(module => ({ default: module.ExecutionV2Page })));
 const CalendarV2Page = lazy(() => import('./pages/CalendarV2Page').then(module => ({ default: module.CalendarV2Page })));
+const StudentLifePage = lazy(() => import('./pages/StudentLifePage').then(module => ({ default: module.StudentLifePage })));
 const BlueprintPage = lazy(() => import('./pages/BlueprintPage').then(module => ({ default: module.BlueprintPage })));
 const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ default: module.GoalsPage })));
 const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
@@ -64,6 +65,7 @@ export function App() {
       <Route path="/execution" element={<LegacyRedirect to="/actions" />} />
       <Route path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>} />
       <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
+      <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/goals" element={<SuspendedPage><GoalsPage /></SuspendedPage>} />
       <Route path="/learning-library" element={<SuspendedPage><LearningLibraryView /></SuspendedPage>} />
       <Route path="/growth" element={<SuspendedPage><ReviewsInsightsView /></SuspendedPage>} />
