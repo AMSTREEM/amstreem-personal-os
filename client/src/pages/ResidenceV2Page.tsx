@@ -6,6 +6,7 @@ import { AtlasBadge, AtlasButton, AtlasCard, AtlasCardContent, AtlasEmptyState, 
 import { api, json } from '../lib/api';
 import { queryKeys } from '../lib/queryKeys';
 import './residence-v2.css';
+import { LiveDayClock } from '../components/LiveDayClock';
 
 type Task = { id:number; title:string; detail?:string; due_date:string|null; done:number; priority?:number; category?:string; goal_title?:string|null; project_title?:string|null };
 type Goal = { id:number; title:string; detail?:string; target_date:string|null; status:string; category?:string; linked_tasks?:number; completed_tasks?:number; focus_minutes?:number };
@@ -47,7 +48,7 @@ export function ResidenceV2Page() {
   return <div className="a-residence">
     <header className="a-residence__welcome">
       <div><span className="a-residence__eyebrow"><Sparkles size={13}/> YOUR LIFE, IN VIEW</span><h1>{greeting}.<br/><em>Make room for what matters.</em></h1><p>A clear view of what you're building, what needs attention, and where to begin.</p></div>
-      <div className="a-residence__welcome-side"><AtlasBadge tone="success">Private workspace</AtlasBadge><span>{new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',weekday:'long',month:'long',day:'numeric'}).format(new Date())}</span><Link to="/blueprint">Your life blueprint <ArrowUpRight size={14}/></Link></div>
+      <div className="a-residence__welcome-side"><LiveDayClock /><AtlasBadge tone="success">Private workspace</AtlasBadge><Link to="/blueprint">Your life blueprint <ArrowUpRight size={14}/></Link></div>
     </header>
     {error&&<div className="a-residence__error" role="alert">Some workspace information could not be loaded. You can retry by refreshing this page.</div>}
     <section className="a-residence__focus">
