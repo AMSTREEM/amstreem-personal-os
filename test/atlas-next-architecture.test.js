@@ -24,7 +24,7 @@ test('new workspace tables are created, serialized, and backward-compatible', ()
   }
   assert.match(server, /optionalTables\s*=\s*\[[^\]]*'projects'[^\]]*'project_milestones'[^\]]*'calendar_events'[^\]]*'finance_transactions'[^\]]*'reviews'/s);
   assert.match(backup, /!\['projects','project_milestones','calendar_events','reviews'/);
-  assert.match(backup, /'finance_transactions'\]\.includes\(table\)/);
+  assert.match(backup, /'finance_transactions','feedback_logs','rhythm_records','reading_items'\]\.includes\(table\)/);
   assert.doesNotMatch(server, /analytics_events/);
 });
 
