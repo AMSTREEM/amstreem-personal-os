@@ -17,6 +17,7 @@ const ExecutionV2Page = lazy(() => import('./pages/ExecutionV2Page').then(module
 const CalendarV2Page = lazy(() => import('./pages/CalendarV2Page').then(module => ({ default: module.CalendarV2Page })));
 const StudentLifePage = lazy(() => import('./pages/StudentLifePage').then(module => ({ default: module.StudentLifePage })));
 const StudioPage = lazy(() => import('./pages/StudioPage').then(module => ({ default: module.StudioPage })));
+const FinancePage = lazy(() => import('./pages/FinancePage').then(module => ({ default: module.FinancePage })));
 const BlueprintPage = lazy(() => import('./pages/BlueprintPage').then(module => ({ default: module.BlueprintPage })));
 const GoalsPage = lazy(() => import('./pages/GoalsPage').then(module => ({ default: module.GoalsPage })));
 const FocusWorkspace = lazy(() => import('./components/FocusWorkspace').then(module => ({ default: module.FocusWorkspace })));
@@ -68,6 +69,7 @@ export function App() {
       <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
       <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/studio" element={<SuspendedPage><StudioPage /></SuspendedPage>} />
+      <Route path="/finance" element={<SuspendedPage><FinancePage /></SuspendedPage>} />
       <Route path="/goals" element={<SuspendedPage><GoalsPage /></SuspendedPage>} />
       <Route path="/learning-library" element={<SuspendedPage><LearningLibraryView /></SuspendedPage>} />
       <Route path="/growth" element={<SuspendedPage><ReviewsInsightsView /></SuspendedPage>} />
