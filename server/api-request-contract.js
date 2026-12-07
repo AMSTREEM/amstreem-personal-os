@@ -4,8 +4,8 @@ const { z } = require('zod');
 const { routeRequestFields } = require('./api-route-request-fields');
 
 const bodyKeys = [
-  'admin_tradition', 'all', 'all_day', 'author', 'ayah_end', 'ayah_start', 'body',
-  'category', 'completed', 'content', 'date', 'description', 'detail', 'wins', 'challenges', 'lessons', 'next_focus', 'intention', 'priority_task_ids', 'alignment_complete', 'shutdown_complete', 'daily_target', 'display_name', 'north_star', 'leaderboard_name', 'leaderboard_public', 'sidebar_collapsed', 'hifz_page', 'hifz_bookmark', 'murajaah_page', 'murajaah_bookmark',
+  'admin_tradition', 'all', 'all_day', 'amount_minor', 'author', 'ayah_end', 'ayah_start', 'body',
+  'category', 'completed', 'content', 'currency', 'date', 'description', 'detail', 'wins', 'challenges', 'lessons', 'next_focus', 'intention', 'priority_task_ids', 'alignment_complete', 'shutdown_complete', 'daily_target', 'display_name', 'north_star', 'leaderboard_name', 'leaderboard_public', 'sidebar_collapsed', 'hifz_page', 'hifz_bookmark', 'murajaah_page', 'murajaah_bookmark',
   'distractions', 'done', 'due_date', 'emoji', 'end_at', 'faith_tradition',
   'features', 'focus', 'goal_id', 'horizon', 'item_type', 'juz', 'kind',
   'lesson_id', 'life_areas', 'log_date', 'message', 'metadata', 'minutes',
@@ -13,7 +13,7 @@ const bodyKeys = [
   'period_end', 'period_start', 'period_type', 'prayed', 'prayer', 'priority',
   'project_id', 'record_date', 'record_type', 'recommendationId', 'reflection',
   'religion', 'response', 'session_date', 'session_key', 'session_kind',
-  'signal', 'start_at', 'start_date', 'status', 'subject', 'surah', 'symbol',
+  'signal', 'start_at', 'start_date', 'status', 'subject', 'surah', 'symbol', 'transaction_date',
   'target_date', 'task_id', 'theme', 'title', 'trigger', 'type', 'url',
   'urge_level', 'userIds', 'username', 'woke_up', 'widgets'
 ];
@@ -28,7 +28,7 @@ function optionalUnknownShape(keys) {
 const legacyImportKeys = [
   'goals', 'projects', 'project_milestones', 'tasks', 'modules', 'learning_paths',
   'learning_lessons', 'learning_resources', 'learning_study_logs', 'sessions',
-  'calendar_events', 'notes', 'reviews', 'habits', 'habit_logs', 'prayer_logs',
+  'calendar_events', 'finance_transactions', 'notes', 'reviews', 'habits', 'habit_logs', 'prayer_logs',
   'quran_logs', 'tahajjud_logs', 'faith_logs', 'self_control_logs',
   'self_control_trackers', 'self_control_entries', 'rhythm_records',
   'reading_items', 'settings', 'email_events', 'login_events', 'xp_events',
@@ -36,7 +36,7 @@ const legacyImportKeys = [
 ];
 const BackupEnvelopeSchema = z.object({
   format: z.literal('atlas-backup'),
-  schemaVersion: z.number().int().min(1).max(3),
+  schemaVersion: z.number().int().min(1).max(5),
   exportedAt: z.string().optional(),
   appVersion: z.string().optional(),
   checksum: z.string().regex(/^[a-f0-9]{64}$/),
@@ -44,11 +44,11 @@ const BackupEnvelopeSchema = z.object({
 }).strict();
 const LegacyBackupSchema = z.object(optionalUnknownShape(legacyImportKeys)).strict();
 const bodyShape = optionalUnknownShape(bodyKeys);
-const strings = ['content','outcome','prayer','wins','challenges','lessons','next_focus','intention','display_name','north_star','leaderboard_name','hifz_bookmark','murajaah_bookmark','title','detail','body','description','message','name','username','password','subject','url','author','notes','note','reflection','focus','category','type','item_type','status','kind','horizon','session_kind','record_type','activity','religion','faith_tradition','admin_tradition','theme','symbol','emoji','surah','date','log_date','record_date','due_date','target_date','start_date','start_at','end_at','session_date','period_start','period_end','period_type','session_key','trigger','response','signal','recommendationId'];
+const strings = ['content','outcome','prayer','wins','challenges','lessons','next_focus','intention','display_name','north_star','leaderboard_name','hifz_bookmark','murajaah_bookmark','title','detail','body','description','message','name','username','password','subject','url','author','notes','note','reflection','focus','category','type','item_type','status','kind','horizon','session_kind','currency','transaction_date','record_type','activity','religion','faith_tradition','admin_tradition','theme','symbol','emoji','surah','date','log_date','record_date','due_date','target_date','start_date','start_at','end_at','session_date','period_start','period_end','period_type','session_key','trigger','response','signal','recommendationId'];
 for (const key of strings) bodyShape[key] = z.union([z.string().max(10000), z.null()]).optional();
 const ids = ['goal_id','project_id','task_id','lesson_id','parent_task_id'];
 for (const key of ids) bodyShape[key] = z.union([z.string(), z.number().int(), z.null()]).optional();
-const numbers = ['minutes','priority','pages','juz','ayah_start','ayah_end','urge_level','daily_target','hifz_page','murajaah_page'];
+const numbers = ['minutes','priority','pages','juz','amount_minor','ayah_start','ayah_end','urge_level','daily_target','hifz_page','murajaah_page'];
 for (const key of numbers) bodyShape[key] = z.union([z.number().finite(), z.string().regex(/^\d+(?:\.\d+)?$/)]).optional();
 const booleans = ['completed','done','all_day','on_time','woke_up','prayed','alignment_complete','shutdown_complete','leaderboard_public','sidebar_collapsed'];
 for (const key of booleans) bodyShape[key] = z.union([z.boolean(), z.number().int().min(0).max(1), z.enum(['0','1','true','false'])]).optional();
