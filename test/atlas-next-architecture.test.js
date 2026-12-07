@@ -17,7 +17,7 @@ test('existing v1/v2 workspace snapshots remain readable and new writes use v3',
 });
 
 test('new workspace tables are created, serialized, and backward-compatible', () => {
-  for (const table of ['projects', 'project_milestones', 'calendar_events', 'reviews']) {
+  for (const table of ['projects', 'project_milestones', 'calendar_events', 'finance_transactions', 'reviews']) {
     assert.match(server, new RegExp('CREATE TABLE IF NOT EXISTS ' + table));
     assert.match(server, new RegExp("'" + table + "'"));
     assert.match(backup, new RegExp("'" + table + "'"));
