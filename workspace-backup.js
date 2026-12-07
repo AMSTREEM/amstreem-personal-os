@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 
 const importTables = [
   'goals','projects','project_milestones','tasks','modules','learning_paths','learning_lessons','learning_resources',
-  'learning_study_logs','sessions','calendar_events','notes','reviews','habits','habit_logs',
+  'learning_study_logs','sessions','calendar_events','finance_transactions','notes','reviews','habits','habit_logs',
   'prayer_logs','quran_logs','tahajjud_logs','faith_logs','self_control_logs','self_control_trackers',
   'self_control_entries','rhythm_records','reading_items','settings','email_events','login_events','xp_events','achievement_unlocks','weekly_challenges','feedback_logs'
 ];
@@ -26,7 +26,7 @@ function canonicalJson(value) {
 
 function createBackupEnvelope(data, appVersion = '4.0.0') {
   const checksum = crypto.createHash('sha256').update(canonicalJson(data)).digest('hex');
-  return { format: 'atlas-backup', schemaVersion: 4, exportedAt: new Date().toISOString(), appVersion, checksum, data };
+  return { format: 'atlas-backup', schemaVersion: 5, exportedAt: new Date().toISOString(), appVersion, checksum, data };
 }
 
 function unwrapBackup(backup) {
@@ -34,7 +34,7 @@ function unwrapBackup(backup) {
   const bytes = Buffer.byteLength(JSON.stringify(backup), 'utf8');
   if (bytes > 10 * 1024 * 1024) throw new Error('The backup is larger than the 10 MB import limit.');
   if (backup.format !== 'atlas-backup') return backup; // Legacy exports remain importable.
-  if (!Number.isInteger(backup.schemaVersion) || backup.schemaVersion < 1 || backup.schemaVersion > 4) throw new Error('This backup uses an unsupported schema version.');
+  if (!Number.isInteger(backup.schemaVersion) || backup.schemaVersion < 1 || backup.schemaVersion > 5) throw new Error('This backup uses an unsupported schema version.');
   if (!backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) throw new Error('The backup data section is invalid.');
   const expected = crypto.createHash('sha256').update(canonicalJson(backup.data)).digest('hex');
   const supplied = String(backup.checksum || '');
@@ -68,7 +68,7 @@ function restoreBackup(db, backup, allowedTables) {
   const rowsByTable = {};
   for (const table of importTables) {
     if (!allowedTables.includes(table)) continue;
-    if (!['projects','project_milestones','calendar_events','reviews','email_events','faith_logs','login_events','xp_events','achievement_unlocks','weekly_challenges','feedback_logs','rhythm_records','reading_items'].includes(table) && !Array.isArray(backup[table])) {
+    if (!['projects','project_milestones','calendar_events','reviews','email_events','faith_logs','login_events','xp_events','achievement_unlocks','weekly_challenges','feedback_logs','rhythm_records','reading_items','finance_transactions'].includes(table) && !Array.isArray(backup[table])) {
       throw new Error(`The backup is missing its ${table} section.`);
     }
     const rows = backup[table] ?? [];
