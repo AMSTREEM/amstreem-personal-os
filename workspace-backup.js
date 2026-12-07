@@ -11,7 +11,7 @@ const externalTables = ['activity_events'];
 
 const insertOrder = [
   'goals','projects','project_milestones','tasks','modules','learning_paths','learning_lessons','learning_resources',
-  'learning_study_logs','sessions','calendar_events','notes','reviews','habits','habit_logs',
+  'learning_study_logs','sessions','calendar_events','finance_transactions','notes','reviews','habits','habit_logs',
   'prayer_logs','quran_logs','tahajjud_logs','faith_logs','self_control_logs','self_control_trackers',
   'self_control_entries','rhythm_records','reading_items','settings','email_events','login_events','xp_events','achievement_unlocks','weekly_challenges','feedback_logs'
 ];
