@@ -8,7 +8,7 @@ test('Atlas backup envelopes carry a verifiable checksum and schema version', ()
   const data = { goals: [{ id: 1, title: 'Keep' }], quran_logs: [{ id: 2, surah: 'Al-Baqarah' }] };
   const backup = createBackupEnvelope(data);
   assert.equal(backup.format, 'atlas-backup');
-  assert.equal(backup.schemaVersion, 4);
+  assert.equal(backup.schemaVersion, 5);
   assert.equal(unwrapBackup(backup).quran_logs[0].surah, 'Al-Baqarah');
 });
 
@@ -26,9 +26,9 @@ test('legacy backup exports remain importable and summaries count records withou
   assert.deepEqual(summary, { goals: 2, quran_logs: 1 });
 });
 
-test('version 4 backups include external activity history without restoring it as a workspace table', () => {
+test('version 5 backups include finance records and external activity history without restoring it as a workspace table', () => {
   const backup = createBackupEnvelope({ goals: [], activity_events: [{ key: 'event-key-001' }] });
-  assert.equal(backup.schemaVersion, 4);
+  assert.equal(backup.schemaVersion, 5);
   assert.deepEqual(summarizeBackup(backup, ['goals']), { goals: 0, activity_events: 1 });
 });
 
