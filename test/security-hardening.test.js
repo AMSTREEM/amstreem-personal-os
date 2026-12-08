@@ -145,20 +145,17 @@ test('Room 3 records focus completion once and derives linked work metrics from 
   assert.match(goals, /focus invested/);
 });
 
-test('Room 3 uses the unified FocusWorkspace route and preserves project/task bookmarks through redirects', () => {
+test('Actions uses the unified execution queue while Focus remains a dedicated workspace', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AppShell.tsx'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'styles.css'), 'utf8');
-  assert.ok(app.includes('path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AtlasV2Shell.tsx'), 'utf8');
+  const execution = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ExecutionV2Page.tsx'), 'utf8');
+  assert.ok(app.includes('path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>}'));
   assert.ok(app.includes('path="/projects" element={<LegacyRedirect to="/goals" />}'));
-  assert.ok(app.includes('path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
   assert.ok(app.includes('path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>}'));
-  assert.match(shell, /to: '\/actions'/);
-  assert.ok(shell.includes("label: 'Actions', to: '/actions'"));
-  assert.match(css, /\.execution-heading/);
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8'), /project/i);
+  assert.ok(shell.includes("to: '/actions'"));
+  assert.ok(shell.includes("to: '/focus'"));
+  assert.ok(execution.includes("api<Task[]>('/tasks')"));
 });
-
 
 test('Room 4 reading library persists as an optional backward-compatible workspace table', () => {
   const backup = fs.readFileSync(path.join(__dirname, '..', 'workspace-backup.js'), 'utf8');
@@ -261,6 +258,17 @@ test('Growth & Direction unifies constellation targets while Execution remains t
   assert.match(execution, /TASK INSPECTOR/);
 });
 
+
+test('Focus Room retains safe context handoffs and the shared timer engine', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
+  const workspace = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AtlasV2Shell.tsx'), 'utf8');
+  assert.ok(app.includes('a-focus-room'));
+  assert.ok(shell.includes("to: '/focus'"));
+  assert.match(workspace, /useFocusTimer/);
+  assert.match(workspace, /session_key:timer\.sessionKey/);
+  assert.match(workspace, /savedKeys\.current\.has\(timer\.sessionKey\)/);
+});
 
 test('Room 3 has a dedicated Focus Room with safe context handoffs and a persistent global timer dock', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
