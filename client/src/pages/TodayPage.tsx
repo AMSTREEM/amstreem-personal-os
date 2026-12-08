@@ -7,7 +7,7 @@ import { AnimatedMetric } from '../components/AnimatedMetric';
 import { MagneticDotField } from '../components/fx/MagneticDotField';
 import { OdometerNumber } from '../components/fx/OdometerNumber';
 import { triggerSparkBurst } from '../components/fx/SparkBurst';
-import { FerrofluidCore } from '../components/fx/AtlasEngines';
+import { FerrofluidCore, LifeConstellation } from '../components/fx/AtlasEngines';
 import { CelestialHorizon } from '../components/fx/FlagshipInstruments';
 import { RitualDeck } from '../components/fx/RitualDeck';
 import { DailyArtifact } from '../components/fx/DailyArtifact';
@@ -19,6 +19,7 @@ import { queryKeys } from '../lib/queryKeys';
 // The calendar-summary cache key is preserved through queryKeys.calendarSummary().
 import { Card, EmptyState, PageHeader } from '../components/ui';
 import { useAuth } from '../auth/AuthProvider';
+import './today-command.css';
 
 type Task = { id: number; title: string; detail: string; due_date: string | null; done: number; goal_title?: string | null; project_title?: string | null };
 type Habit = { id: number; title: string; emoji: string; done: number; goal_title?: string | null };
@@ -123,8 +124,9 @@ export function TodayPage() {
   const deen = useQuery({ queryKey: queryKeys.deen(today), queryFn: () => api<Deen>('/deen/summary?date=' + today), enabled: religion === 'islam' });
   const faith = useQuery({ queryKey: queryKeys.faith(today), queryFn: () => api<Faith[]>('/faith?date=' + today), enabled: religion === 'christianity' });
   const rhythmSummary = useQuery({ queryKey: queryKeys.rhythmSummary(today), queryFn: () => api<RhythmSummary>('/rhythm/summary?date=' + today) });
-  const learning = useQuery({ queryKey: queryKeys.learningPaths, queryFn: () => api<{ id: number; title: string; lessons: { id: number; title: string; status: string }[] }[]>('/learning/paths'), enabled: !!timer.lessonId || rhythm === 'day' });
+  const learning = useQuery({ queryKey: queryKeys.learningPaths, queryFn: () => api<{ id: number; title: string; goal_id: number | null; lessons: { id: number; title: string; status: string }[] }[]>('/learning/paths') });
   const goals = useQuery({ queryKey: queryKeys.goals, queryFn: () => api<Goal[]>('/goals') });
+  const projects = useQuery({ queryKey: ['projects'], queryFn: () => api<{ id: number; title: string; goal_id: number | null }[]>('/projects') });
   const calendarSummary = useQuery({ queryKey: queryKeys.calendarSummary(today.slice(0, 7)), queryFn: () => api<CalendarSummary>('/calendar?month=' + today.slice(0, 7)) });
   const selfControl = useQuery({ queryKey: queryKeys.selfControl(today), queryFn: () => api<SelfControlSummary>('/self-control?date=' + today) });
   const announcements = useQuery({ queryKey: queryKeys.announcements, queryFn: () => api<AnnouncementFeed>('/announcements') });
@@ -360,8 +362,36 @@ export function TodayPage() {
     </div>
     </section>
 
+    <section className="atlas-life-overview" aria-label="Life constellation and connected workspaces">
+      <div className="atlas-life-overview__intro">
+        <div><span className="eyebrow">YOUR LIFE, CONNECTED</span><h2>Life Constellation</h2><p>See how your goals, projects and learning paths connect. Select a point to jump straight to the work behind it.</p></div>
+        <Link to="/goals" className="atlas-life-overview__link">Explore your direction <ArrowRight size={14}/></Link>
+      </div>
+      <LifeConstellation
+        goals={(goals.data || []).filter(goal => goal.status !== 'archived').map(({id,title}) => ({id,title}))}
+        projects={(projects.data || []).map(({id,title,goal_id}) => ({id,title,goal_id}))}
+        paths={(learning.data || []).map(({id,title,goal_id}) => ({id,title,goal_id}))}
+      />
+      <div className="atlas-connected-workspaces">
+        <div className="atlas-connected-workspaces__heading"><span className="eyebrow">THE WORKSPACES</span><span>One system · distinct places to work</span></div>
+        <div className="atlas-connected-workspaces__grid">
+          <Link to="/student-life"><span>01 / STUDENT OS</span><b>Academic command</b><small>Courses, assignments, deadlines and study focus.</small><ArrowRight size={14}/></Link>
+          <Link to="/learning-library"><span>02 / SECOND BRAIN</span><b>Knowledge vault</b><small>Learning paths, lessons and ideas worth keeping.</small><ArrowRight size={14}/></Link>
+          <Link to="/studio"><span>03 / FOUNDER OS</span><b>Agency studio</b><small>Business direction, projects and delivery.</small><ArrowRight size={14}/></Link>
+          <Link to="/finance"><span>04 / FINANCE</span><b>Capital ledger</b><small>Income, spending and monthly cash-flow records.</small><ArrowRight size={14}/></Link>
+          <Link to="/growth"><span>05 / REVIEW</span><b>Reflection & insight</b><small>Review your patterns, decisions and next direction.</small><ArrowRight size={14}/></Link>
+        </div>
+      </div>
+    </section>
+
     <section className="residence-band residence-band--execution" aria-label="Today's execution">
-      <div className="residence-band-heading"><span className="eyebrow">03 / MOVE TODAY FORWARD</span><p>Turn today's direction into deliberate action.</p></div>
+      <div className="residence-band-heading atlas-day-motion__heading"><span className="eyebrow">YOUR DAY, IN MOTION</span><h2>Move the important things forward.</h2><p>A simple sequence for turning intention into meaningful work, learning and reflection.</p></div>
+      <div className="atlas-day-motion" aria-label="Daily flow">
+        <div data-state={dailyReview?.alignment_complete ? 'complete' : 'current'}><span>01</span><b>Align</b><small>{dailyReview?.alignment_complete ? 'Intention saved' : 'Set your direction'}</small></div>
+        <div data-state={pinnedPriorityTasks.some(task => !!task.done) ? 'complete' : 'current'}><span>02</span><b>Execute</b><small>{pinnedPriorityTasks.filter(task => !!task.done).length} of {pinnedPriorityTasks.length || 3} priorities moved</small></div>
+        <div data-state={completedFocusBlocks > 0 ? 'complete' : 'upcoming'}><span>03</span><b>Learn & focus</b><small>{completedFocusBlocks} focus sessions recorded</small></div>
+        <div data-state={dailyReview?.shutdown_complete ? 'complete' : 'upcoming'}><span>04</span><b>Review</b><small>{dailyReview?.shutdown_complete ? 'Day closed' : 'Leave tomorrow clearer'}</small></div>
+      </div>
       <div className="residence-grid">
       <section className="residence-main-column">
         <Card className={"residence-pinned-priorities"+(prioritiesCompleted?" is-harmonically-locked":"")}>
