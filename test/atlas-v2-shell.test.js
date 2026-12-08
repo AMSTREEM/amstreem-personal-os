@@ -5,14 +5,11 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
-test('authenticated non-Qur\'an routes use the independent Atlas v2 shell', () => {
-  const app = read('client/src/App.tsx');
-  const shell = read('client/src/components/AtlasV2Shell.tsx');
-  assert.match(app, /<Route element={<AtlasV2Shell \/>}>/);
-  assert.match(app, /<Route path="\/quran" element={<AppShell \/>}>/);
-  assert.match(app, /<Route index element={<QuranPage \/>} \/>/);
-  assert.match(shell, /className="atlas-v2 a-shell"/);
-  assert.match(shell, /<Outlet \/>/);
+test('authenticated destinations use the production AppShell and keep Qur’an on its own route', () => {
+ const app=read('client/src/App.tsx'),shell=read('client/src/components/AppShell.tsx');
+ assert.match(app,/<Route element={<AppShell \/}>/); assert.match(app,/<Route path="\/quran" element={<AppShell \/}>/); assert.match(app,/<Route index element={<QuranPage \/>} \/>/);
+ assert.match(shell,/className=\{'sidebar '/); assert.match(shell,/<Outlet \/>/);
+ for(const d of ["label: 'Home'","label: 'Actions'","label: 'Goals'","label: 'Focus'","label: 'Growth'","label: 'Calendar'"])assert.ok(shell.includes(d));
 });
 
 test('new shell exposes all four rooms, specialist Qur\'an access, and account controls', () => {
