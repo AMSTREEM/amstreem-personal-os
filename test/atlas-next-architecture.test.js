@@ -51,7 +51,7 @@ test('project, task, calendar, focus and review records can be linked', () => {
 test('six production destinations lead the workspace while Atlas v2 tools remain accessible', () => {
  const shell=read('client/src/components/AppShell.tsx'),settings=read('client/src/pages/SettingsPage.tsx'),server=read('server.js');
  for(const d of ['Home','Actions','Goals','Focus','Growth','Calendar'])assert.ok(shell.includes("label: '"+d+"'"),'Missing primary '+d);
- assert.match(shell,/const rooms = \[/); assert.match(shell,/rooms\.map\(item =>/);
+ assert.match(shell,/const rooms = \[/); assert.match(shell,/rooms\.map\(\(item/);
  for(const t of ['Life Blueprint','Daily Rhythm','Student Life','Studio','Finance','Faith & Spirituality','Habits & Self-Control','Education & Learning','Projects & Milestones','Reviews & Insights'])assert.ok(shell.includes("label: '"+t+"'"),'Missing tool '+t);
  assert.match(shell,/commandDestinations/); assert.match(shell,/mobile-more-drawer/); assert.match(shell,/atlas-mobile-dock/); assert.match(shell,/to="\/quran"/);
  assert.match(settings,/Your life areas/); assert.match(settings,/life_areas: selectedLifeAreas/); assert.match(server,/'life_areas'/); assert.match(server,/Choose at least one valid life area/);
