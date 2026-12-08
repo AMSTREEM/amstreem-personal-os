@@ -7,8 +7,8 @@ const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 test('Qur’an remains isolated from the production-style Home and specialist feature routes', () => {
  const app=read('client/src/App.tsx'),shell=read('client/src/components/AppShell.tsx'),quran=read('client/src/pages/QuranPage.tsx');
- assert.ok(app.includes('path="/quran" element={<AppShell />}>')); assert.ok(app.includes('<Route index element={<QuranPage />} />'));
- assert.match(quran,/QuranMushafReader/); assert.match(shell,/to="\/quran"/); assert.match(shell,/PERSONAL TOOLS/); assert.doesNotMatch(quran,/atlas-v2 a-/);
+ assert.ok(app.includes('<Route element={<AppShell />}>')); assert.ok(app.includes('path="/quran" element={<SuspendedPage><QuranPage /></SuspendedPage>}'));
+ assert.match(quran,/QuranMushafReader/); assert.match(shell,/to="\/quran"/); assert.match(shell,/More personal tools/); assert.doesNotMatch(quran,/atlas-v2 a-/);
 });
 
 test('Qur\'an reader files and global legacy stylesheet remain unchanged by v2 styling', () => {
