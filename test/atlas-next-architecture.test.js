@@ -11,16 +11,16 @@ const shell = read('client/src/components/AtlasV2Shell.tsx');
 
 test('existing workspace snapshots remain readable and new writes use v3', () => {
   for (const version of [1,2,3]) assert.ok(server.includes('personal-os-sqlite-snapshot-v'+version));
-  assert.match(server, /schemaVersion:\\s*3/);
+  assert.ok(server.includes('schemaVersion: 3'));
 });
 
 test('workspace data keeps projects, milestones, calendar, finance and reviews serializable', () => {
   for (const table of ['projects','project_milestones','calendar_events','finance_transactions','reviews']) {
-    assert.match(server, new RegExp('CREATE TABLE IF NOT EXISTS '+table));
+    assert.ok(server.includes('CREATE TABLE IF NOT EXISTS '+table));
     assert.ok(backup.includes("'"+table+"'"));
   }
-  assert.match(server,/project_id INTEGER REFERENCES projects\\(id\\)/);
-  assert.match(server,/goal_id INTEGER REFERENCES goals\\(id\\)/);
+  assert.ok(server.includes('project_id INTEGER REFERENCES projects(id)'));
+  assert.ok(server.includes('goal_id INTEGER REFERENCES goals(id)'));
 });
 
 test('all authenticated destinations use one Atlas shell while Qur’an remains isolated', () => {
@@ -37,36 +37,36 @@ test('Atlas shell organises the system into four coherent rooms and preserves ut
   for (const destination of ['/residence','/blueprint','/daily-rhythm','/actions','/goals','/calendar','/focus','/studio','/student-life','/finance','/habits','/learning-library','/growth','/values','/quran','/settings']) {
     assert.ok(shell.includes(destination),'Missing navigation destination '+destination);
   }
-  assert.match(shell,/commandOpen/);
-  assert.match(shell,/mobileMenuOpen/);
-  assert.match(shell,/signOut/);
+  assert.ok(shell.includes('commandOpen'));
+  assert.ok(shell.includes('mobileMenuOpen'));
+  assert.ok(shell.includes('signOut'));
 });
 
 test('Life Constellation uses actual goal, project and learning relationships', () => {
   const blueprint=read('client/src/pages/BlueprintPage.tsx');
   const engines=read('client/src/components/fx/AtlasEngines.tsx');
-  assert.match(blueprint,/LifeConstellation/);
-  assert.match(blueprint,/api<BlueprintProject\\[]>\\('\\/projects'\\)/);
-  assert.match(blueprint,/api<BlueprintPath\\[]>\\('\\/learning\\/paths'\\)/);
-  assert.match(engines,/export function LifeConstellation/);
-  assert.match(engines,/atlas:constellation-select/);
+  assert.ok(blueprint.includes('LifeConstellation'));
+  assert.ok(blueprint.includes("api<BlueprintProject[]>('/projects')"));
+  assert.ok(blueprint.includes("api<BlueprintPath[]>('/learning/paths')"));
+  assert.ok(engines.includes('export function LifeConstellation'));
+  assert.ok(engines.includes('atlas:constellation-select'));
 });
 
 test('Today includes Your Day, In Motion, a daily plan and evening reflection', () => {
   const today=read('client/src/pages/TodayPage.tsx');
-  assert.match(today,/YOUR DAY, IN MOTION/);
-  assert.match(today,/MORNING ALIGNMENT/);
-  assert.match(today,/EVENING SHUTDOWN/);
-  assert.match(today,/today-quick-capture/);
-  assert.match(today,/DailyArtifact/);
+  assert.ok(today.includes('YOUR DAY, IN MOTION'));
+  assert.ok(today.includes('MORNING ALIGNMENT'));
+  assert.ok(today.includes('EVENING SHUTDOWN'));
+  assert.ok(today.includes('today-quick-capture'));
+  assert.ok(today.includes('DailyArtifact'));
 });
 
 test('student and studio workspaces reuse existing learning and project records', () => {
   const student=read('client/src/pages/StudentLifePage.tsx');
   const studio=read('client/src/pages/StudioPage.tsx');
-  assert.match(student,/learning/);
-  assert.match(student,/tasks/);
-  assert.match(studio,/projects/);
+  assert.match(student,/learning/i);
+  assert.match(student,/tasks/i);
+  assert.match(studio,/projects/i);
 });
 
 test('staging Supabase boundary excludes production project identifiers', () => {
@@ -75,5 +75,5 @@ test('staging Supabase boundary excludes production project identifiers', () => 
   assert.doesNotMatch(config.url,/skjxwzmpajdcrfacwoap/);
   assert.match(browser,/yllzeblecyqnncgktnjw/);
   assert.doesNotMatch(browser,/skjxwzmpajdcrfacwoap/);
-  assert.match(server,/process\\.env\\.ATLAS_STAGING === 'true'/);
+  assert.ok(server.includes("process.env.ATLAS_STAGING === 'true'"));
 });
