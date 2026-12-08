@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
+import { LifeConstellation } from '../components/fx/AtlasEngines';
 import { ArrowRight, Archive, BookOpen, BriefcaseBusiness, Compass, Focus, Heart, Inbox, Layers3, Leaf, Target, TrendingUp, Users, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import './blueprint.css';
 
+type BlueprintProject = { id: number; title: string; goal_id: number | null };
+type BlueprintPath = { id: number; title: string; goal_id: number | null };
 type BlueprintGoal = {
   id: number;
   title: string;
@@ -32,7 +35,11 @@ function formatFocus(minutes: number) {
 export function BlueprintPage() {
   const [selectedArea, setSelectedArea] = useState('all');
   const goalsQuery = useQuery({ queryKey: ['goals'], queryFn: () => api<BlueprintGoal[]>('/goals') });
+  const projectsQuery = useQuery({ queryKey: ['projects'], queryFn: () => api<BlueprintProject[]>('/projects') });
+  const pathsQuery = useQuery({ queryKey: ['learning-paths'], queryFn: () => api<BlueprintPath[]>('/learning/paths') });
   const goals = goalsQuery.data || [];
+  const projects = projectsQuery.data || [];
+  const paths = pathsQuery.data || [];
   const visibleGoals = goals.filter(goal => goal.status !== 'archived');
   const activeGoals = visibleGoals.filter(goal => goal.status === 'active');
   const areas = useMemo(() => [...new Set(visibleGoals.map(goal => goal.category?.trim() || 'Personal'))].sort((a, b) => a.localeCompare(b)), [visibleGoals]);
@@ -59,6 +66,19 @@ export function BlueprintPage() {
         <article><span><Layers3 size={16}/></span><small>Life areas in motion</small><strong>{isLoading ? '—' : areas.length}</strong></article>
         <article><span><TrendingUp size={16}/></span><small>Goals with linked work</small><strong>{isLoading ? '—' : goalsWithWork}</strong></article>
         <article><span><Focus size={16}/></span><small>Focus invested</small><strong>{isLoading ? '—' : formatFocus(focusMinutes)}</strong></article>
+      </section>
+
+      <section className="atlas-blueprint__constellation" aria-label="Connected life map">
+        <div className="atlas-blueprint__section-head">
+          <div><span className="atlas-blueprint__eyebrow">LIVE MAP / YOUR WORK, CONNECTED</span><h2>See the relationships between your goals, projects and learning.</h2><p>Choose an outcome in the constellation to jump to its connected workspace. The map is built from your actual records.</p></div>
+          <Link to="/goals" className="atlas-blueprint__manage">Explore connected work <ArrowRight size={14}/></Link>
+        </div>
+        <LifeConstellation
+          goals={goals.map(({id,title})=>({id,title}))}
+          projects={projects.map(({id,title,goal_id})=>({id,title,goal_id}))}
+          paths={paths.map(({id,title,goal_id})=>({id,title,goal_id}))}
+        />
+        {(projectsQuery.isError || pathsQuery.isError) && <p className="atlas-blueprint__error" role="status">Some connections could not be loaded. Your saved goals remain available below.</p>}
       </section>
 
       <section className="atlas-blueprint__areas">
