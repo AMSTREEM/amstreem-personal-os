@@ -31,11 +31,7 @@ const rooms = [
 ];
 
 const commandDestinations = [
-  { label: 'Life Blueprint', detail: 'See the outcomes and life areas you are building towards', to: '/blueprint', icon: Compass },
-  { label: 'Daily Rhythm', detail: 'Daily check-in, faith and personal practices', to: '/daily-rhythm', icon: MoonStar },
-  { label: 'Student Life', detail: 'Organise courses, classes and academic work', to: '/student-life', icon: GraduationCap },
-  { label: 'Studio', detail: 'Learning workspace and focused study', to: '/studio', icon: BookOpen },
-  { label: 'Finance', detail: 'Track financial activity and progress', to: '/finance', icon: TrendingUp },
+  { label: 'Life Constellation', detail: 'See how your life areas, goals and projects connect', to: '/blueprint', icon: Compass },
   { label: 'Faith & Spirituality', detail: 'Qur’an, daily practice and spiritual reflection', to: '/values', icon: MoonStar },
   { label: 'Habits & Self-Control', detail: 'Build routines and personal commitments', to: '/habits', icon: Heart },
   { label: 'Education & Learning', detail: 'Learning paths, lessons and private library', to: '/learning-library', icon: GraduationCap },
