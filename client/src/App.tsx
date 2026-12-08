@@ -5,8 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
 import { AuthPage } from './components/AuthPage';
 import { AppShell } from './components/AppShell';
-import { AtlasV2Shell } from './components/AtlasV2Shell';
-import { QuranPage } from './pages/QuranPage';
+const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
 import { PasswordRecoveryPage } from './pages/PasswordRecoveryPage';
 import { SignupThankYouPage } from './components/SignupThankYouPage';
 
@@ -49,15 +48,11 @@ export function App() {
   if (!session) return <AuthPage />;
   if (signupConfirmationPending) return <SignupThankYouPage onContinue={continueAfterSignup} />;
   return <Routes>
-    {/* The protected Qur'an reader retains its existing shell and exact implementation. */}
-    <Route path="/quran" element={<AppShell />}>
-      <Route index element={<QuranPage />} />
-    </Route>
-
-    {/* Every other authenticated destination now uses the clean-slate Atlas v2 shell. */}
-    <Route element={<AtlasV2Shell />}>
+    {/* Keep the original production Amstreem Atlas shell for every authenticated workspace. */}
+    <Route element={<AppShell />}>
       <Route index element={<Navigate to="/residence" replace />} />
       <Route path="/residence" element={<SuspendedPage><TodayPage /></SuspendedPage>} />
+      <Route path="/quran" element={<SuspendedPage><QuranPage /></SuspendedPage>} />
       <Route path="/blueprint" element={<SuspendedPage><BlueprintPage /></SuspendedPage>} />
       <Route path="/daily-rhythm" element={<SuspendedPage><DailyRhythmV2Page /></SuspendedPage>} />
       <Route path="/home" element={<LegacyRedirect to="/residence" />} />
@@ -84,8 +79,8 @@ export function App() {
       <Route path="/learning" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/library" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/settings" element={<SuspendedPage><SettingsPage /></SuspendedPage>} />
-      <Route path="/admin" element={role === 'admin' ? <SuspendedPage><AdminPage /></SuspendedPage> : <Navigate to="/daily-rhythm" replace />} />
-      <Route path="*" element={<Navigate to="/daily-rhythm" replace />} />
+      <Route path="/admin" element={role === 'admin' ? <SuspendedPage><AdminPage /></SuspendedPage> : <Navigate to="/residence" replace />} />
+      <Route path="*" element={<Navigate to="/residence" replace />} />
     </Route>
   </Routes>;
 }
