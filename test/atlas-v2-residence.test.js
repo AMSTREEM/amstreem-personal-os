@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-test('Residence route uses the clean-slate v2 dashboard', async () => {
-  const app = await readFile(new URL('../client/src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /const ResidenceV2Page = lazy\(\(\) => import\('\.\/pages\/ResidenceV2Page'/);
-  assert.match(app, /path="\/residence" element={<SuspendedPage><ResidenceV2Page \/><\/SuspendedPage>}/);
+test('Residence route uses the production Home page', async () => {
+ const app=await readFile(new URL('../client/src/App.tsx',import.meta.url),'utf8');
+ assert.match(app,/const TodayPage = lazy\(\(\) => import\('\.\/pages\/TodayPage'/);
+ assert.match(app,/path="\/residence" element={<SuspendedPage><TodayPage \/><\/SuspendedPage>}/);
 });
 
 test('Qur’an route remains mounted through the original reader shell', async () => {
