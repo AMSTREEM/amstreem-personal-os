@@ -45,9 +45,9 @@ export function BlueprintPage() {
     <main className="atlas-blueprint page-container">
       <header className="atlas-blueprint__header">
         <div>
-          <span className="atlas-blueprint__eyebrow"><Compass size={13} /> YOUR LIFE BLUEPRINT</span>
-          <h1>Give your ambition <em>a direction.</em></h1>
-          <p>A living map of the outcomes you're working towards. Start with what matters, then connect it to real work.</p>
+          <span className="atlas-blueprint__eyebrow"><Compass size={13} /> YOUR LIFE, CONNECTED</span>
+          <h1>Life <em>Constellation.</em></h1>
+          <p>A living map of the ten areas that make up your life — and the goals, projects, knowledge and actions connecting them. Start with what matters, then let the system show how the pieces relate.</p>
         </div>
         <Link className="atlas-blueprint__create" to="/goals">Shape your goals <ArrowRight size={15} /></Link>
       </header>
@@ -63,7 +63,7 @@ export function BlueprintPage() {
 
       <section className="atlas-blueprint__areas">
         <div className="atlas-blueprint__section-head">
-          <div><span className="atlas-blueprint__eyebrow">01 / YOUR AREAS</span><h2>Where you are building</h2><p>Areas are drawn from the categories you've already chosen for your goals.</p></div>
+          <div><span className="atlas-blueprint__eyebrow">01 / YOUR LIFE AREAS</span><h2>Ten dimensions. One connected life.</h2><p>These are the homes for your responsibilities, interests, relationships and ambitions. Your records stay connected across the system.</p></div>
           <span className="atlas-blueprint__section-count">{areas.length} {areas.length === 1 ? 'area' : 'areas'}</span>
         </div>
         {isLoading ? <div className="atlas-blueprint__area-skeleton"><i/><i/><i/></div> : areas.length ? (
@@ -119,7 +119,7 @@ export function BlueprintPage() {
 
       <section className="atlas-blueprint__second-brain">
         <div className="atlas-blueprint__section-head">
-          <div><span className="atlas-blueprint__eyebrow">03 / YOUR SECOND BRAIN</span><h2>Ten places for the things that make up your life</h2><p>Organise information by the part of life it belongs to. Capture first; organise when you have space.</p></div>
+          <div><span className="atlas-blueprint__eyebrow">03 / SECOND BRAIN</span><h2>A home for everything worth keeping.</h2><p>Ten life-based libraries organise your knowledge and responsibilities. PARA keeps active work, ongoing areas, useful resources and archives distinct.</p></div>
           <Link to="/actions" className="atlas-blueprint__manage">Open capture inbox <ArrowRight size={14}/></Link>
         </div>
         <div className="atlas-blueprint__folder-grid">
@@ -148,7 +148,7 @@ export function BlueprintPage() {
 
       <section className="atlas-blueprint__operating-system">
         <div className="atlas-blueprint__section-head">
-          <div><span className="atlas-blueprint__eyebrow">05 / HOW THE SYSTEM RUNS</span><h2>One operating logic. Three complementary methods.</h2><p>PARA files information, GTD moves commitments forward, and Working Out Loud turns progress into learning.</p></div>
+          <div><span className="atlas-blueprint__eyebrow">05 / THE OPERATING LOGIC</span><h2>One system. Four complementary practices.</h2><p>Life areas define what matters. PARA gives information a home. GTD moves commitments forward. Working Out Loud turns progress into learning and connection.</p></div>
         </div>
         <div className="atlas-blueprint__para-grid">
           <Link to="/goals"><span>01 / PARA</span><b>Projects</b><small>Active outcomes with a finish line.</small><ArrowRight size={14}/></Link>
