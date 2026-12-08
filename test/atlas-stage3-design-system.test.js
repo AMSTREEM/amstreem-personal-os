@@ -18,7 +18,7 @@ test('Atlas v2 design foundation defines semantic tokens and four supported them
 
 test('Atlas v2 shell owns responsive room navigation and keyboard access', () => {
   const shell = read('client/src/components/AtlasV2Shell.tsx');
-  for (const room of ['Residence', 'Daily rhythm', 'Execution', 'Growth']) {
+  for (const room of ['Today', 'Organise', 'Build', 'Grow']) {
     assert.ok(shell.includes(room), 'Missing room ' + room);
   }
   assert.match(shell, /aria-label="Main navigation"/);
