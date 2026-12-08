@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 test('authenticated destinations use the production AppShell and keep Qur’an on its own route', () => {
  const app=read('client/src/App.tsx'),shell=read('client/src/components/AppShell.tsx');
- assert.match(app, /<Route element={<AppShell \/}>/); assert.match(app, /path="\/quran" element={<AppShell \/}>/); assert.match(app, /<Route index element={<QuranPage \/>} \/>/);
+ assert.ok(app.includes('<Route element={<AppShell />}>')); assert.ok(app.includes('<Route path="/quran" element={<AppShell />}>')); assert.ok(app.includes('<Route index element={<QuranPage />} />'));
  assert.match(shell,/className=\{'sidebar '/); assert.match(shell,/<Outlet \/>/);
  for(const d of ["label: 'Home'","label: 'Actions'","label: 'Goals'","label: 'Focus'","label: 'Growth'","label: 'Calendar'"])assert.ok(shell.includes(d));
 });
