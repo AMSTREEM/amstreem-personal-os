@@ -64,10 +64,10 @@ export function App() {
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<SuspendedPage><ValuesPage /></SuspendedPage>} />
       <Route path="/habits" element={<SuspendedPage><HabitsSelfControlView /></SuspendedPage>} />
-      <Route path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>} />
+      <Route path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>} />
       <Route path="/execution" element={<LegacyRedirect to="/actions" />} />
       <Route path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>} />
-      <Route path="/calendar" element={<SuspendedPage><CalendarPage /></SuspendedPage>} />
+      <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
       <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/studio" element={<SuspendedPage><StudioPage /></SuspendedPage>} />
       <Route path="/finance" element={<SuspendedPage><FinancePage /></SuspendedPage>} />
