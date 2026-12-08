@@ -7,7 +7,7 @@ import { AnimatedMetric } from '../components/AnimatedMetric';
 import { MagneticDotField } from '../components/fx/MagneticDotField';
 import { OdometerNumber } from '../components/fx/OdometerNumber';
 import { triggerSparkBurst } from '../components/fx/SparkBurst';
-import { FerrofluidCore, LifeConstellation } from '../components/fx/AtlasEngines';
+import { FerrofluidCore } from '../components/fx/AtlasEngines';
 import { CelestialHorizon } from '../components/fx/FlagshipInstruments';
 import { RitualDeck } from '../components/fx/RitualDeck';
 import { DailyArtifact } from '../components/fx/DailyArtifact';
@@ -15,11 +15,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, CalendarDays, Flame, FolderKanban, Heart, MoonStar, Plus, ShieldCheck, Sparkles, Sun, Target, Timer, Zap } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, json } from '../lib/api';
-import { queryKeys } from '../lib/queryKeys';
-// The calendar-summary cache key is preserved through queryKeys.calendarSummary().
 import { Card, EmptyState, PageHeader } from '../components/ui';
 import { useAuth } from '../auth/AuthProvider';
-import './today-command.css';
 
 type Task = { id: number; title: string; detail: string; due_date: string | null; done: number; goal_title?: string | null; project_title?: string | null };
 type Habit = { id: number; title: string; emoji: string; done: number; goal_title?: string | null };
@@ -103,7 +100,7 @@ export function TodayPage() {
   const [timer, setTimer] = useState<StoredTimer>(readTimer);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const tick = window.setInterval(() => setWallClock(Date.now()), 30000); return () => window.clearInterval(tick); }, []);
-  const settings = useQuery({ queryKey: queryKeys.settings, queryFn: () => api<Settings>('/settings') });
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') });
   const religion = settings.data?.faith_tradition || settings.data?.religion || 'none';
   let selectedLifeAreas: string[] = lifeAreaCards.map(area => area.id);
   try {
@@ -112,64 +109,63 @@ export function TodayPage() {
   } catch { /* Existing workspaces retain the full default set. */ }
   let showCalendar = true;
   if (settings.data?.features) { try { showCalendar = JSON.parse(settings.data.features).includes('calendar'); } catch { showCalendar = true; } }
-  const dailyReviews = useQuery({ queryKey: queryKeys.reviews('daily'), queryFn: () => api<DailyReview[]>('/reviews?period=daily') });
+  const dailyReviews = useQuery({ queryKey: ['reviews', 'daily'], queryFn: () => api<DailyReview[]>('/reviews?period=daily') });
   const dailyReview = dailyReviews.data?.find(item => item.period_start === today);
   const yesterdayDate = new Date(today + 'T12:00:00'); yesterdayDate.setDate(yesterdayDate.getDate() - 1);
   const yesterdayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(yesterdayDate);
   const yesterdayReview = dailyReviews.data?.find(item => item.period_start === yesterdayKey);
-  const overview = useQuery({ queryKey: queryKeys.overview, queryFn: () => api<Overview>('/overview') });
-  const focusSessions = useQuery({ queryKey: queryKeys.sessions, queryFn: () => api<FocusSession[]>('/sessions') });
-  const tasks = useQuery({ queryKey: queryKeys.tasks, queryFn: () => api<Task[]>('/tasks') });
-  const habits = useQuery({ queryKey: queryKeys.habits(today), queryFn: () => api<Habit[]>('/habits?date=' + today) });
-  const deen = useQuery({ queryKey: queryKeys.deen(today), queryFn: () => api<Deen>('/deen/summary?date=' + today), enabled: religion === 'islam' });
-  const faith = useQuery({ queryKey: queryKeys.faith(today), queryFn: () => api<Faith[]>('/faith?date=' + today), enabled: religion === 'christianity' });
-  const rhythmSummary = useQuery({ queryKey: queryKeys.rhythmSummary(today), queryFn: () => api<RhythmSummary>('/rhythm/summary?date=' + today) });
-  const learning = useQuery({ queryKey: queryKeys.learningPaths, queryFn: () => api<{ id: number; title: string; goal_id: number | null; lessons: { id: number; title: string; status: string }[] }[]>('/learning/paths') });
-  const goals = useQuery({ queryKey: queryKeys.goals, queryFn: () => api<Goal[]>('/goals') });
-  const projects = useQuery({ queryKey: ['projects'], queryFn: () => api<{ id: number; title: string; goal_id: number | null }[]>('/projects') });
-  const calendarSummary = useQuery({ queryKey: queryKeys.calendarSummary(today.slice(0, 7)), queryFn: () => api<CalendarSummary>('/calendar?month=' + today.slice(0, 7)) });
-  const selfControl = useQuery({ queryKey: queryKeys.selfControl(today), queryFn: () => api<SelfControlSummary>('/self-control?date=' + today) });
-  const announcements = useQuery({ queryKey: queryKeys.announcements, queryFn: () => api<AnnouncementFeed>('/announcements') });
+  const overview = useQuery({ queryKey: ['overview'], queryFn: () => api<Overview>('/overview') });
+  const focusSessions = useQuery({ queryKey: ['sessions'], queryFn: () => api<FocusSession[]>('/sessions') });
+  const tasks = useQuery({ queryKey: ['tasks'], queryFn: () => api<Task[]>('/tasks') });
+  const habits = useQuery({ queryKey: ['habits', today], queryFn: () => api<Habit[]>('/habits?date=' + today) });
+  const deen = useQuery({ queryKey: ['deen', today], queryFn: () => api<Deen>('/deen/summary?date=' + today), enabled: religion === 'islam' });
+  const faith = useQuery({ queryKey: ['faith', today], queryFn: () => api<Faith[]>('/faith?date=' + today), enabled: religion === 'christianity' });
+  const rhythmSummary = useQuery({ queryKey: ['rhythm-summary', today], queryFn: () => api<RhythmSummary>('/rhythm/summary?date=' + today) });
+  const learning = useQuery({ queryKey: ['learning-paths'], queryFn: () => api<{ id: number; title: string; lessons: { id: number; title: string; status: string }[] }[]>('/learning/paths'), enabled: !!timer.lessonId || rhythm === 'day' });
+  const goals = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });
+  const calendarSummary = useQuery({ queryKey: ['calendar-summary', today.slice(0, 7)], queryFn: () => api<CalendarSummary>('/calendar?month=' + today.slice(0, 7)) });
+  const selfControl = useQuery({ queryKey: ['self-control', today], queryFn: () => api<SelfControlSummary>('/self-control?date=' + today) });
+  const announcements = useQuery({ queryKey: ['announcements'], queryFn: () => api<AnnouncementFeed>('/announcements') });
 
   const saveDaily = useMutation({
     mutationFn: (payload: Partial<DailyReview>) => api<DailyReview>('/reviews', json('POST', {
       period_type: 'daily', period_start: today, period_end: today, ...payload
     })),
-    onSuccess: (_data, variables) => { void client.invalidateQueries({ queryKey: queryKeys.reviews('daily') }); if (variables.alignment_complete === 1) setEditingAlignment(false); }
+    onSuccess: (_data, variables) => { void client.invalidateQueries({ queryKey: ['reviews', 'daily'] }); if (variables.alignment_complete === 1) setEditingAlignment(false); }
   });
 
   const addTask = useMutation({
     mutationFn: () => api<Task>('/tasks', json('POST', { title: quickTask.trim(), category: 'Personal', due_date: today })),
-    onSuccess: () => { setQuickTask(''); void client.invalidateQueries({ queryKey: queryKeys.tasks }); void client.invalidateQueries({ queryKey: queryKeys.overview }); }
+    onSuccess: () => { setQuickTask(''); void client.invalidateQueries({ queryKey: ['tasks'] }); void client.invalidateQueries({ queryKey: ['overview'] }); }
   });
   const toggleTask = useMutation({
     mutationFn: (task: Task) => api<Task>('/tasks/' + task.id, json('PATCH', { done: !task.done })),
     onMutate: async task => {
       if (!task.done) { playAtlasFeedback('tick'); triggerSparkBurst(window.innerWidth/2, window.innerHeight*.44); }
-      await client.cancelQueries({ queryKey: queryKeys.tasks });
-      const previous = client.getQueryData<Task[]>(queryKeys.tasks);
-      client.setQueryData<Task[]>(queryKeys.tasks, current => current?.map(item => item.id === task.id ? { ...item, done: task.done ? 0 : 1 } : item));
+      await client.cancelQueries({ queryKey: ['tasks'] });
+      const previous = client.getQueryData<Task[]>(['tasks']);
+      client.setQueryData<Task[]>(['tasks'], current => current?.map(item => item.id === task.id ? { ...item, done: task.done ? 0 : 1 } : item));
       return { previous };
     },
-    onError: (_error, _task, context) => { if (context?.previous) client.setQueryData(queryKeys.tasks, context.previous); },
-    onSettled: () => { void client.invalidateQueries({ queryKey: queryKeys.tasks }); void client.invalidateQueries({ queryKey: queryKeys.overview }); }
+    onError: (_error, _task, context) => { if (context?.previous) client.setQueryData(['tasks'], context.previous); },
+    onSettled: () => { void client.invalidateQueries({ queryKey: ['tasks'] }); void client.invalidateQueries({ queryKey: ['overview'] }); }
   });
   const toggleHabit = useMutation({
     onMutate: habit => { if (!habit.done) { playAtlasFeedback('tick'); triggerSparkBurst(window.innerWidth/2, window.innerHeight*.44); } },
     mutationFn: (habit: Habit) => api('/habits/' + habit.id + '/toggle', json('POST', { date: today })),
-    onSuccess: () => { void client.invalidateQueries({ queryKey: queryKeys.habits(today) }); void client.invalidateQueries({ queryKey: queryKeys.selfControl() }); void client.invalidateQueries({ queryKey: queryKeys.overview }); }
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['habits', today] }); void client.invalidateQueries({ queryKey: ['self-control'] }); void client.invalidateQueries({ queryKey: ['overview'] }); }
   });
   const togglePrayer = useMutation({
     onMutate: item => { if (!item.completed) { playAtlasFeedback('tick'); triggerSparkBurst(window.innerWidth/2, window.innerHeight*.44); } },
     mutationFn: (item: Prayer) => api('/deen/prayer', json('PATCH', { date: today, prayer: item.prayer, completed: !item.completed })),
-    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.deen(today) })
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['deen', today] })
   });
   const toggleFaith = useMutation({
     onMutate: item => { if (!item.completed) { playAtlasFeedback('tick'); triggerSparkBurst(window.innerWidth/2, window.innerHeight*.44); } },
     mutationFn: (item: Faith) => api('/faith', json('PATCH', { date: today, activity: item.activity, completed: !item.completed })),
-    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.faith(today) })
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['faith', today] })
   });
-  const markAnnouncementRead = useMutation({ mutationFn: (id: number) => api('/announcements/' + id + '/read', json('POST')), onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.announcements }) });
+  const markAnnouncementRead = useMutation({ mutationFn: (id: number) => api('/announcements/' + id + '/read', json('POST')), onSuccess: () => void client.invalidateQueries({ queryKey: ['announcements'] }) });
 
   const habitList = habits.data || [];
   const completedHabits = habitList.filter(habit => habit.done).length;
@@ -362,36 +358,8 @@ export function TodayPage() {
     </div>
     </section>
 
-    <section className="atlas-life-overview" aria-label="Life constellation and connected workspaces">
-      <div className="atlas-life-overview__intro">
-        <div><span className="eyebrow">YOUR LIFE, CONNECTED</span><h2>Life Constellation</h2><p>See how your goals, projects and learning paths connect. Select a point to jump straight to the work behind it.</p></div>
-        <Link to="/goals" className="atlas-life-overview__link">Explore your direction <ArrowRight size={14}/></Link>
-      </div>
-      <LifeConstellation
-        goals={(goals.data || []).filter(goal => goal.status !== 'archived').map(({id,title}) => ({id,title}))}
-        projects={(projects.data || []).map(({id,title,goal_id}) => ({id,title,goal_id}))}
-        paths={(learning.data || []).map(({id,title,goal_id}) => ({id,title,goal_id}))}
-      />
-      <div className="atlas-connected-workspaces">
-        <div className="atlas-connected-workspaces__heading"><span className="eyebrow">THE WORKSPACES</span><span>One system · distinct places to work</span></div>
-        <div className="atlas-connected-workspaces__grid">
-          <Link to="/student-life"><span>01 / STUDENT OS</span><b>Academic command</b><small>Courses, assignments, deadlines and study focus.</small><ArrowRight size={14}/></Link>
-          <Link to="/learning-library"><span>02 / SECOND BRAIN</span><b>Knowledge vault</b><small>Learning paths, lessons and ideas worth keeping.</small><ArrowRight size={14}/></Link>
-          <Link to="/studio"><span>03 / FOUNDER OS</span><b>Agency studio</b><small>Business direction, projects and delivery.</small><ArrowRight size={14}/></Link>
-          <Link to="/finance"><span>04 / FINANCE</span><b>Capital ledger</b><small>Income, spending and monthly cash-flow records.</small><ArrowRight size={14}/></Link>
-          <Link to="/growth"><span>05 / REVIEW</span><b>Reflection & insight</b><small>Review your patterns, decisions and next direction.</small><ArrowRight size={14}/></Link>
-        </div>
-      </div>
-    </section>
-
     <section className="residence-band residence-band--execution" aria-label="Today's execution">
-      <div className="residence-band-heading atlas-day-motion__heading"><span className="eyebrow">YOUR DAY, IN MOTION</span><h2>Move the important things forward.</h2><p>A simple sequence for turning intention into meaningful work, learning and reflection.</p></div>
-      <div className="atlas-day-motion" aria-label="Daily flow">
-        <div data-state={dailyReview?.alignment_complete ? 'complete' : 'current'}><span>01</span><b>Align</b><small>{dailyReview?.alignment_complete ? 'Intention saved' : 'Set your direction'}</small></div>
-        <div data-state={pinnedPriorityTasks.some(task => !!task.done) ? 'complete' : 'current'}><span>02</span><b>Execute</b><small>{pinnedPriorityTasks.filter(task => !!task.done).length} of {pinnedPriorityTasks.length || 3} priorities moved</small></div>
-        <div data-state={completedFocusBlocks > 0 ? 'complete' : 'upcoming'}><span>03</span><b>Learn & focus</b><small>{completedFocusBlocks} focus sessions recorded</small></div>
-        <div data-state={dailyReview?.shutdown_complete ? 'complete' : 'upcoming'}><span>04</span><b>Review</b><small>{dailyReview?.shutdown_complete ? 'Day closed' : 'Leave tomorrow clearer'}</small></div>
-      </div>
+      <div className="residence-band-heading"><span className="eyebrow">03 / MOVE TODAY FORWARD</span><p>Turn today's direction into deliberate action.</p></div>
       <div className="residence-grid">
       <section className="residence-main-column">
         <Card className={"residence-pinned-priorities"+(prioritiesCompleted?" is-harmonically-locked":"")}>
