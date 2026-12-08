@@ -12,20 +12,20 @@ import '../design/shell.css';
 
 const rooms = [
   {
-    id: 'residence', title: 'Residence', caption: 'Your life, in view', icon: House,
-    links: [{ label: 'Overview', to: '/residence' }, { label: 'Life blueprint', to: '/blueprint' }, { label: 'Finance', to: '/finance' }]
+    id: 'today', title: 'Today', caption: 'Your day, in motion', icon: House,
+    links: [{ label: 'Command centre', to: '/residence' }, { label: 'Life constellation', to: '/blueprint' }, { label: 'Daily rhythm', to: '/daily-rhythm' }]
   },
   {
-    id: 'rhythm', title: 'Daily rhythm', caption: 'Make space for what matters', icon: MoonStar,
-    links: [{ label: 'Today', to: '/daily-rhythm' }, { label: 'Values & faith', to: '/values' }, { label: 'Habits', to: '/habits' }]
+    id: 'organise', title: 'Organise', caption: 'Capture, clarify, plan', icon: CheckSquare,
+    links: [{ label: 'Inbox & next actions', to: '/actions' }, { label: 'Goals & projects', to: '/goals' }, { label: 'Calendar', to: '/calendar' }]
   },
   {
-    id: 'execution', title: 'Execution', caption: 'Turn intention into action', icon: CheckSquare,
-    links: [{ label: 'Projects & actions', to: '/actions' }, { label: 'Calendar', to: '/calendar' }, { label: 'Studio', to: '/studio' }]
+    id: 'build', title: 'Build', caption: 'Do meaningful work', icon: Activity,
+    links: [{ label: 'Focus room', to: '/focus' }, { label: 'Studio', to: '/studio' }, { label: 'Student Life', to: '/student-life' }, { label: 'Finance', to: '/finance' }]
   },
   {
-    id: 'growth', title: 'Growth', caption: 'Learn, reflect, evolve', icon: TrendingUp,
-    links: [{ label: 'Goals', to: '/goals' }, { label: 'Learning library', to: '/learning-library' }, { label: 'Student Life', to: '/student-life' }, { label: 'Reviews & insights', to: '/growth' }]
+    id: 'grow', title: 'Grow', caption: 'Learn, reflect, evolve', icon: TrendingUp,
+    links: [{ label: 'Habits & self-control', to: '/habits' }, { label: 'Learning library', to: '/learning-library' }, { label: 'Reviews & insights', to: '/growth' }, { label: 'Faith & values', to: '/values' }]
   }
 ];
 
@@ -35,11 +35,11 @@ const utilityLinks = [
 ];
 
 const pageNames: Record<string, string> = {
-  '/residence': 'Your residence', '/blueprint': 'Life blueprint', '/finance': 'Finance',
-  '/daily-rhythm': 'Daily rhythm', '/values': 'Values & faith',
-  '/habits': 'Habits', '/actions': 'Projects & actions',
+  '/residence': 'Your day, in motion', '/blueprint': 'Life constellation', '/finance': 'Finance',
+  '/daily-rhythm': 'Daily rhythm', '/values': 'Faith & values',
+  '/habits': 'Habits', '/actions': 'Inbox & next actions',
   '/focus': 'Focus workspace', '/calendar': 'Calendar', '/studio': 'Studio',
-  '/goals': 'Goals', '/learning-library': 'Learning library', '/student-life': 'Student Life',
+  '/goals': 'Goals & projects', '/learning-library': 'Learning library', '/student-life': 'Student Life',
   '/growth': 'Reviews & insights', '/settings': 'Settings', '/admin': 'Administration'
 };
 
@@ -164,7 +164,7 @@ export function AtlasV2Shell() {
         <div className="a-topbar__actions">
           <span className="a-topbar__date">{dateLabel()}</span>
           <button className="a-search-trigger" type="button" onClick={() => { setCommandOpen(true); setCommandQuery(''); }}><Search size={15} /><span>Find anything</span><kbd>⌘ K</kbd></button>
-          <button className="a-capture-button" type="button" onClick={() => navigate('/actions')}><Plus size={16} /><span>Actions</span></button>
+          <button className="a-capture-button" type="button" onClick={() => navigate('/actions')}><Plus size={16} /><span>Quick capture</span></button>
           <button className="a-icon-button a-mobile-menu-trigger" type="button" onClick={() => setMobileMenuOpen(value => !value)} aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileMenuOpen} aria-controls="atlas-mobile-drawer">{mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
       </header>
