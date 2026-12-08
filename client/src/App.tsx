@@ -10,6 +10,7 @@ import { PasswordRecoveryPage } from './pages/PasswordRecoveryPage';
 import { SignupThankYouPage } from './components/SignupThankYouPage';
 
 const TodayPage = lazy(() => import('./pages/TodayPage').then(module => ({ default: module.TodayPage })));
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
 const ResidenceV2Page = lazy(() => import('./pages/ResidenceV2Page').then(module => ({ default: module.ResidenceV2Page })));
 const DailyRhythmV2Page = lazy(() => import('./pages/DailyRhythmV2Page').then(module => ({ default: module.DailyRhythmV2Page })));
 const ExecutionV2Page = lazy(() => import('./pages/ExecutionV2Page').then(module => ({ default: module.ExecutionV2Page })));
@@ -55,17 +56,17 @@ export function App() {
     {/* Every other authenticated destination now uses the clean-slate Atlas v2 shell. */}
     <Route element={<AppShell />}>
       <Route index element={<Navigate to="/residence" replace />} />
-      <Route path="/residence" element={<SuspendedPage><ResidenceV2Page /></SuspendedPage>} />
+      <Route path="/residence" element={<SuspendedPage><TodayPage /></SuspendedPage>} />
       <Route path="/blueprint" element={<SuspendedPage><BlueprintPage /></SuspendedPage>} />
       <Route path="/daily-rhythm" element={<SuspendedPage><DailyRhythmV2Page /></SuspendedPage>} />
       <Route path="/home" element={<LegacyRedirect to="/residence" />} />
-      <Route path="/today" element={<LegacyRedirect to="/daily-rhythm" />} />
+      <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<SuspendedPage><ValuesPage /></SuspendedPage>} />
       <Route path="/habits" element={<SuspendedPage><HabitsSelfControlView /></SuspendedPage>} />
-      <Route path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>} />
+      <Route path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>} />
       <Route path="/execution" element={<LegacyRedirect to="/actions" />} />
       <Route path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>} />
-      <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
+      <Route path="/calendar" element={<SuspendedPage><CalendarPage /></SuspendedPage>} />
       <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/studio" element={<SuspendedPage><StudioPage /></SuspendedPage>} />
       <Route path="/finance" element={<SuspendedPage><FinancePage /></SuspendedPage>} />
@@ -77,7 +78,7 @@ export function App() {
       <Route path="/reviews" element={<LegacyRedirect to="/growth" />} />
       <Route path="/rituals" element={<LegacyRedirect to="/habits" />} />
       <Route path="/self-control" element={<LegacyRedirect to="/habits" />} />
-      <Route path="/projects" element={<LegacyRedirect to="/actions" />} />
+      <Route path="/projects" element={<LegacyRedirect to="/goals" />} />
       <Route path="/tasks" element={<LegacyRedirect to="/actions" />} />
       <Route path="/learning" element={<LegacyRedirect to="/learning-library" />} />
       <Route path="/library" element={<LegacyRedirect to="/learning-library" />} />
