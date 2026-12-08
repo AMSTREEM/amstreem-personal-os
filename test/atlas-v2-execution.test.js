@@ -3,21 +3,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
-test('Execution actions use the Atlas v2 clean-slate workspace and preserve task APIs',()=>{
- const app=read('client/src/App.tsx'),page=read('client/src/pages/ExecutionV2Page.tsx'),css=read('client/src/pages/execution-v2.css');
- assert.match(app,/path="\/actions" element={<SuspendedPage><ExecutionV2Page \/><\/SuspendedPage>}/);
- for(const token of ["api<Task[]>('/tasks')","api<Project[]>('/projects')","json('POST'","json('PATCH'","/focus?task=",'queryKeys.tasks'])assert.ok(page.includes(token),token);
- assert.match(page,/aria-label=\{task\.done \? \"Reopen \"\+task\.title : \"Complete \"\+task\.title\}/);
- assert.match(css,/\.atlas-v2 \.a-execution/);
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+test('Actions uses the production FocusWorkspace while preserving task and focus APIs',()=>{
+ const app=read('client/src/App.tsx'),page=read('client/src/components/FocusWorkspace.tsx');
+ assert.match(app,/path="\/actions" element={<SuspendedPage><FocusWorkspace \/><\/SuspendedPage>}/);
+ for(const token of ["api<Task[]>('/tasks')","json('POST'","json('PATCH'","useFocusTimer","updateFocusTimer","session_key"])assert.ok(page.includes(token),token);
+ assert.match(app,/path="\/focus"/); assert.match(page,/function pause\(/); assert.match(page,/function reset\(/);
 });
 
-test('Calendar redesign keeps existing event, month, project and activity data contracts',()=>{
- const app=read('client/src/App.tsx'),page=read('client/src/pages/CalendarV2Page.tsx'),css=read('client/src/pages/execution-v2.css');
- assert.match(app,/path="\/calendar" element={<SuspendedPage><CalendarV2Page \/><\/SuspendedPage>}/);
- for(const token of ["api<Data>('/calendar?month='","api('/calendar/events'","api('/calendar/events/'","api<Project[]>('/projects')",'start_at','streaks'])assert.ok(page.includes(token),token);
- assert.match(page,/a-calendar__grid/);
- assert.match(css,/\.atlas-v2 \.a-calendar/);
+test('Calendar uses the production page while retaining event, month and project data contracts',()=>{
+ const app=read('client/src/App.tsx'),page=read('client/src/pages/CalendarPage.tsx');
+ assert.match(app,/path="\/calendar" element={<SuspendedPage><CalendarPage \/><\/SuspendedPage>}/);
+ for(const token of ["/calendar?month=","/calendar/events",'start_at','project'])assert.ok(page.includes(token),token);
 });
 
 test('Focus route retains the existing timer/session engine while receiving Atlas v2 room styling',()=>{
