@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Compass, Focus, Layers3, Target, TrendingUp } from 'lucide-react';
+import { ArrowRight, Archive, BookOpen, BriefcaseBusiness, Compass, Focus, Heart, Inbox, Layers3, Leaf, Target, TrendingUp, Users, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -114,6 +114,52 @@ export function BlueprintPage() {
             <h3>No outcomes in this area yet.</h3><p>Choose an outcome that would make this part of your life more meaningful.</p><Link to="/goals">Add an outcome <ArrowRight size={14}/></Link>
           </div>
         )}
+      </section>
+
+
+      <section className="atlas-blueprint__second-brain">
+        <div className="atlas-blueprint__section-head">
+          <div><span className="atlas-blueprint__eyebrow">03 / YOUR SECOND BRAIN</span><h2>Ten places for the things that make up your life</h2><p>Organise information by the part of life it belongs to. Capture first; organise when you have space.</p></div>
+          <Link to="/actions" className="atlas-blueprint__manage">Open capture inbox <ArrowRight size={14}/></Link>
+        </div>
+        <div className="atlas-blueprint__folder-grid">
+          <Link to="/habits" className="atlas-blueprint__folder"><span>01</span><Heart size={17}/><b>Personal Development</b><small>Habits, routines, goals, journal, books and courses.</small></Link>
+          <Link to="/learning-library" className="atlas-blueprint__folder"><span>02</span><BookOpen size={17}/><b>Hobbies</b><small>Interests, personal projects, wishlists and media.</small></Link>
+          <Link to="/calendar" className="atlas-blueprint__folder"><span>03</span><Leaf size={17}/><b>Environment</b><small>Home, travel, wardrobe, inventory and surroundings.</small></Link>
+          <Link to="/habits" className="atlas-blueprint__folder"><span>04</span><Heart size={17}/><b>Fitness & Health</b><small>Training, nutrition, recovery and sport.</small></Link>
+          <Link to="/studio" className="atlas-blueprint__folder"><span>05</span><BriefcaseBusiness size={17}/><b>Business</b><small>Projects, marketing, production, clients and operations.</small></Link>
+          <Link to="/finance" className="atlas-blueprint__folder"><span>06</span><Wallet size={17}/><b>Financial</b><small>Income, expenses, assets, liabilities and accounts.</small></Link>
+          <Link to="/growth" className="atlas-blueprint__folder"><span>07</span><Users size={17}/><b>Relationships</b><small>People, contacts, conversations and important moments.</small></Link>
+          <Link to="/learning-library" className="atlas-blueprint__folder"><span>08</span><Layers3 size={17}/><b>Storage</b><small>Documents, links, media, quotes and useful prompts.</small></Link>
+          <Link to="/growth" className="atlas-blueprint__folder"><span>09</span><Archive size={17}/><b>Archive</b><small>Completed, inactive and historical material.</small></Link>
+          <Link to="/actions" className="atlas-blueprint__folder atlas-blueprint__folder--inbox"><span>10</span><Inbox size={17}/><b>Inbox</b><small>Unsorted thoughts, ideas, links and things to process.</small></Link>
+        </div>
+      </section>
+
+      <section className="atlas-blueprint__life-balance">
+        <div className="atlas-blueprint__section-head">
+          <div><span className="atlas-blueprint__eyebrow">04 / WHEEL OF LIFE</span><h2>Check the balance, not just the output.</h2><p>Review these dimensions weekly. No scores are assumed or filled in for you.</p></div>
+          <Link to="/growth" className="atlas-blueprint__manage">Open reviews <ArrowRight size={14}/></Link>
+        </div>
+        <div className="atlas-blueprint__balance-grid">
+          {['Faith & values','Health','Learning','Work & business','Finances','Relationships','Environment','Rest & recreation'].map((area,index)=><div className="atlas-blueprint__balance-item" key={area}><span>{String(index+1).padStart(2,'0')}</span><b>{area}</b><small>Reflect · notice · choose one next step</small></div>)}
+        </div>
+      </section>
+
+      <section className="atlas-blueprint__operating-system">
+        <div className="atlas-blueprint__section-head">
+          <div><span className="atlas-blueprint__eyebrow">05 / HOW THE SYSTEM RUNS</span><h2>One operating logic. Three complementary methods.</h2><p>PARA files information, GTD moves commitments forward, and Working Out Loud turns progress into learning.</p></div>
+        </div>
+        <div className="atlas-blueprint__para-grid">
+          <Link to="/goals"><span>01 / PARA</span><b>Projects</b><small>Active outcomes with a finish line.</small><ArrowRight size={14}/></Link>
+          <Link to="/blueprint"><span>02 / PARA</span><b>Areas</b><small>Ongoing responsibilities to maintain.</small><ArrowRight size={14}/></Link>
+          <Link to="/learning-library"><span>03 / PARA</span><b>Resources</b><small>Reference material and interests to revisit.</small><ArrowRight size={14}/></Link>
+          <Link to="/growth"><span>04 / PARA</span><b>Archives</b><small>Inactive work and material worth preserving.</small><ArrowRight size={14}/></Link>
+        </div>
+        <div className="atlas-blueprint__method-details">
+          <details><summary><span>GTD / Getting Things Done</span><small>Capture → Clarify → Organise → Reflect → Engage</small></summary><div className="atlas-blueprint__method-body"><p><b>Capture</b> everything that has your attention in one inbox. <b>Clarify</b> what it means and whether it needs action. <b>Organise</b> it into next actions, projects, waiting-for or calendar. <b>Reflect</b> through a weekly reset. <b>Engage</b> by choosing the next action that fits your context, time and energy.</p><Link to="/actions">Process your actions <ArrowRight size={13}/></Link></div></details>
+          <details><summary><span>Working Out Loud / WOL</span><small>Relationships · Generosity · Visible work · Discovery · Growth</small></summary><div className="atlas-blueprint__method-body"><p>Work Out Loud even when working independently: keep a visible progress log, write down what you are learning, share useful ideas when appropriate, build genuine relationships over time, and use feedback or reflection to improve. The point is to make work learnable and connected, not to perform for an audience.</p><Link to="/studio">Make work visible in Studio <ArrowRight size={13}/></Link><Link to="/growth">Capture lessons in Reviews <ArrowRight size={13}/></Link></div></details>
+        </div>
       </section>
 
       <footer className="atlas-blueprint__note">
