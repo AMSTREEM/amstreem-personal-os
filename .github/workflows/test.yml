@@ -2,7 +2,7 @@ name: Personal OS checks
 
 on:
   push:
-    branches: [main, audit-and-hardening, atlas-next, atlas-v2, atlas-total-life-system]
+    branches: [main, audit-and-hardening, atlas-next, atlas-v2, atlas-total-life-system, atlas-production-look-restoration]
   pull_request:
     branches: [main, audit-and-hardening, atlas-next, atlas-v2]
 

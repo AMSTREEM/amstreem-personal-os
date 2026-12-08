@@ -6,6 +6,7 @@ on:
       - atlas-next
       - atlas-v2
       - atlas-total-life-system
+      - atlas-production-look-restoration
   pull_request:
     branches:
       - atlas-next

@@ -13,8 +13,6 @@ const TodayPage = lazy(() => import('./pages/TodayPage').then(module => ({ defau
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })));
 const ResidenceV2Page = lazy(() => import('./pages/ResidenceV2Page').then(module => ({ default: module.ResidenceV2Page })));
 const DailyRhythmV2Page = lazy(() => import('./pages/DailyRhythmV2Page').then(module => ({ default: module.DailyRhythmV2Page })));
-const ExecutionV2Page = lazy(() => import('./pages/ExecutionV2Page').then(module => ({ default: module.ExecutionV2Page })));
-const CalendarV2Page = lazy(() => import('./pages/CalendarV2Page').then(module => ({ default: module.CalendarV2Page })));
 const StudentLifePage = lazy(() => import('./pages/StudentLifePage').then(module => ({ default: module.StudentLifePage })));
 const StudioPage = lazy(() => import('./pages/StudioPage').then(module => ({ default: module.StudioPage })));
 const FinancePage = lazy(() => import('./pages/FinancePage').then(module => ({ default: module.FinancePage })));
@@ -59,10 +57,10 @@ export function App() {
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<SuspendedPage><ValuesPage /></SuspendedPage>} />
       <Route path="/habits" element={<SuspendedPage><HabitsSelfControlView /></SuspendedPage>} />
-      <Route path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>} />
+      <Route path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>} />
       <Route path="/execution" element={<LegacyRedirect to="/actions" />} />
-      <Route path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>} />
-      <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
+      <Route path="/focus" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>} />
+      <Route path="/calendar" element={<SuspendedPage><CalendarPage /></SuspendedPage>} />
       <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/studio" element={<SuspendedPage><StudioPage /></SuspendedPage>} />
       <Route path="/finance" element={<SuspendedPage><FinancePage /></SuspendedPage>} />

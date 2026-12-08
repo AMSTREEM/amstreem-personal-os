@@ -145,16 +145,16 @@ test('Room 3 records focus completion once and derives linked work metrics from 
   assert.match(goals, /focus invested/);
 });
 
-test('Actions uses the unified execution queue while Focus remains a dedicated workspace', () => {
+test('Actions and Focus preserve the production FocusWorkspace route and shell controls', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AtlasV2Shell.tsx'), 'utf8');
-  const execution = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'pages', 'ExecutionV2Page.tsx'), 'utf8');
-  assert.ok(app.includes('path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>}'));
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AppShell.tsx'), 'utf8');
+  const focus = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
+  assert.ok(app.includes('path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
   assert.ok(app.includes('path="/projects" element={<LegacyRedirect to="/goals" />}'));
-  assert.ok(app.includes('path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>}'));
+  assert.ok(app.includes('path="/focus" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
   assert.ok(shell.includes("to: '/actions'"));
   assert.ok(shell.includes("to: '/focus'"));
-  assert.ok(execution.includes("api<Task[]>('/tasks')"));
+  assert.match(focus, /useFocusTimer/);
 });
 
 test('Room 4 reading library persists as an optional backward-compatible workspace table', () => {
@@ -259,11 +259,11 @@ test('Growth & Direction unifies constellation targets while Execution remains t
 });
 
 
-test('Focus Room retains safe context handoffs and the shared timer engine', () => {
+test('Focus Room retains safe context handoffs and the shared timer engine in production shell', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'App.tsx'), 'utf8');
   const workspace = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AtlasV2Shell.tsx'), 'utf8');
-  assert.ok(app.includes('a-focus-room'));
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'AppShell.tsx'), 'utf8');
+  assert.ok(app.includes('path="/focus" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
   assert.ok(shell.includes("to: '/focus'"));
   assert.match(workspace, /useFocusTimer/);
   assert.match(workspace, /session_key:timer\.sessionKey/);
