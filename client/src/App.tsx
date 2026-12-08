@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './auth/AuthProvider';
 import { AuthPage } from './components/AuthPage';
 import { AppShell } from './components/AppShell';
+import { AtlasV2Shell } from './components/AtlasV2Shell';
 import { QuranPage } from './pages/QuranPage';
 import { PasswordRecoveryPage } from './pages/PasswordRecoveryPage';
 import { SignupThankYouPage } from './components/SignupThankYouPage';
@@ -54,7 +55,7 @@ export function App() {
     </Route>
 
     {/* Every other authenticated destination now uses the clean-slate Atlas v2 shell. */}
-    <Route element={<AppShell />}>
+    <Route element={<AtlasV2Shell />}>
       <Route index element={<Navigate to="/residence" replace />} />
       <Route path="/residence" element={<SuspendedPage><TodayPage /></SuspendedPage>} />
       <Route path="/blueprint" element={<SuspendedPage><BlueprintPage /></SuspendedPage>} />
@@ -63,10 +64,10 @@ export function App() {
       <Route path="/today" element={<LegacyRedirect to="/residence" />} />
       <Route path="/values" element={<SuspendedPage><ValuesPage /></SuspendedPage>} />
       <Route path="/habits" element={<SuspendedPage><HabitsSelfControlView /></SuspendedPage>} />
-      <Route path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>} />
+      <Route path="/actions" element={<SuspendedPage><ExecutionV2Page /></SuspendedPage>} />
       <Route path="/execution" element={<LegacyRedirect to="/actions" />} />
       <Route path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>} />
-      <Route path="/calendar" element={<SuspendedPage><CalendarPage /></SuspendedPage>} />
+      <Route path="/calendar" element={<SuspendedPage><CalendarV2Page /></SuspendedPage>} />
       <Route path="/student-life" element={<SuspendedPage><StudentLifePage /></SuspendedPage>} />
       <Route path="/studio" element={<SuspendedPage><StudioPage /></SuspendedPage>} />
       <Route path="/finance" element={<SuspendedPage><FinancePage /></SuspendedPage>} />

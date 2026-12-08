@@ -5,6 +5,7 @@ on:
     branches:
       - atlas-next
       - atlas-v2
+      - atlas-total-life-system
   pull_request:
     branches:
       - atlas-next
