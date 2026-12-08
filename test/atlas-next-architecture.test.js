@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const server = read('server.js');
 const backup = read('workspace-backup.js');
 const app = read('client/src/App.tsx');
-const shell = read('client/src/components/AtlasV2Shell.tsx');
+const shell = read('client/src/components/AppShell.tsx');
 
 test('existing workspace snapshots remain readable and new writes use v3', () => {
   for (const version of [1,2,3]) assert.ok(server.includes('personal-os-sqlite-snapshot-v'+version));
@@ -24,21 +24,21 @@ test('workspace data keeps projects, milestones, calendar, finance and reviews s
 });
 
 test('all authenticated destinations use one Atlas shell while Qur’an remains isolated', () => {
-  assert.ok(app.includes('<Route element={<AtlasV2Shell />}>'));
-  assert.ok(app.includes('<Route path="/quran" element={<AppShell />}>'));
-  assert.ok(app.includes('<Route index element={<QuranPage />} />'));
+  assert.ok(app.includes('<Route element={<AppShell />}>'));
+  assert.ok(app.includes('path="/quran" element={<SuspendedPage><QuranPage /></SuspendedPage>}'));
+  assert.ok(app.includes('path="/residence" element={<SuspendedPage><TodayPage /></SuspendedPage>}'));
   for (const route of ['/residence','/blueprint','/daily-rhythm','/values','/habits','/actions','/calendar','/goals','/learning-library','/growth','/student-life','/studio','/finance','/focus','/settings']) {
     assert.ok(app.includes('path="'+route+'"'),'Missing route '+route);
   }
 });
 
 test('Atlas shell organises the system into four coherent rooms and preserves utilities', () => {
-  for (const room of ['Today','Organise','Build','Grow']) assert.ok(shell.includes(room));
+  for (const room of ["label: 'Home'", "label: 'Actions'", "label: 'Goals'", "label: 'Focus'", "label: 'Growth'", "label: 'Calendar'"]) assert.ok(shell.includes(room));
   for (const destination of ['/residence','/blueprint','/daily-rhythm','/actions','/goals','/calendar','/focus','/studio','/student-life','/finance','/habits','/learning-library','/growth','/values','/quran','/settings']) {
     assert.ok(shell.includes(destination),'Missing navigation destination '+destination);
   }
   assert.ok(shell.includes('commandOpen'));
-  assert.ok(shell.includes('mobileMenuOpen'));
+  assert.ok(shell.includes('mobileOpen'));
   assert.ok(shell.includes('signOut'));
 });
 
