@@ -154,7 +154,7 @@ test('Room 3 uses the unified FocusWorkspace route and preserves project/task bo
   assert.ok(app.includes('path="/actions" element={<SuspendedPage><FocusWorkspace /></SuspendedPage>}'));
   assert.ok(app.includes('path="/focus" element={<SuspendedPage><div className="atlas-v2 a-focus-room"><FocusWorkspace /></div></SuspendedPage>}'));
   assert.match(shell, /to: '\/actions'/);
-  assert.ok(shell.includes("label: 'Execution & Focus', mobileLabel: 'Focus', to: '/actions'"));
+  assert.ok(shell.includes("label: 'Actions', to: '/actions'"));
   assert.match(css, /\.execution-heading/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'client', 'src', 'components', 'FocusWorkspace.tsx'), 'utf8'), /project/i);
 });
