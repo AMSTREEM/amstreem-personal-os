@@ -5,13 +5,10 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
-test('frozen Qur\'an route has no v2 room accent or route-transition wrapper', () => {
-  const routes = read('client/src/app/routes.ts');
-  const shell = read('client/src/components/AppShell.tsx');
-  assert.match(routes, /'\/quran':\s*\{\s*v2:\s*false,\s*frozen:\s*true,\s*room:\s*null\s*\}/);
-  assert.match(shell, /if\s*\(isQuranRoute\s*\|\|\s*!routeMeta\.room\)\s*\{\s*root\.removeAttribute\('data-room'\)/);
-  assert.match(shell, /isQuranRoute\s*\?\s*\(\s*<div className="room-view-transition"><Outlet \/><\/div>\s*\)/);
-  assert.match(shell, /!isQuranRoute\s*&&\s*<SparkBurst \/>/);
+test('Qur’an remains isolated from the production-style Home and specialist feature routes', () => {
+ const app=read('client/src/App.tsx'),shell=read('client/src/components/AppShell.tsx'),quran=read('client/src/pages/QuranPage.tsx');
+ assert.match(app,/<Route path="\/quran" element={<AppShell \/}>/); assert.match(app,/<Route index element={<QuranPage \/>} \/>/);
+ assert.match(quran,/QuranMushafReader/); assert.match(shell,/to="\/quran"/); assert.match(shell,/PERSONAL TOOLS/); assert.doesNotMatch(quran,/atlas-v2 a-/);
 });
 
 test('Qur\'an reader files and global legacy stylesheet remain unchanged by v2 styling', () => {
