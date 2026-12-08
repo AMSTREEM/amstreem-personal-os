@@ -48,30 +48,13 @@ test('project, task, calendar, focus and review records can be linked', () => {
   assert.match(server, /study_minutes:studyMinutes/);
 });
 
-test('six primary destinations and personal life areas shape the Atlas workspace', () => {
-  const shell = read('client/src/components/AppShell.tsx');
-  const settings = read('client/src/pages/SettingsPage.tsx');
-  const server = read('server.js');
-  for (const destination of ['Residence', 'Daily Rhythm', 'Execution & Focus', 'Growth & Direction']) {
-    assert.ok(shell.includes("label: '" + destination + "'"), 'Missing room ' + destination);
-  }
-  assert.match(shell, /const rooms = \[/);
-  assert.match(shell, /\^\[1-4\]\$/);
-  for (const view of ['Faith & Practice', 'Habits & Self-Control', 'Projects & Tasks', 'Calendar', 'Goals & Milestones', 'Learning & Library', 'Reviews & Insights']) {
-    assert.ok(shell.includes("label: '" + view + "'"), 'Missing room view ' + view);
-  }
-  assert.match(shell, /const activeTabs = location\.pathname === '\/quran' \? \[\] : \(current\?\.tabs \|\| \[\]\)/);
-  assert.match(shell, /rooms\.map\(item =>/);
-  assert.match(shell, /atlas-mobile-dock/);
-  assert.match(shell, /to="\/quran"/);
-  assert.match(shell, /PERSONAL TOOLS/);
-  assert.match(shell, /<span>Qur’an<\/span>/);
-  assert.match(shell, /YOUR LIFE AREAS/);
-  assert.match(shell, /lifeAreaNames/);
-  assert.match(settings, /Your life areas/);
-  assert.match(settings, /life_areas: selectedLifeAreas/);
-  assert.match(server, /'life_areas'/);
-  assert.match(server, /Choose at least one valid life area/);
+test('six production destinations lead the workspace while Atlas v2 tools remain accessible', () => {
+ const shell=read('client/src/components/AppShell.tsx'),settings=read('client/src/pages/SettingsPage.tsx'),server=read('server.js');
+ for(const d of ['Home','Actions','Goals','Focus','Growth','Calendar'])assert.ok(shell.includes("label: '"+d+"'"),'Missing primary '+d);
+ assert.match(shell,/const rooms = \[/); assert.match(shell,/rooms\.map\(item =>/);
+ for(const t of ['Life Blueprint','Daily Rhythm','Student Life','Studio','Finance','Faith & Spirituality','Habits & Self-Control','Education & Learning','Projects & Milestones','Reviews & Insights'])assert.ok(shell.includes("label: '"+t+"'"),'Missing tool '+t);
+ assert.match(shell,/commandDestinations/); assert.match(shell,/mobile-more-drawer/); assert.match(shell,/atlas-mobile-dock/); assert.match(shell,/to="\/quran"/);
+ assert.match(settings,/Your life areas/); assert.match(settings,/life_areas: selectedLifeAreas/); assert.match(server,/'life_areas'/); assert.match(server,/Choose at least one valid life area/);
 });
 
 
@@ -389,52 +372,24 @@ test('standalone Qur’an route initializes the reader open without an effect-ti
 });
 
 
-test('Atlas four-room navigation exposes the eight core views and keeps Qur’an as a protected specialist route', () => {
-  const shell = read('client/src/components/AppShell.tsx');
-  const app = read('client/src/App.tsx');
-  const quranPage = read('client/src/pages/QuranPage.tsx');
-  const reader = read('client/src/components/QuranMushafReader.tsx');
-  assert.match(shell, /label: 'Residence'/);
-  assert.match(shell, /label: 'Daily Rhythm'/);
-  assert.match(shell, /label: 'Execution & Focus'/);
-  assert.match(shell, /label: 'Growth & Direction'/);
-  assert.match(shell, /label: 'Faith & Practice'/);
-  assert.match(shell, /label: 'Habits & Self-Control'/);
-  assert.match(shell, /label: 'Projects & Tasks'/);
-  assert.match(shell, /label: 'Goals & Milestones'/);
-  assert.match(shell, /label: 'Learning & Library'/);
-  assert.match(shell, /label: 'Reviews & Insights'/);
-  assert.match(shell, /location\.pathname === '\/quran' \? \[\] :/);
-  assert.match(shell, /to="\/quran"/);
-  assert.match(app, /path="\/quran" element={<AppShell \/>}/);
-  assert.match(app, /<Route index element={<QuranPage \/>} \/>/);
-  assert.match(quranPage, /<QuranMushafReader/);
-  assert.match(reader, /UthmanicHafs|tajweed|Tajweed/);
+test('production navigation is primary and Atlas v2 destinations remain available as specialist tools', () => {
+ const shell=read('client/src/components/AppShell.tsx'),app=read('client/src/App.tsx'),quran=read('client/src/pages/QuranPage.tsx'),reader=read('client/src/components/QuranMushafReader.tsx');
+ for(const d of ['Home','Actions','Goals','Focus','Growth','Calendar'])assert.ok(shell.includes("label: '"+d+"'"));
+ for(const t of ['Life Blueprint','Daily Rhythm','Student Life','Studio','Finance'])assert.ok(shell.includes("label: '"+t+"'"));
+ assert.match(shell,/commandDestinations/); assert.match(shell,/mobile-more-drawer/); assert.match(shell,/to="\/quran"/);
+ assert.match(app,/path="\/quran" element={<AppShell \/>}/); assert.match(app,/<Route index element={<QuranPage \/>} \/>/);
+ assert.match(quran,/QuranMushafReader/); assert.match(reader,/UthmanicHafs|tajweed|Tajweed/);
 });
 
 
-test('Residence is a clean-slate direction-led Home, Life Blueprint is data-backed, and Daily Rhythm remains its own workspace', () => {
-  const app = read('client/src/App.tsx');
-  const shell = read('client/src/components/AtlasV2Shell.tsx');
-  const home = read('client/src/pages/ResidenceV2Page.tsx');
-  const blueprint = read('client/src/pages/BlueprintPage.tsx');
-  assert.ok(app.includes('path="/residence" element={<SuspendedPage><ResidenceV2Page /></SuspendedPage>}'));
-  assert.ok(app.includes('path="/blueprint" element={<SuspendedPage><BlueprintPage /></SuspendedPage>}'));
-  assert.ok(app.includes('path="/daily-rhythm" element={<SuspendedPage><DailyRhythmV2Page /></SuspendedPage>}'));
-  assert.ok(home.includes("api<Task[]>('/tasks')"));
-  assert.ok(home.includes("api<Goal[]>('/goals')"));
-  assert.ok(home.includes("api<Session[]>('/sessions')"));
-  assert.match(home, /Make room for what matters/);
-  assert.match(home, /What you're building/);
-  assert.match(home, /What deserves your attention/);
-  assert.match(home, /a-residence__focus/);
-  assert.match(home, /a-residence__signals/);
-  assert.ok(blueprint.includes("api<BlueprintGoal[]>('/goals')"));
-  assert.match(blueprint, /linked_tasks/);
-  assert.match(blueprint, /completed_tasks/);
-  assert.match(blueprint, /Ready for its first connected action/);
-  assert.match(shell, /label: 'Life blueprint'/);
-  assert.match(shell, /label: 'Today'/);
+test('production Home remains the Residence page while Life Blueprint and Daily Rhythm stay available', () => {
+ const app=read('client/src/App.tsx'),shell=read('client/src/components/AppShell.tsx'),home=read('client/src/pages/TodayPage.tsx'),blueprint=read('client/src/pages/BlueprintPage.tsx'),rhythm=read('client/src/pages/DailyRhythmV2Page.tsx');
+ assert.match(app,/path="\/residence" element={<SuspendedPage><TodayPage \/><\/SuspendedPage>}/);
+ assert.match(app,/path="\/blueprint" element={<SuspendedPage><BlueprintPage \/><\/SuspendedPage>}/);
+ assert.match(app,/path="\/daily-rhythm" element={<SuspendedPage><DailyRhythmV2Page \/><\/SuspendedPage>}/);
+ assert.ok(home.includes("api<Task[]>('/tasks')")); assert.ok(blueprint.includes("api<BlueprintGoal[]>('/goals')")); assert.match(blueprint,/linked_tasks/);
+ assert.match(rhythm,/api<Task\[]>\('\/tasks'\)/);
+ for(const t of ['Life Blueprint','Daily Rhythm'])assert.ok(shell.includes("label: '"+t+"'"));
 });
 
 
@@ -513,20 +468,16 @@ test('Vite keeps heavyweight vendor libraries in stable cacheable chunks', () =>
 });
 
 
-test('Qur’an remains a one-tap independent mobile destination outside the four room hierarchy', () => {
-  const shell = read('client/src/components/AppShell.tsx');
-  const css = read('client/src/styles/atlas-rooms.css');
-  assert.ok(shell.includes("paths: ['/daily-rhythm', '/values', '/habits']"));
-  assert.ok(shell.includes('to="/quran"'));
-  assert.ok(shell.includes('atlas-mobile-dock__quran'));
-  assert.ok(shell.includes("location.pathname === '/quran' ? 'is-active' : ''"));
-  assert.match(css, /grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+test('Qur’an remains a direct specialist destination in the production-style navigation', () => {
+ const shell=read('client/src/components/AppShell.tsx'),app=read('client/src/App.tsx');
+ assert.match(shell,/to="\/quran"/); assert.match(shell,/PERSONAL TOOLS/); assert.match(shell,/atlas-mobile-dock__quran/); assert.match(shell,/<span>Qur’an<\/span>/);
+ assert.match(app,/path="\/quran" element={<AppShell \/>}/);
 });
 
 
-test('legacy bookmarks resolve to their matching rooms instead of losing their original meaning', () => {
-  const app = read('client/src/App.tsx');
-  assert.ok(app.includes('path="/today" element={<LegacyRedirect to="/daily-rhythm" />}'));
-  assert.ok(app.includes('path="/projects" element={<LegacyRedirect to="/actions" />}'));
-  assert.ok(app.includes('path="/home" element={<LegacyRedirect to="/residence" />}'));
+test('legacy bookmarks resolve to the equivalent production destinations', () => {
+ const app=read('client/src/App.tsx');
+ assert.ok(app.includes('path="/today" element={<LegacyRedirect to="/residence" />}'));
+ assert.ok(app.includes('path="/projects" element={<LegacyRedirect to="/goals" />}'));
+ assert.ok(app.includes('path="/home" element={<LegacyRedirect to="/residence" />}'));
 });
